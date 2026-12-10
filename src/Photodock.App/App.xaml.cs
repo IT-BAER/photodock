@@ -2,7 +2,9 @@ using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Photodock.Core;
+using Photodock.Core.Catalog;
 using Photodock.Core.Import;
+using Photodock.Device;
 using Windows.ApplicationModel.Activation;
 
 namespace Photodock.App;
@@ -13,6 +15,11 @@ public partial class App : Application
     private static readonly Mutex RunningMutex = new(false, AppPaths.AppMutex);
 
     public static ImportedRecord ImportedRecord { get; } = new(AppPaths.RecordDatabase);
+
+    public static PhotoCatalog Catalog { get; } = new(AppPaths.CatalogDatabase);
+
+    public static CatalogWatcher CatalogWatcher { get; } =
+        new(Catalog, new CatalogIndexer(Catalog, new ShellMetadataReader()), m => Debug.WriteLine(m));
 
     /// <summary>Import root; default is the Pictures folder, like Windows Photos. PHOTODOCK_IMPORT_ROOT overrides it for development test runs.</summary>
     public static string ImportRoot { get; set; } =
@@ -27,6 +34,9 @@ public partial class App : Application
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         GC.KeepAlive(RunningMutex);
+        // First start indexes the import root (Pictures by default, which also holds the import folders).
+        Catalog.EnsureDefaultRoots([ImportRoot]);
+        CatalogWatcher.Sync();
         Window = new MainWindow();
         Window.Activate();
         if (ImportLaunch.PhoneId(Environment.CommandLine) is { } phoneId) Window.RequestPhone(phoneId);

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Photodock.App.ViewerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:catalog="using:Photodock.Core.Catalog">
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator Key="Left" Invoked="Previous_Invoked" />
+        <KeyboardAccelerator Key="Right" Invoked="Next_Invoked" />
+        <KeyboardAccelerator Key="Escape" Invoked="Back_Invoked" />
+    </Page.KeyboardAccelerators>
+
+    <Grid Padding="12,8,12,12" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button
+                x:Name="BackButton"
+                Click="Back_Click"
+                Style="{StaticResource NavigationBackButtonNormalStyle}" />
+            <TextBlock
+                x:Name="NameText"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <TextBlock
+                x:Name="PositionText"
+                Grid.Column="2"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+        </Grid>
+
+        <Grid Grid.Row="1">
+            <ScrollViewer
+                x:Name="Zoomer"
+                DoubleTapped="Zoomer_DoubleTapped"
+                HorizontalScrollBarVisibility="Auto"
+                HorizontalScrollMode="Auto"
+                MaxZoomFactor="8"
+                MinZoomFactor="1"
+                SizeChanged="Zoomer_SizeChanged"
+                VerticalScrollBarVisibility="Auto"
+                VerticalScrollMode="Auto"
+                ZoomMode="Enabled">
+                <Image
+                    x:Name="Photo"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    ImageFailed="Photo_ImageFailed"
+                    ImageOpened="Photo_ImageOpened"
+                    Stretch="Uniform" />
+            </ScrollViewer>
+            <MediaPlayerElement
+                x:Name="Video"
+                AreTransportControlsEnabled="True"
+                AutoPlay="True"
+                Visibility="Collapsed" />
+            <TextBlock
+                x:Name="CannotShow"
+                x:Uid="CannotShow"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center"
+                Visibility="Collapsed" />
+            <Button
+                x:Name="PreviousButton"
+                Margin="8"
+                HorizontalAlignment="Left"
+                VerticalAlignment="Center"
+                Click="Previous_Click">
+                <FontIcon Glyph="&#xE76B;" />
+            </Button>
+            <Button
+                x:Name="NextButton"
+                Margin="8"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Center"
+                Click="Next_Click">
+                <FontIcon Glyph="&#xE76C;" />
+            </Button>
+        </Grid>
+
+        <!--  Filmstrip: every photo of the list the full view was opened from.  -->
+        <ListView
+            x:Name="Filmstrip"
+            Grid.Row="2"
+            Height="84"
+            ContainerContentChanging="Filmstrip_ContainerContentChanging"
+            ScrollViewer.HorizontalScrollBarVisibility="Auto"
+            ScrollViewer.HorizontalScrollMode="Enabled"
+            ScrollViewer.VerticalScrollMode="Disabled"
+            SelectionChanged="Filmstrip_SelectionChanged"
+            SelectionMode="Single">
+            <ListView.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <ItemsStackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </ListView.ItemsPanel>
+            <ListView.ItemTemplate>
+                <DataTemplate x:DataType="catalog:PhotoItem">
+                    <Grid
+                        Width="64"
+                        Height="64"
+                        Background="{ThemeResource CardBackgroundFillColorSecondaryBrush}"
+                        CornerRadius="4">
+                        <Image Stretch="UniformToFill" />
+                    </Grid>
+                </DataTemplate>
+            </ListView.ItemTemplate>
+        </ListView>
+    </Grid>
+</Page>

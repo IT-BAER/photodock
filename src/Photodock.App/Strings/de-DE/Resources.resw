@@ -15,12 +15,6 @@
   <data name="PhonesHeader.Content" xml:space="preserve">
     <value>Geräte</value>
   </data>
-  <data name="EmptyTitle.Text" xml:space="preserve">
-    <value>Kein Telefon verbunden</value>
-  </data>
-  <data name="EmptyText" xml:space="preserve">
-    <value>Telefon per USB-Kabel verbinden, entsperren und „Dateiübertragung“ wählen.</value>
-  </data>
   <data name="NoNew" xml:space="preserve">
     <value>Keine neuen Fotos</value>
   </data>
@@ -89,5 +83,47 @@
   </data>
   <data name="DeleteSkipped" xml:space="preserve">
     <value>Vom Gerät wurde nichts gelöscht, weil nicht jede Kopie geprüft werden konnte.</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>Katalog</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>Katalog</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>Ordner hinzufügen</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>Aus Katalog entfernen</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Suchen: Name, Ordner, Datum, Kamera</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>{0} Elemente</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>Ordner werden indiziert …</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>Keine Fotos gefunden</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>Links einen Ordner hinzufügen oder die Suche ändern.</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>Diese Datei kann nicht angezeigt werden.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Vorheriges</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Nächstes</value>
   </data>
 </root>

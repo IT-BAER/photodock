@@ -24,32 +24,28 @@
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
             IsSettingsVisible="False"
+            ItemInvoked="Nav_ItemInvoked"
             PaneDisplayMode="Left"
             SelectionChanged="Nav_SelectionChanged">
             <NavigationView.MenuItems>
+                <NavigationViewItem x:Name="CatalogItem" x:Uid="CatalogNav" Tag="catalog">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE91B;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItemHeader x:Uid="FoldersHeader" />
+                <NavigationViewItem
+                    x:Name="AddFolderItem"
+                    x:Uid="AddFolder"
+                    SelectsOnInvoked="False">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE710;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
                 <NavigationViewItemHeader x:Uid="PhonesHeader" />
             </NavigationView.MenuItems>
 
-            <Grid>
-                <Frame x:Name="ContentFrame" />
-                <StackPanel
-                    x:Name="EmptyState"
-                    MaxWidth="420"
-                    HorizontalAlignment="Center"
-                    VerticalAlignment="Center"
-                    Spacing="12">
-                    <FontIcon FontSize="48" Glyph="&#xE8EA;" />
-                    <TextBlock
-                        x:Uid="EmptyTitle"
-                        HorizontalAlignment="Center"
-                        Style="{StaticResource SubtitleTextBlockStyle}" />
-                    <TextBlock
-                        x:Name="EmptyText"
-                        HorizontalAlignment="Center"
-                        TextAlignment="Center"
-                        TextWrapping="Wrap" />
-                </StackPanel>
-            </Grid>
+            <Frame x:Name="ContentFrame" />
         </NavigationView>
     </Grid>
 </Window>

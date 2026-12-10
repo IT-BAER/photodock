@@ -11,6 +11,9 @@ public static class AppPaths
 
     public static string RecordDatabase => Path.Combine(DataFolder, "photodock.db");
 
+    /// <summary>Separate file, so indexing never locks the import record the agent reads.</summary>
+    public static string CatalogDatabase => Path.Combine(DataFolder, "catalog.db");
+
     /// <summary>Held by the running app; the agent stays quiet while it exists.</summary>
     public const string AppMutex = @"Local\Photodock.App";
 

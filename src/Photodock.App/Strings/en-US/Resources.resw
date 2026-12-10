@@ -15,12 +15,6 @@
   <data name="PhonesHeader.Content" xml:space="preserve">
     <value>Devices</value>
   </data>
-  <data name="EmptyTitle.Text" xml:space="preserve">
-    <value>No phone connected</value>
-  </data>
-  <data name="EmptyText" xml:space="preserve">
-    <value>Connect the phone with a USB cable, unlock it and choose File transfer.</value>
-  </data>
   <data name="NoNew" xml:space="preserve">
     <value>No new photos</value>
   </data>
@@ -89,5 +83,47 @@
   </data>
   <data name="DeleteSkipped" xml:space="preserve">
     <value>Nothing was deleted from the device because not every copy could be verified.</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>Catalog</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>Folders</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>Add folder</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>Remove from catalog</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Search: name, folder, date, camera</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>{0} items</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>Indexing folders …</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>No photos found</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>Add a folder on the left or change the search.</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>This file cannot be shown.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Previous</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Next</value>
   </data>
 </root>
