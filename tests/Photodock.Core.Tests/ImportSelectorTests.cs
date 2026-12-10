@@ -1,0 +1,62 @@
+using Photodock.Core.Import;
+
+namespace Photodock.Core.Tests;
+
+public sealed class ImportSelectorTests : IDisposable
+{
+    private readonly string _dir = Directory.CreateTempSubdirectory("photodock-test-").FullName;
+
+    private static ImportItemKey Item(string name, ulong size, int day) =>
+        new(name, size, new DateTimeOffset(2026, 12, day, 12, 0, 0, TimeSpan.Zero));
+
+    [Fact]
+    public void Only_items_not_imported_from_this_device_are_new()
+    {
+        using var record = new ImportedRecord(Path.Combine(_dir, "imported.db"));
+        record.Add("phone-A", [Item("IMG_0001.jpg", 100, 1)]);
+        record.Add("phone-B", [Item("IMG_0002.jpg", 200, 2)]);
+
+        // IMG_0001 again but re-saved on the phone (new size) counts as new.
+        var onPhone = new[]
+        {
+            Item("IMG_0001.jpg", 100, 1),
+            Item("IMG_0002.jpg", 200, 2),
+            Item("IMG_0003.jpg", 300, 3),
+            Item("IMG_0001.jpg", 150, 1),
+        };
+
+        var fresh = ImportSelector.SelectNew(onPhone, record, "phone-A");
+
+        Assert.Equal(["IMG_0002.jpg", "IMG_0003.jpg", "IMG_0001.jpg"], fresh.Select(i => i.Name));
+        Assert.Equal(150UL, fresh[2].SizeInBytes);
+    }
+
+    [Fact]
+    public void Imported_items_map_back_to_phone_keys_by_size_and_date()
+    {
+        var selected = new[]
+        {
+            Item("IMG_0001.jpg", 100, 1),
+            Item("IMG_0002.jpg", 200, 2),
+            Item("IMG_0003.jpg", 300, 3),
+            Item("IMG_0004.jpg", 300, 3),
+        };
+        // Windows reports imported items under their destination path; IMG_0002 failed to copy.
+        var imported = new[]
+        {
+            Item(@"C:\Pictures\2026-12-10 001\IMG_0003.jpg", 300, 3),
+            Item(@"C:\Pictures\2026-12-10 001\IMG_0001.jpg", 100, 1),
+            Item(@"C:\Pictures\2026-12-10 001\IMG_0004.jpg", 300, 3),
+        };
+
+        var keys = ImportSelector.MatchImported(selected, imported);
+
+        Assert.Equal(["IMG_0001.jpg", "IMG_0003.jpg", "IMG_0004.jpg"], keys.Select(k => k.Name));
+    }
+
+    public void Dispose()
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        Directory.Delete(_dir, recursive: true);
+    }
+}

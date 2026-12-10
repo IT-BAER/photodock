@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Photodock.App/Photodock.App.csproj">
+      <Platform Project="x64" />
+    </Project>
+    <Project Path="src/Photodock.Core/Photodock.Core.csproj" />
+    <Project Path="src/Photodock.Device/Photodock.Device.csproj">
+      <Platform Project="x64" />
+    </Project>
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Photodock.Core.Tests/Photodock.Core.Tests.csproj" />
+  </Folder>
+</Solution>
