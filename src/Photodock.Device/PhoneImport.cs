@@ -63,8 +63,10 @@ public sealed class PhoneScan : IDisposable
         var deleteSkipped = false;
         if (deleteFromPhone && importedKeys.Count > 0)
         {
-            // Imported items carry their destination path as Name; delete nothing unless every copy is on disk in full.
-            if (ImportVerifier.AllCopied(result.ImportedItems.Select(i => (i.Name, i.SizeInBytes))))
+            // Delete nothing unless every copy is on disk in full. Only the file name of the reported item is trusted,
+            // so a device-supplied rooted or UNC name cannot point the check outside the destination folder.
+            var copies = result.ImportedItems.Select(i => (Path.Combine(destinationFolder, Path.GetFileName(i.Name)), i.SizeInBytes));
+            if (ImportVerifier.AllCopied(copies))
                 deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
             else
                 deleteSkipped = true;
