@@ -22,6 +22,8 @@ public sealed partial class ImportPage : Page
         InitializeComponent();
         RefreshText.Text = Strings.Get("Refresh");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RefreshButton, RefreshText.Text);
+        // MainWindow clears the frame without navigating when the phone goes away.
+        Unloaded += (_, _) => Close();
     }
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
@@ -31,7 +33,9 @@ public sealed partial class ImportPage : Page
         _ = ScanAsync();
     }
 
-    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    protected override void OnNavigatedFrom(NavigationEventArgs e) => Close();
+
+    private void Close()
     {
         _cts.Cancel();
         _scan?.Dispose();
@@ -53,7 +57,9 @@ public sealed partial class ImportPage : Page
         var ct = _cts.Token;
         try
         {
-            var scan = await PhoneImport.ScanAsync(_phone!, App.ImportedRecord, progress, ct);
+            // A replugged phone gets a new import source; a stale one fails to open a session.
+            _phone = (await PhoneImport.FindPhonesAsync()).FirstOrDefault(p => p.Id == _phone!.Id) ?? _phone!;
+            var scan = await PhoneImport.ScanAsync(_phone, App.ImportedRecord, progress, ct);
             if (ct.IsCancellationRequested) { scan.Dispose(); return; }
             _scan = scan;
         }
@@ -94,6 +100,8 @@ public sealed partial class ImportPage : Page
         SelectAllButton.Content = Strings.Format("SelectAll", _tiles.Count);
         SelectNewButton.Content = Strings.Format("SelectNew", fresh);
         SelectNewButton.Visibility = fresh > 0 ? Visibility.Visible : Visibility.Collapsed;
+        // A phone in charging mode still shows up but lists nothing: point at file transfer instead of "no new photos".
+        NoNewText.Text = Strings.Get(_tiles.Count == 0 ? "NoItems" : "NoNew");
         NoNewText.Visibility = fresh == 0 && _scan is not null ? Visibility.Visible : Visibility.Collapsed;
         ImportButton.Content = Strings.Format("ImportButton", selected);
         ImportButton.IsEnabled = selected > 0 && !_busy;

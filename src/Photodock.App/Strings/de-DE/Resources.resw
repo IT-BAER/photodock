@@ -1,30 +1,90 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="PhonesHeader.Content" xml:space="preserve"><value>Geräte</value></data>
-  <data name="EmptyTitle.Text" xml:space="preserve"><value>Kein Telefon verbunden</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Telefon per USB-Kabel verbinden, entsperren und „Dateiübertragung“ wählen.</value></data>
-  <data name="NoNew.Text" xml:space="preserve"><value>Keine neuen Fotos</value></data>
-  <data name="Scanning" xml:space="preserve"><value>Suche nach Fotos und Videos … {0} gefunden</value></data>
-  <data name="Total" xml:space="preserve"><value>Gesamt: {0}</value></data>
-  <data name="SelectAll" xml:space="preserve"><value>Alle auswählen ({0})</value></data>
-  <data name="SelectNew" xml:space="preserve"><value>Neue auswählen ({0})</value></data>
-  <data name="ImportButton" xml:space="preserve"><value>{0} Elemente importieren</value></data>
-  <data name="Refresh" xml:space="preserve"><value>Aktualisieren</value></data>
-  <data name="Importing" xml:space="preserve"><value>Importieren … {0} %</value></data>
-  <data name="ImportDone" xml:space="preserve"><value>{0} Elemente nach {1} importiert</value></data>
-  <data name="ImportDeleted" xml:space="preserve"><value>{0} Elemente vom Gerät gelöscht.</value></data>
-  <data name="OpenFolder" xml:space="preserve"><value>Ordner öffnen</value></data>
-  <data name="ScanFailed" xml:space="preserve"><value>Das Telefon konnte nicht gelesen werden</value></data>
-  <data name="ImportFailed" xml:space="preserve"><value>Import fehlgeschlagen</value></data>
-  <data name="Retry" xml:space="preserve"><value>Erneut versuchen</value></data>
-  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve"><value>Importieren</value></data>
-  <data name="ImportDialog.CloseButtonText" xml:space="preserve"><value>Abbrechen</value></data>
-  <data name="DestinationLabel.Text" xml:space="preserve"><value>Zielordner</value></data>
-  <data name="ChangeFolder.Content" xml:space="preserve"><value>Ändern</value></data>
-  <data name="DeleteAfter" xml:space="preserve"><value>Elemente nach dem Import von „{0}“ löschen</value></data>
-  <data name="DeleteWarning.Title" xml:space="preserve"><value>Löschen ist endgültig</value></data>
-  <data name="DeleteWarning.Message" xml:space="preserve"><value>Importierte Elemente werden vom Gerät entfernt und können dort nicht wiederhergestellt werden.</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>Geräte</value>
+  </data>
+  <data name="EmptyTitle.Text" xml:space="preserve">
+    <value>Kein Telefon verbunden</value>
+  </data>
+  <data name="EmptyText" xml:space="preserve">
+    <value>Telefon per USB-Kabel verbinden, entsperren und „Dateiübertragung“ wählen.</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>Keine neuen Fotos</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>Keine Fotos gefunden. Telefon entsperren und „Dateiübertragung“ wählen.</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>Suche nach Fotos und Videos … {0} gefunden</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Gesamt: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Alle auswählen ({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>Neue auswählen ({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>{0} Elemente importieren</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Importieren … {0} %</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} Elemente nach {1} importiert</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>{0} Elemente vom Gerät gelöscht.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Ordner öffnen</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Das Telefon konnte nicht gelesen werden</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Import fehlgeschlagen</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Importieren</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>Zielordner</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>Elemente nach dem Import von „{0}“ löschen</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>Löschen ist endgültig</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>Importierte Elemente werden vom Gerät entfernt und können dort nicht wiederhergestellt werden.</value>
+  </data>
 </root>

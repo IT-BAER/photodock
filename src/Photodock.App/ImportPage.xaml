@@ -29,7 +29,6 @@
                 <Button x:Name="SelectNewButton" Click="SelectNew_Click" />
                 <TextBlock
                     x:Name="NoNewText"
-                    x:Uid="NoNew"
                     VerticalAlignment="Center"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>

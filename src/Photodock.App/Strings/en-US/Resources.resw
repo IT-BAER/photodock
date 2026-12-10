@@ -1,30 +1,90 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <root>
-  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
-  <resheader name="version"><value>2.0</value></resheader>
-  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
-  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>  <data name="PhonesHeader.Content" xml:space="preserve"><value>Devices</value></data>
-  <data name="EmptyTitle.Text" xml:space="preserve"><value>No phone connected</value></data>
-  <data name="EmptyText" xml:space="preserve"><value>Connect the phone with a USB cable, unlock it and choose File transfer.</value></data>
-  <data name="NoNew.Text" xml:space="preserve"><value>No new photos</value></data>
-  <data name="Scanning" xml:space="preserve"><value>Looking for photos and videos… {0} found</value></data>
-  <data name="Total" xml:space="preserve"><value>Total: {0}</value></data>
-  <data name="SelectAll" xml:space="preserve"><value>Select all ({0})</value></data>
-  <data name="SelectNew" xml:space="preserve"><value>Select new ({0})</value></data>
-  <data name="ImportButton" xml:space="preserve"><value>Import {0} items</value></data>
-  <data name="Refresh" xml:space="preserve"><value>Refresh</value></data>
-  <data name="Importing" xml:space="preserve"><value>Importing… {0} %</value></data>
-  <data name="ImportDone" xml:space="preserve"><value>{0} items imported to {1}</value></data>
-  <data name="ImportDeleted" xml:space="preserve"><value>{0} items deleted from the device.</value></data>
-  <data name="OpenFolder" xml:space="preserve"><value>Open folder</value></data>
-  <data name="ScanFailed" xml:space="preserve"><value>Could not read the phone</value></data>
-  <data name="ImportFailed" xml:space="preserve"><value>Import failed</value></data>
-  <data name="Retry" xml:space="preserve"><value>Try again</value></data>
-  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve"><value>Import</value></data>
-  <data name="ImportDialog.CloseButtonText" xml:space="preserve"><value>Cancel</value></data>
-  <data name="DestinationLabel.Text" xml:space="preserve"><value>Destination folder</value></data>
-  <data name="ChangeFolder.Content" xml:space="preserve"><value>Change</value></data>
-  <data name="DeleteAfter" xml:space="preserve"><value>Delete items from &quot;{0}&quot; after importing</value></data>
-  <data name="DeleteWarning.Title" xml:space="preserve"><value>Deleting is permanent</value></data>
-  <data name="DeleteWarning.Message" xml:space="preserve"><value>Imported items are removed from the device and cannot be restored there.</value></data>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>Devices</value>
+  </data>
+  <data name="EmptyTitle.Text" xml:space="preserve">
+    <value>No phone connected</value>
+  </data>
+  <data name="EmptyText" xml:space="preserve">
+    <value>Connect the phone with a USB cable, unlock it and choose File transfer.</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>No new photos</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>No photos found. Unlock the phone and choose File transfer.</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>Looking for photos and videos… {0} found</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Total: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Select all ({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>Select new ({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Import {0} items</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Importing… {0} %</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} items imported to {1}</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>{0} items deleted from the device.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Open folder</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Could not read the phone</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Import failed</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Import</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>Destination folder</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>Delete items from "{0}" after importing</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>Deleting is permanent</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>Imported items are removed from the device and cannot be restored there.</value>
+  </data>
 </root>
