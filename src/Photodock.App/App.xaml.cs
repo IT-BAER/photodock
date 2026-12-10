@@ -1,17 +1,18 @@
+using System.Diagnostics;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.AppLifecycle;
+using Photodock.Core;
 using Photodock.Core.Import;
+using Windows.ApplicationModel.Activation;
 
 namespace Photodock.App;
 
 public partial class App : Application
 {
-    /// <summary>App data (record DB). PHOTODOCK_DATA overrides it for development test runs.</summary>
-    public static string DataFolder { get; } = Directory.CreateDirectory(
-        Environment.GetEnvironmentVariable("PHOTODOCK_DATA") is { Length: > 0 } dev
-            ? dev
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Photodock")).FullName;
+    // Tells the agent that the app is open, so it shows no toasts on top of the gallery.
+    private static readonly Mutex RunningMutex = new(false, AppPaths.AppMutex);
 
-    public static ImportedRecord ImportedRecord { get; } = new(Path.Combine(DataFolder, "photodock.db"));
+    public static ImportedRecord ImportedRecord { get; } = new(AppPaths.RecordDatabase);
 
     /// <summary>Import root; default is the Pictures folder, like Windows Photos. PHOTODOCK_IMPORT_ROOT overrides it for development test runs.</summary>
     public static string ImportRoot { get; set; } =
@@ -23,9 +24,35 @@ public partial class App : Application
 
     public App() => InitializeComponent();
 
-    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
+        GC.KeepAlive(RunningMutex);
         Window = new MainWindow();
         Window.Activate();
+        if (ImportLaunch.PhoneId(Environment.CommandLine) is { } phoneId) Window.RequestPhone(phoneId);
+        StartAgent();
+    }
+
+    /// <summary>A second start was redirected here; raised on a background thread.</summary>
+    public static void OnRedirected(AppActivationArguments args)
+    {
+        var phoneId = args.Data is ILaunchActivatedEventArgs launch ? ImportLaunch.PhoneId(launch.Arguments) : null;
+        Window?.DispatcherQueue.TryEnqueue(() =>
+        {
+            Window.BringToFront();
+            if (phoneId is not null) Window.RequestPhone(phoneId);
+        });
+    }
+
+    /// <summary>The agent watches for phones while the app is closed. The MSIX startup task starts it at sign-in; until then the app does.</summary>
+    private static void StartAgent()
+    {
+        if (Mutex.TryOpenExisting(AppPaths.AgentMutex, out var running))
+        {
+            running.Dispose();
+            return;
+        }
+        var exe = Path.Combine(AppContext.BaseDirectory, AppPaths.AgentExe);
+        if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
     }
 }

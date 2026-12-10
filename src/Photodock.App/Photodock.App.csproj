@@ -7,6 +7,10 @@
     <RootNamespace>Photodock.App</RootNamespace>
     <AssemblyName>Photodock</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\Photodock.ico</ApplicationIcon>
+    <!-- Program.cs owns Main for single-instance redirection. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
@@ -26,6 +30,14 @@
   <ItemGroup>
     <ProjectReference Include="..\Photodock.Core\Photodock.Core.csproj" />
     <ProjectReference Include="..\Photodock.Device\Photodock.Device.csproj" />
+    <!-- Builds the agent next to the app, so the app can start it from its own folder. -->
+    <ProjectReference Include="..\Photodock.Agent\Photodock.Agent.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Photodock.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Assets\Photodock-256.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Remove="Assets\Photodock.svg" />
   </ItemGroup>
 
 </Project>

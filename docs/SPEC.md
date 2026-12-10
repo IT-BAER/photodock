@@ -56,7 +56,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 ## Internal build order (not releases)
 1. Repo, solution, CI, Core tests.
 2. Import: device detection, gallery, dedup record, import dialog, delete-after-import.
-3. Tray agent + toast + startup task.
+3. Tray agent + toast + startup task (the startup task needs MSIX and lands in step 7; until then the app starts the agent).
 4. Catalog indexer + grid + full view + search.
 5. Viewer extras: favorites, albums, info panel, slideshow, file actions, video.
 6. Editor.

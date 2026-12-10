@@ -1,5 +1,8 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Photodock.Agent/Photodock.Agent.csproj">
+      <Platform Project="x64" />
+    </Project>
     <Project Path="src/Photodock.App/Photodock.App.csproj">
       <Platform Project="x64" />
     </Project>

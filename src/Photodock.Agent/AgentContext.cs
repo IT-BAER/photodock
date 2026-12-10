@@ -1,0 +1,102 @@
+using Photodock.Core;
+using Photodock.Core.Agent;
+using Photodock.Core.Import;
+using Photodock.Device;
+
+namespace Photodock.Agent;
+
+/// <summary>Tray icon plus the phone watcher. Lives until the user picks Exit.</summary>
+internal sealed class AgentContext : ApplicationContext
+{
+    // MTP needs a moment after arrival before it lists files.
+    private static readonly TimeSpan SettleDelay = TimeSpan.FromSeconds(2);
+
+    private readonly NotifyIcon _tray;
+    private readonly IDisposable _phoneWatch;
+    // A locked phone or one in charging mode lists nothing and sends no event when that changes: retry on a timer.
+    private readonly System.Windows.Forms.Timer _retry = new() { Interval = 30_000 };
+    private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly PhoneSightings _sightings = new();
+    private readonly ImportedRecord _record = new(AppPaths.RecordDatabase);
+
+    public AgentContext()
+    {
+        var menu = new ContextMenuStrip();
+        menu.Items.Add(Strings.Get("OpenApp"), null, (_, _) => Toasts.LaunchApp());
+        menu.Items.Add(Strings.Get("Exit"), null, (_, _) => ExitThread());
+        _tray = new NotifyIcon
+        {
+            Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock.ico"), SystemInformation.SmallIconSize),
+            Text = Strings.Get("TrayTip"),
+            ContextMenuStrip = menu,
+            Visible = true,
+        };
+        _tray.DoubleClick += (_, _) => Toasts.LaunchApp();
+
+        _phoneWatch = PhoneImport.WatchPhones(() => _ = CheckPhonesAsync());
+        _retry.Tick += (_, _) => _ = CheckPhonesAsync();
+        _retry.Start();
+        _ = CheckPhonesAsync();
+        Log.Write("agent started");
+    }
+
+    private static bool AppIsRunning => Mutex.TryOpenExisting(AppPaths.AppMutex, out var m) && Dispose(m);
+
+    private static bool Dispose(IDisposable d)
+    {
+        d.Dispose();
+        return true;
+    }
+
+    private async Task CheckPhonesAsync()
+    {
+        if (!await _gate.WaitAsync(0)) return;
+        try
+        {
+            await Task.Delay(SettleDelay);
+            var phones = await PhoneImport.FindPhonesAsync();
+            foreach (var id in _sightings.Update(phones.Select(p => p.Id)))
+            {
+                // The open app already shows the gallery; no toast on top of it.
+                if (AppIsRunning) continue;
+                var phone = phones.First(p => p.Id == id);
+                try
+                {
+                    using var scan = await PhoneImport.ScanAsync(phone, _record);
+                    if (scan.Items.Count == 0)
+                    {
+                        _sightings.Forget(id);
+                        continue;
+                    }
+                    var fresh = scan.Items.Count(i => i.IsNew);
+                    Log.Write($"scan: {phone.DisplayName}, {scan.Items.Count} items, {fresh} new");
+                    if (fresh > 0) Toasts.ShowNewPhotos(phone, fresh);
+                }
+                catch (Exception ex)
+                {
+                    _sightings.Forget(id);
+                    Log.Write($"scan failed: {phone.DisplayName}: {ex.Message}");
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"check failed: {ex.Message}");
+        }
+        finally
+        {
+            _gate.Release();
+        }
+    }
+
+    protected override void ExitThreadCore()
+    {
+        _retry.Stop();
+        _phoneWatch.Dispose();
+        _tray.Visible = false;
+        _tray.Dispose();
+        _record.Dispose();
+        Log.Write("agent stopped");
+        base.ExitThreadCore();
+    }
+}

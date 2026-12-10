@@ -1,0 +1,38 @@
+using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
+using Microsoft.Windows.AppLifecycle;
+
+namespace Photodock.App;
+
+/// <summary>Single instance: a second start (for example from a toast) hands its arguments to the running window.</summary>
+public static partial class Program
+{
+    private const string InstanceKey = "Photodock.App";
+
+    [STAThread]
+    private static int Main()
+    {
+        WinRT.ComWrappersSupport.InitializeComWrappers();
+        var main = AppInstance.FindOrRegisterForKey(InstanceKey);
+        if (!main.IsCurrent)
+        {
+            var args = AppInstance.GetCurrent().GetActivatedEventArgs();
+            AllowSetForegroundWindow((int)main.ProcessId);
+            // The redirect is a cross-process COM call; run it off this STA thread.
+            Task.Run(() => main.RedirectActivationToAsync(args).AsTask()).Wait();
+            return 0;
+        }
+
+        main.Activated += (_, args) => App.OnRedirected(args);
+        Microsoft.UI.Xaml.Application.Start(p =>
+        {
+            SynchronizationContext.SetSynchronizationContext(new DispatcherQueueSynchronizationContext(DispatcherQueue.GetForCurrentThread()));
+            new App();
+        });
+        return 0;
+    }
+
+    [LibraryImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static partial bool AllowSetForegroundWindow(int processId);
+}

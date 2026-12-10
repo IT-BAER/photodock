@@ -15,7 +15,7 @@
 
         <TitleBar x:Name="AppTitleBar" Title="Photodock">
             <TitleBar.IconSource>
-                <FontIconSource Glyph="&#xE91B;" />
+                <ImageIconSource ImageSource="ms-appx:///Assets/Photodock-256.png" />
             </TitleBar.IconSource>
         </TitleBar>
 
