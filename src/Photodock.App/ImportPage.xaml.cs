@@ -170,9 +170,10 @@ public sealed partial class ImportPage : Page
         }
 
         await ScanAsync();
-        Status.Severity = InfoBarSeverity.Success;
+        Status.Severity = outcome.DeleteSkipped ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
         Status.Title = Strings.Format("ImportDone", outcome.Imported, outcome.DestinationFolder);
-        Status.Message = outcome.Deleted > 0 ? Strings.Format("ImportDeleted", outcome.Deleted) : "";
+        Status.Message = outcome.DeleteSkipped ? Strings.Get("DeleteSkipped")
+            : outcome.Deleted > 0 ? Strings.Format("ImportDeleted", outcome.Deleted) : "";
         Status.ActionButton = ActionButton(Strings.Get("OpenFolder"),
             () => Process.Start(new ProcessStartInfo("explorer.exe", $"\"{outcome.DestinationFolder}\"") { UseShellExecute = true }));
         Status.IsOpen = true;

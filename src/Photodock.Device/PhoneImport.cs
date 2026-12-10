@@ -22,7 +22,8 @@ public sealed class PhoneItem(PhotoImportItem item, bool isNew)
     internal static ImportItemKey KeyOf(PhotoImportItem i) => new(i.Name, i.SizeInBytes, i.Date);
 }
 
-public sealed record ImportOutcome(int Imported, int Deleted, string DestinationFolder);
+/// <param name="DeleteSkipped">Delete was requested but not every copy could be verified, so nothing was deleted.</param>
+public sealed record ImportOutcome(int Imported, int Deleted, bool DeleteSkipped, string DestinationFolder);
 
 /// <summary>Scan result for one phone. Keep it alive until the import is done: it owns the Windows import session.</summary>
 public sealed class PhoneScan : IDisposable
@@ -59,10 +60,17 @@ public sealed class PhoneScan : IDisposable
         record.Add(Phone.Id, importedKeys);
 
         var deleted = 0;
+        var deleteSkipped = false;
         if (deleteFromPhone && importedKeys.Count > 0)
-            deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
+        {
+            // Imported items carry their destination path as Name; delete nothing unless every copy is on disk in full.
+            if (ImportVerifier.AllCopied(result.ImportedItems.Select(i => (i.Name, i.SizeInBytes))))
+                deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
+            else
+                deleteSkipped = true;
+        }
 
-        return new ImportOutcome(importedKeys.Count, deleted, destinationFolder);
+        return new ImportOutcome(importedKeys.Count, deleted, deleteSkipped, destinationFolder);
     }
 
     public void Dispose() => _session.Dispose();

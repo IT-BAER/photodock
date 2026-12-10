@@ -87,4 +87,7 @@
   <data name="DeleteWarning.Message" xml:space="preserve">
     <value>Imported items are removed from the device and cannot be restored there.</value>
   </data>
+  <data name="DeleteSkipped" xml:space="preserve">
+    <value>Nothing was deleted from the device because not every copy could be verified.</value>
+  </data>
 </root>
