@@ -38,14 +38,20 @@ public sealed class ImportedRecord : IDisposable
         tx.Commit();
     }
 
+    /// <summary>
+    /// Phones report local time and Windows adds today's UTC offset, so the same photo moves by whole quarter hours
+    /// when the clock or the time zone changes. Such a shift (26 hours at most) still counts as the same photo.
+    /// </summary>
     public bool Contains(string deviceId, ImportItemKey item)
     {
         using var cmd = _db.CreateCommand();
-        cmd.CommandText = "SELECT 1 FROM imported WHERE device_id=$d AND name=$n AND size=$s AND date_utc=$t";
+        cmd.CommandText = "SELECT 1 FROM imported WHERE device_id=$d AND name=$n AND size=$s AND (date_utc-$t) % $quarter = 0 AND ABS(date_utc-$t) <= $limit";
         cmd.Parameters.AddWithValue("$d", deviceId);
         cmd.Parameters.AddWithValue("$n", item.Name);
         cmd.Parameters.AddWithValue("$s", (long)item.SizeInBytes);
         cmd.Parameters.AddWithValue("$t", item.Date.UtcTicks);
+        cmd.Parameters.AddWithValue("$quarter", TimeSpan.FromMinutes(15).Ticks);
+        cmd.Parameters.AddWithValue("$limit", TimeSpan.FromHours(26).Ticks);
         return cmd.ExecuteScalar() is not null;
     }
 

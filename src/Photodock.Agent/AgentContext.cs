@@ -62,8 +62,12 @@ internal sealed class AgentContext : ApplicationContext
             var phones = await PhoneImport.FindPhonesAsync();
             foreach (var id in _sightings.Update(phones.Select(p => p.Id)))
             {
-                // The open app already shows the gallery; no toast on top of it.
-                if (AppIsRunning) continue;
+                // No toast on top of the open app; the next check after it closed looks at the phone again.
+                if (AppIsRunning)
+                {
+                    _sightings.Forget(id);
+                    continue;
+                }
                 var phone = phones.First(p => p.Id == id);
                 try
                 {

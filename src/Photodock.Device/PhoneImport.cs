@@ -1,5 +1,6 @@
 using Photodock.Core.Import;
 using Windows.Devices.Enumeration;
+using Windows.Foundation;
 using Windows.Media.Import;
 using Windows.Storage;
 using Windows.Storage.Streams;
@@ -26,7 +27,9 @@ public sealed class PhoneItem(PhotoImportItem item, bool isNew)
 public enum DateFolders { None, Year, YearMonth, YearMonthDay }
 
 /// <param name="DeleteSkipped">Delete was requested but not every copy could be verified, so nothing was deleted.</param>
-public sealed record ImportOutcome(int Imported, int Deleted, bool DeleteSkipped, string DestinationFolder);
+/// <param name="DeleteFailed">The phone did not delete every imported item.</param>
+/// <param name="Error">Why the import ended early; null when it ran to the end.</param>
+public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error);
 
 /// <summary>Scan result for one phone. Keep it alive until the import is done: it owns the Windows import session.</summary>
 public sealed class PhoneScan : IDisposable
@@ -43,6 +46,7 @@ public sealed class PhoneScan : IDisposable
     public IReadOnlyList<PhoneItem> Items { get; }
 
     /// <summary>Copies <paramref name="selected"/> into <paramref name="destinationFolder"/> (created if missing), records them, optionally deletes them from the phone.</summary>
+    /// <remarks>An import that is cancelled or fails halfway still records the complete copies, so the next one does not repeat them.</remarks>
     public async Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
         bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default)
     {
@@ -62,26 +66,73 @@ public sealed class PhoneScan : IDisposable
         var wanted = selected.Select(s => s.Raw).ToHashSet();
         foreach (var item in _found.FoundItems) item.IsSelected = wanted.Contains(item);
 
-        var op = _found.ImportItemsAsync();
-        if (progress is not null) op.Progress = (_, p) => progress.Report(p.ImportProgress);
-        var result = await op.AsTask(ct);
+        bool Copied(IEnumerable<PhotoImportItem> items) =>
+            ImportVerifier.AllCopied(items.SelectMany(FilesOf).Select(f => (ImportVerifier.CopyPath(destinationFolder, f.Name), f.Size)));
 
-        var importedKeys = ImportSelector.MatchImported(selected.Select(s => s.Key), result.ImportedItems.Select(PhoneItem.KeyOf));
-        record.Add(Phone.Id, importedKeys);
+        // An import that fails halfway has no result, only these events.
+        var reported = new List<PhotoImportItem>();
+        void OnImported(PhotoImportFindItemsResult sender, PhotoImportItemImportedEventArgs e)
+        {
+            lock (reported) reported.Add(e.ImportedItem);
+        }
+
+        PhotoImportImportItemsResult? result = null;
+        Exception? error = null;
+        _found.ItemImported += OnImported;
+        try
+        {
+            var op = _found.ImportItemsAsync();
+            if (progress is not null) op.Progress = (_, p) => progress.Report(p.ImportProgress);
+            result = await op.UntilEndAsync(ct);
+            // Windows can answer a stopped import with a normal, partial result.
+            if (ct.IsCancellationRequested) error = new OperationCanceledException(ct);
+        }
+        catch (Exception e)
+        {
+            error = e;
+        }
+        finally
+        {
+            _found.ItemImported -= OnImported;
+        }
+
+        List<PhotoImportItem> imported;
+        lock (reported) imported = [.. result?.ImportedItems ?? reported];
+        if (result is not { HasSucceeded: true } || error is not null) imported.RemoveAll(i => !Copied([i]));
+        var importedKeys = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(PhoneItem.KeyOf));
+        try
+        {
+            record.Add(Phone.Id, importedKeys);
+        }
+        catch (Exception e)
+        {
+            // The copies are fine, but they will show as new again.
+            error ??= e;
+        }
 
         var deleted = 0;
         var deleteSkipped = false;
+        var deleteFailed = false;
         if (deleteFromPhone && importedKeys.Count > 0)
         {
-            // Delete nothing unless every copy is on disk in full.
-            var copies = result.ImportedItems.SelectMany(FilesOf).Select(f => (ImportVerifier.CopyPath(destinationFolder, f.Name), f.Size));
-            if (ImportVerifier.AllCopied(copies))
-                deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
+            // Delete nothing unless the import ran to the end and every copy is on disk in full.
+            if (result is null || error is not null || !Copied(imported)) deleteSkipped = true;
             else
-                deleteSkipped = true;
+            {
+                try
+                {
+                    var deletion = await result.DeleteImportedItemsFromSourceAsync().UntilEndAsync(ct);
+                    deleted = (int)deletion.TotalCount;
+                    deleteFailed = !deletion.HasSucceeded || deleted < importedKeys.Count;
+                }
+                catch (Exception)
+                {
+                    deleteFailed = true;
+                }
+            }
         }
 
-        return new ImportOutcome(importedKeys.Count, deleted, deleteSkipped, destinationFolder);
+        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error);
     }
 
     /// <summary>An item with its side files (RAW partner, XMP, video parts): Windows copies them along and also deletes them along.</summary>
@@ -97,6 +148,7 @@ public sealed class PhoneScan : IDisposable
             foreach (var sidecar in segment.Sidecars) yield return (sidecar.Name, sidecar.SizeInBytes);
         }
     }
+
     public void Dispose() => _session.Dispose();
 }
 
@@ -136,7 +188,7 @@ public static class PhoneImport
             // SelectNew fails with E_INVALIDARG on Windows 11 26100+, so Photodock keeps its own record.
             var op = session.FindItemsAsync(PhotoImportContentTypeFilter.ImagesAndVideos, PhotoImportItemSelectionMode.SelectNone);
             if (progress is not null) op.Progress = (_, n) => progress.Report(n);
-            var found = await op.AsTask(ct);
+            var found = await op.UntilEndAsync(ct);
             var keys = found.FoundItems.Select(PhoneItem.KeyOf).ToList();
             var fresh = ImportSelector.SelectNew(keys, record, phone.Id).ToHashSet();
             var items = found.FoundItems.Select(i => new PhoneItem(i, fresh.Contains(PhoneItem.KeyOf(i)))).ToList();
@@ -147,6 +199,12 @@ public static class PhoneImport
             session.Dispose();
             throw;
         }
+    }
+
+    /// <summary>Cancels the operation with <paramref name="ct"/> but waits until Windows has stopped it: AsTask(ct) ends at once, and closing the session then fails with "busy".</summary>
+    internal static async Task<TResult> UntilEndAsync<TResult, TProgress>(this IAsyncOperationWithProgress<TResult, TProgress> op, CancellationToken ct)
+    {
+        using (ct.Register(op.Cancel)) return await op.AsTask();
     }
 
     private sealed class WatcherHandle(DeviceWatcher watcher) : IDisposable

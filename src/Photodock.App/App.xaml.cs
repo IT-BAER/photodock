@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using Microsoft.Data.Sqlite;
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.AppLifecycle;
 using Photodock.Core;
@@ -25,13 +26,13 @@ public partial class App : Application
     public static string ImportRoot { get; private set; } =
         Environment.GetEnvironmentVariable("PHOTODOCK_IMPORT_ROOT") is { Length: > 0 } dev
             ? dev
-            : Catalog.GetSetting("import_root") ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            : Catalog.GetSetting("import_root") ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures, Environment.SpecialFolderOption.DoNotVerify);
 
     /// <summary>Date subfolders inside each import folder.</summary>
     public static DateFolders DateFolders
     {
         get => Enum.TryParse<DateFolders>(Catalog.GetSetting("date_folders"), out var value) ? value : DateFolders.None;
-        set => Catalog.SetSetting("date_folders", value.ToString());
+        set => Save(() => Catalog.SetSetting("date_folders", value.ToString()));
     }
 
     public static MainWindow? Window { get; private set; }
@@ -42,22 +43,38 @@ public partial class App : Application
         UnhandledException += (_, e) => CrashLog.Write(e.Exception);
     }
 
+    /// <summary>Runs a catalog change and shows a message when it cannot be saved, usually because the drive is full.</summary>
+    public static void Save(Action change)
+    {
+        try
+        {
+            change();
+        }
+        catch (SqliteException e)
+        {
+            Window?.DispatcherQueue.TryEnqueue(() => _ = PhotoActions.ShowNotSavedAsync(Window.Content.XamlRoot, e));
+        }
+    }
+
     /// <summary>Remembers the folder and indexes it, so imported photos show up in the catalog.</summary>
     public static void SetImportRoot(string folder)
     {
         if (folder == ImportRoot) return;
         ImportRoot = folder;
-        Catalog.SetSetting("import_root", folder);
-        if (!Catalog.AddRoot(folder)) return;
-        CatalogWatcher.Sync();
-        Window?.RefreshFolders();
+        Save(() =>
+        {
+            Catalog.SetSetting("import_root", folder);
+            if (!Catalog.AddRoot(folder)) return;
+            CatalogWatcher.Sync();
+            Window?.RefreshFolders();
+        });
     }
 
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
         GC.KeepAlive(RunningMutex);
         // First start indexes the import root (Pictures by default, which also holds the import folders).
-        Catalog.EnsureDefaultRoots([ImportRoot]);
+        Save(() => Catalog.EnsureDefaultRoots([ImportRoot]));
         CatalogWatcher.Sync();
         Window = new MainWindow();
         Window.Activate();

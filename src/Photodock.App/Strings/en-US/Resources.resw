@@ -82,7 +82,7 @@
     <value>Imported items are removed from the device and cannot be restored there.</value>
   </data>
   <data name="DeleteSkipped" xml:space="preserve">
-    <value>Nothing was deleted from the device because not every copy could be verified.</value>
+    <value>Nothing was deleted from the device because the import did not finish or not every copy could be verified.</value>
   </data>
   <data name="CatalogNav.Content" xml:space="preserve">
     <value>Catalog</value>
@@ -265,7 +265,7 @@
     <value>Overwrite the original?</value>
   </data>
   <data name="OverwriteText" xml:space="preserve">
-    <value>“{0}” is replaced with the edited version. The original goes to the recycle bin.</value>
+    <value>“{0}” is replaced with the edited version. It has no HDR data and no motion video; PNG and WebP files also lose camera and location data. The original goes to the recycle bin.</value>
   </data>
   <data name="EditedSuffix" xml:space="preserve">
     <value>edited</value>
@@ -539,6 +539,33 @@
   </data>
   <data name="LicensesLink.Content" xml:space="preserve">
     <value>Open-source licenses</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>{0} of {1} items imported to {2}</value>
+  </data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>The other items are still on the device and show as new.</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>The import was stopped.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>The device did not delete every imported item.</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>Stop import</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>Stop the import?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>Items copied so far stay in the import folder.</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>The change could not be saved. Check the free space on the system drive.</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP allows at most {0} pixels per side. Choose a smaller size or another format.</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
     <value>View, edit and import photos and videos from your phone.</value>

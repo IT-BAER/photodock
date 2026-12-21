@@ -49,7 +49,8 @@ public static partial class SearchParser
         var y = int.Parse(m.Groups[1].Value, CultureInfo.InvariantCulture);
         var mo = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
         var d = parts == 3 ? int.Parse(m.Groups[3].Value, CultureInfo.InvariantCulture) : 1;
-        if (mo is < 1 or > 12 || d < 1 || d > DateTime.DaysInMonth(y, mo)) return false;
+        // The last year is left out because the end of its range is not a valid date.
+        if (y is < 1 or > 9998 || mo is < 1 or > 12 || d < 1 || d > DateTime.DaysInMonth(y, mo)) return false;
         date = new DateTime(y, mo, d);
         return true;
     }

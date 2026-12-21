@@ -26,8 +26,17 @@ public sealed partial class ImportDialog : ContentDialog
     private void SetRoot(string root)
     {
         Root = root;
-        Destination = ImportFolderNamer.Next(root, DateOnly.FromDateTime(DateTime.Now));
-        DestinationText.Text = Destination;
+        try
+        {
+            Destination = ImportFolderNamer.Next(root, DateOnly.FromDateTime(DateTime.Now));
+            DestinationText.Text = Destination;
+            IsPrimaryButtonEnabled = true;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            DestinationText.Text = e.Message;
+            IsPrimaryButtonEnabled = false;
+        }
     }
 
     private async void Change_Click(object sender, RoutedEventArgs e)

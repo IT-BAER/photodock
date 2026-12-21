@@ -38,18 +38,27 @@ internal static class AgentControl
             else task.Disable();
         }
         var state = await StateAsync();
-        if (state == AgentState.On) Start();
+        if (state == AgentState.On) await StartAsync();
         else Stop();
         return state;
     }
 
+    private static bool _stopping;
+
     public static async Task StartIfEnabledAsync()
     {
-        if (await StateAsync() == AgentState.On) Start();
+        if (await StateAsync() == AgentState.On) await StartAsync();
     }
 
-    private static void Start()
+    private static async Task StartAsync()
     {
+        // An agent that was just told to stop still holds the mutex for a moment.
+        for (var i = 0; i < 50 && _stopping && Mutex.TryOpenExisting(AppPaths.AgentMutex, out var ending); i++)
+        {
+            ending.Dispose();
+            await Task.Delay(100);
+        }
+        _stopping = false;
         if (Mutex.TryOpenExisting(AppPaths.AgentMutex, out var running))
         {
             running.Dispose();
@@ -64,5 +73,6 @@ internal static class AgentControl
         if (!EventWaitHandle.TryOpenExisting(AppPaths.AgentStopEvent, out var stop)) return;
         stop.Set();
         stop.Dispose();
+        _stopping = true;
     }
 }

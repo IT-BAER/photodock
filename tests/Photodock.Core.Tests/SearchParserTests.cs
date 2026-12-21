@@ -30,6 +30,19 @@ public sealed class SearchParserTests
         Assert.Equal((new DateTime(2026, 12, 10), new DateTime(2026, 12, 11)), (day.From, day.To));
     }
 
+    [Theory]
+    [InlineData("0000-01")]
+    [InlineData("0000-01-01")]
+    [InlineData("9999-12")]
+    [InlineData("9999-12-31")]
+    public void A_date_outside_the_calendar_is_a_plain_term(string text)
+    {
+        var q = SearchParser.Parse(text, German);
+
+        Assert.Equal([text], q.Terms);
+        Assert.Null(q.From);
+    }
+
     [Fact]
     public void Month_name_alone_matches_that_month_in_any_year()
     {

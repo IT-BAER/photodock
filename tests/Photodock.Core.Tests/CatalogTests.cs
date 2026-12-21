@@ -104,6 +104,14 @@ public sealed class CatalogTests : IDisposable
         Assert.Empty(_catalog.Query());
     }
 
+    [Fact]
+    public void An_empty_default_root_is_left_out()
+    {
+        Assert.True(_catalog.EnsureDefaultRoots([""]));
+
+        Assert.Empty(_catalog.Roots);
+    }
+
     public void Dispose()
     {
         _catalog.Dispose();

@@ -602,6 +602,8 @@ public sealed partial class EditorPage : Page
             if (longEdge is not { } edge) return full;
             using (full) return PhotoRenderer.Shrink(full, edge);
         });
+        if (format == PhotoFormat.WebP && Math.Max(result.Width, result.Height) > PhotoRenderer.WebPMaxEdge)
+            throw new InvalidOperationException(Strings.Format("WebPTooLarge", PhotoRenderer.WebPMaxEdge));
         return await PhotoStore.EncodeAsync(result, format, quality, photo);
     }
 

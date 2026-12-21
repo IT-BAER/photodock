@@ -20,6 +20,30 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.True(reopened.Contains("phone-A", Photo1));
     }
 
+    /// <summary>Windows turns the phone's local time into UTC with today's offset, so the same photo moves by an hour between summer and winter.</summary>
+    [Theory]
+    [InlineData(-60)]
+    [InlineData(60)]
+    [InlineData(-330)]
+    public void Item_is_found_again_after_a_clock_or_time_zone_change(int minutes)
+    {
+        using var record = new ImportedRecord(DbPath);
+        record.Add("phone-A", [Photo1]);
+
+        Assert.True(record.Contains("phone-A", Photo1 with { Date = Photo1.Date.AddMinutes(minutes) }));
+    }
+
+    [Fact]
+    public void Another_photo_with_the_same_name_and_size_is_new()
+    {
+        using var record = new ImportedRecord(DbPath);
+        record.Add("phone-A", [Photo1]);
+
+        Assert.False(record.Contains("phone-A", Photo1 with { Date = Photo1.Date.AddSeconds(3607) }));
+        Assert.False(record.Contains("phone-A", Photo1 with { Date = Photo1.Date.AddDays(2) }));
+        Assert.False(record.Contains("phone-B", Photo1));
+    }
+
     public void Dispose()
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

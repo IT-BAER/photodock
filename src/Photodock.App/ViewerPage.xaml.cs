@@ -38,6 +38,7 @@ public sealed partial class ViewerPage : Page
     private readonly DispatcherQueueTimer _slideTimer;
     private ViewerArgs _args = null!;
     private ObservableCollection<PhotoItem> _items = [];
+    private bool _deleting;
     private Album? _album;
     private int _index = -1;
     private bool _slideshow;
@@ -153,7 +154,7 @@ public sealed partial class ViewerPage : Page
     private void Favorite_Click(object sender, RoutedEventArgs e)
     {
         var path = _items[_index].Path;
-        App.Catalog.SetFavorite([path], !App.Catalog.IsFavorite(path));
+        App.Save(() => App.Catalog.SetFavorite([path], !App.Catalog.IsFavorite(path)));
         ShowFavorite();
     }
 
@@ -220,25 +221,34 @@ public sealed partial class ViewerPage : Page
 
     private async Task DeleteAsync()
     {
-        var at = _index;
-        var item = _items[at];
-        var gone = await PhotoActions.DeleteAsync([item], XamlRoot, CloseFile);
-        if (gone.Count > 0)
+        if (_deleting) return;
+        _deleting = true;
+        try
         {
-            _index = -1;
-            _items.RemoveAt(at);
-            if (_items.Count == 0)
+            var item = _items[_index];
+            var gone = await PhotoActions.DeleteAsync([item], XamlRoot, CloseFile);
+            // The user may have moved on to another photo or page meanwhile.
+            var shown = _items[_index];
+            if (gone.Count > 0)
             {
-                GoBack();
-                return;
+                var at = _items.IndexOf(item);
+                _index = -1;
+                _items.RemoveAt(at);
+                if (!IsLoaded) return;
+                if (_items.Count == 0) GoBack();
+                else Show(ReferenceEquals(shown, item) ? Math.Min(at, _items.Count - 1) : _items.IndexOf(shown));
             }
-            Show(Math.Min(at, _items.Count - 1));
+            else if (IsLoaded && Photo.Source is null && Video.Source is null) Show(_index);
         }
-        else if (Photo.Source is null && Video.Source is null) Show(at);
+        finally
+        {
+            _deleting = false;
+        }
     }
 
     private async Task RenameAsync()
     {
+        if (_deleting) return;
         var at = _index;
         var item = _items[at];
         var path = await PhotoActions.RenameAsync(item, XamlRoot, CloseFile);
@@ -254,7 +264,7 @@ public sealed partial class ViewerPage : Page
 
     private void Edit()
     {
-        if (!_items[_index].IsVideo) Frame.Navigate(typeof(EditorPage), _args);
+        if (!_deleting && !_items[_index].IsVideo) Frame.Navigate(typeof(EditorPage), _args);
     }
 
     private void Slideshow_Click(object sender, RoutedEventArgs e) => StartSlideshow();

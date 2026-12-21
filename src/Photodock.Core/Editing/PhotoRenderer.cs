@@ -56,6 +56,9 @@ public static class PhotoRenderer
         return result;
     }
 
+    /// <summary>Longest side the WebP format can store.</summary>
+    public const int WebPMaxEdge = 16383;
+
     /// <summary>Windows can read WebP but has no encoder for it.</summary>
     public static byte[] EncodeWebP(SKBitmap photo, int quality)
     {

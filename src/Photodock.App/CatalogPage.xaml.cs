@@ -119,12 +119,15 @@ public sealed partial class CatalogPage : Page
 
         var position = keepPosition ? _position ?? ScrollPosition() : null;
         var before = _items;
+        var selected = Selected.Select(i => i.Path).ToHashSet(StringComparer.OrdinalIgnoreCase);
         _position = null;
         _items = items;
         Groups.Source = groups;
         Gallery.ItemsSource = Groups.View;
         CountText.Text = Strings.Format("ItemCount", items.Count);
         EmptyPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+        if (selected.Count > 0)
+            foreach (var item in items.Where(i => selected.Contains(i.Path))) Gallery.SelectedItems.Add(item);
         ShowSelection();
         Gallery.UpdateLayout();
         Timeline.Attach(Gallery, items);

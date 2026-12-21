@@ -87,7 +87,8 @@ public sealed class PhotoCatalog : IDisposable
             if (check.ExecuteScalar() is not null) return false;
             Execute("INSERT INTO settings VALUES ('default_roots', '1')");
         }
-        foreach (var root in defaults) AddRoot(root);
+        // Windows returns an empty path for a known folder that does not exist.
+        foreach (var root in defaults.Where(r => r.Length > 0)) AddRoot(root);
         return true;
     }
 
@@ -156,6 +157,20 @@ public sealed class PhotoCatalog : IDisposable
             tx.Commit();
         }
         Interlocked.Increment(ref _revision);
+    }
+
+    /// <summary>Drops the items of a folder that is no longer indexed, itself or through a parent. True when there were any.</summary>
+    internal bool DropUncovered(string folder)
+    {
+        lock (_gate)
+        {
+            if (Roots.Any(r => r.Equals(folder, StringComparison.OrdinalIgnoreCase) || IsUnder(folder, r))) return false;
+            using var items = Command("DELETE FROM items WHERE under(path, $f)");
+            items.Parameters.AddWithValue("$f", folder);
+            if (items.ExecuteNonQuery() == 0) return false;
+        }
+        Interlocked.Increment(ref _revision);
+        return true;
     }
 
     /// <summary>

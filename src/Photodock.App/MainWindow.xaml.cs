@@ -10,7 +10,9 @@ public sealed partial class MainWindow : Window
 {
     private readonly IDisposable _phoneWatch;
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
+    private static readonly TimeSpan RequestTime = TimeSpan.FromSeconds(30);
     private string? _requestedPhoneId;
+    private DateTime _requestedAt;
     private AppWindowPresenter? _windowed;
 
     public nint Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -28,8 +30,12 @@ public sealed partial class MainWindow : Window
         ContentFrame.Navigated += (_, _) =>
         {
             // The editor is left only through its own buttons, so unsaved changes cannot get lost by a click in the pane.
+            var leftEditor = !Nav.IsPaneVisible && ContentFrame.Content is not EditorPage;
             Nav.IsPaneVisible = ContentFrame.Content is not EditorPage;
-            if (_requestedPhoneId is not null) _ = RefreshPhonesAsync();
+            if (_requestedPhoneId is null) return;
+            // The request waited for the editor, so its time starts now.
+            if (leftEditor) _requestedAt = DateTime.UtcNow;
+            _ = RefreshPhonesAsync();
         };
         FavoritesItem.Tag = new FavoritesView();
         NewAlbumItem.Content = Strings.Get("NewAlbum");
@@ -107,11 +113,12 @@ public sealed partial class MainWindow : Window
     {
         var picker = new Microsoft.Windows.Storage.Pickers.FolderPicker(AppWindow.Id);
         if (await picker.PickSingleFolderAsync() is not { } result) return;
-        if (App.Catalog.AddRoot(result.Path))
+        App.Save(() =>
         {
+            if (!App.Catalog.AddRoot(result.Path)) return;
             App.CatalogWatcher.Sync();
             RefreshFolders();
-        }
+        });
         // Already indexed (itself or a parent): show that entry instead.
         var path = Path.TrimEndingDirectorySeparator(result.Path);
         Nav.SelectedItem = FolderItems.FirstOrDefault(i => ((CatalogFolder)i.Tag).Path is var p
@@ -122,7 +129,7 @@ public sealed partial class MainWindow : Window
     private void RemoveFolder(string root)
     {
         var wasSelected = (Nav.SelectedItem as NavigationViewItem)?.Tag is CatalogFolder f && f.Path == root;
-        App.Catalog.RemoveRoot(root);
+        App.Save(() => App.Catalog.RemoveRoot(root));
         App.CatalogWatcher.Sync();
         RefreshFolders();
         if (wasSelected) ShowCatalog();
@@ -153,10 +160,13 @@ public sealed partial class MainWindow : Window
             foreach (var phone in phones.Where(p => PhoneItems.All(i => ((Phone)i.Tag).Id != p.Id)))
                 Nav.MenuItems.Add(new NavigationViewItem { Content = phone.DisplayName, Icon = new FontIcon { Glyph = "" }, Tag = phone });
 
-            if (selectedId is not null && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
+            // A running import ends by itself without the phone and shows on its page what was copied.
+            var importing = ContentFrame.Content is ImportPage { IsImporting: true };
+            if (selectedId is not null && !importing && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
             // A toast asked for this phone; it may show up here a moment after the agent saw it.
-            // While a photo is being edited the request waits.
-            if (_requestedPhoneId is not null && ContentFrame.Content is not EditorPage && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
+            // While a photo is being edited the request waits. An old one must not move the user away when the phone comes back later.
+            if (ContentFrame.Content is not EditorPage && DateTime.UtcNow - _requestedAt > RequestTime) _requestedPhoneId = null;
+            if (_requestedPhoneId is not null && !importing && ContentFrame.Content is not EditorPage && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
             {
                 _requestedPhoneId = null;
                 if (ReferenceEquals(Nav.SelectedItem, requested)) Navigate((Phone)requested.Tag);
@@ -193,11 +203,21 @@ public sealed partial class MainWindow : Window
     public void RequestPhone(string phoneId)
     {
         _requestedPhoneId = phoneId;
+        _requestedAt = DateTime.UtcNow;
         _ = RefreshPhonesAsync();
     }
 
     private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {
+        if (ContentFrame.Content is ImportPage { IsImporting: true } import)
+        {
+            args.Cancel = true;
+            if (PhotoActions.IsDialogOpen || !await import.ConfirmStopAsync()) return;
+            await import.StopAsync();
+            AppWindow.Closing -= AppWindow_Closing;
+            Close();
+            return;
+        }
         if (ContentFrame.Content is not EditorPage editor || !(editor.IsWriting || editor.HasUnsavedChanges)) return;
         args.Cancel = true;
         if (editor.IsWriting || PhotoActions.IsDialogOpen || !await editor.ConfirmDiscardAsync()) return;
@@ -221,6 +241,8 @@ public sealed partial class MainWindow : Window
         AppTitleBar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
         Nav.IsPaneVisible = !on;
     }
+
+    public void SetPaneVisible(bool visible) => Nav.IsPaneVisible = visible;
 
     public void BringToFront()
     {

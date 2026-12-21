@@ -17,10 +17,17 @@ public sealed partial class ImportPage : Page
     private CancellationTokenSource _cts = new();
     private bool _busy;
 
+    private ImportDialog? _dialog;
+    private CancellationTokenSource? _import;
+
+    /// <summary>The window keeps this page open meanwhile; it is left by stopping the import.</summary>
+    public bool IsImporting => _import is not null;
+
     public ImportPage()
     {
         InitializeComponent();
         RefreshText.Text = Strings.Get("Refresh");
+        StopButton.Content = Strings.Get("StopImport");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RefreshButton, RefreshText.Text);
         // MainWindow clears the frame without navigating when the phone goes away.
         Unloaded += (_, _) => Close();
@@ -38,6 +45,7 @@ public sealed partial class ImportPage : Page
     private void Close()
     {
         _cts.Cancel();
+        _dialog?.Hide();
         _scan?.Dispose();
         _scan = null;
     }
@@ -76,7 +84,8 @@ public sealed partial class ImportPage : Page
 
         _tiles = _scan.Items.Select(i => new ImportTile(i, _thumbnailGate)).ToList();
         Groups.Source = _tiles
-            .GroupBy(t => t.Item.Key.Date.LocalDateTime.Date)
+            // Windows adds today's UTC offset to the phone's local time, also for a photo from the other half of the year.
+            .GroupBy(t => t.Item.Key.Date.ToOffset(DateTimeOffset.Now.Offset).Date)
             .OrderByDescending(g => g.Key)
             .Select(g => new TileGroup(g.Key.ToString("D", CultureInfo.CurrentCulture), g))
             .ToList();
@@ -137,10 +146,13 @@ public sealed partial class ImportPage : Page
 
     private async void Import_Click(object sender, RoutedEventArgs e)
     {
-        if (_scan is null || _phone is null) return;
+        if (_scan is not { } scan || _phone is null) return;
         var selected = Gallery.SelectedItems.OfType<ImportTile>().Select(t => t.Item).ToList();
-        var dialog = new ImportDialog(_phone.DisplayName, selected.Count, App.ImportRoot) { XamlRoot = XamlRoot };
-        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        var dialog = _dialog = new ImportDialog(_phone.DisplayName, selected.Count, App.ImportRoot) { XamlRoot = XamlRoot };
+        var answer = await dialog.ShowAsync();
+        _dialog = null;
+        // The phone may have left while the dialog was open.
+        if (answer != ContentDialogResult.Primary || !ReferenceEquals(_scan, scan)) return;
         App.SetImportRoot(dialog.Root);
 
         SetBusy(true);
@@ -154,13 +166,13 @@ public sealed partial class ImportPage : Page
         });
 
         ImportOutcome outcome;
+        _import = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
+        StopButton.IsEnabled = true;
+        StopButton.Visibility = Visibility.Visible;
+        App.Window!.SetPaneVisible(false);
         try
         {
-            outcome = await _scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _cts.Token);
-        }
-        catch (OperationCanceledException)
-        {
-            return;
+            outcome = await scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _import.Token);
         }
         catch (Exception ex)
         {
@@ -168,15 +180,53 @@ public sealed partial class ImportPage : Page
             ShowError(Strings.Get("ImportFailed"), ex, retry: false);
             return;
         }
+        finally
+        {
+            _import.Dispose();
+            _import = null;
+            StopButton.Visibility = Visibility.Collapsed;
+            App.Window!.SetPaneVisible(true);
+        }
 
         await ScanAsync();
-        Status.Severity = outcome.DeleteSkipped ? InfoBarSeverity.Warning : InfoBarSeverity.Success;
-        Status.Title = Strings.Format("ImportDone", outcome.Imported, outcome.DestinationFolder);
-        Status.Message = outcome.DeleteSkipped ? Strings.Get("DeleteSkipped")
-            : outcome.Deleted > 0 ? Strings.Format("ImportDeleted", outcome.Deleted) : "";
+        ShowOutcome(outcome);
+    }
+
+    private void ShowOutcome(ImportOutcome outcome)
+    {
+        var notes = new List<string>();
+        if (outcome.Error is OperationCanceledException) notes.Add(Strings.Get("ImportStopped"));
+        else if (outcome.Error is not null) notes.Add(outcome.Error.Message);
+        if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportRest"));
+        if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
+        if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
+        var complete = notes.Count == 0;
+        if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
+
+        Status.Severity = complete ? InfoBarSeverity.Success : outcome.Imported > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Error;
+        Status.Title = outcome.Imported < outcome.Selected
+            ? Strings.Format("ImportPartly", outcome.Imported, outcome.Selected, outcome.DestinationFolder)
+            : Strings.Format("ImportDone", outcome.Imported, outcome.DestinationFolder);
+        Status.Message = string.Join(" ", notes);
         Status.ActionButton = ActionButton(Strings.Get("OpenFolder"),
             () => Process.Start(new ProcessStartInfo("explorer.exe", $"\"{outcome.DestinationFolder}\"") { UseShellExecute = true }));
         Status.IsOpen = true;
+    }
+
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        StopButton.IsEnabled = false;
+        _import?.Cancel();
+    }
+
+    public Task<bool> ConfirmStopAsync() =>
+        PhotoActions.ConfirmAsync(XamlRoot, Strings.Get("StopImportTitle"), Strings.Get("StopImportText"), Strings.Get("StopImport"));
+
+    /// <summary>Stops a running import and waits until its complete copies are recorded.</summary>
+    public async Task StopAsync()
+    {
+        _import?.Cancel();
+        while (IsImporting) await Task.Delay(50);
     }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) => Gallery.SelectAll();

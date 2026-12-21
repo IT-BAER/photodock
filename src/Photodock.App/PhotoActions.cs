@@ -1,3 +1,4 @@
+using Microsoft.Data.Sqlite;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Photodock.Core.Catalog;
@@ -34,24 +35,24 @@ internal static class PhotoActions
         if (favorite && indexed)
         {
             var all = items.All(i => i.IsFavorite);
-            Add(all ? "RemoveFavorite" : "AddFavorite", all ? "\uEB52" : "\uEB51", () => App.Catalog.SetFavorite(paths, !all));
+            Add(all ? "RemoveFavorite" : "AddFavorite", all ? "\uEB52" : "\uEB51", () => App.Save(() => App.Catalog.SetFavorite(paths, !all)));
         }
         var albums = new MenuFlyoutSubItem { Text = Strings.Get("AddToAlbum"), Icon = new FontIcon { Glyph = "\uE7AA" } };
         foreach (var a in App.Catalog.Albums)
         {
             var entry = new MenuFlyoutItem { Text = a.Name };
-            entry.Click += (_, _) => App.Catalog.AddToAlbum(a.Id, paths);
+            entry.Click += (_, _) => App.Save(() => App.Catalog.AddToAlbum(a.Id, paths));
             albums.Items.Add(entry);
         }
         if (albums.Items.Count > 0) albums.Items.Add(new MenuFlyoutSeparator());
         var create = new MenuFlyoutItem { Text = Strings.Get("NewAlbum"), Icon = new FontIcon { Glyph = "\uE710" } };
         create.Click += async (_, _) =>
         {
-            if (await CreateAlbumAsync(root) is { } created) App.Catalog.AddToAlbum(created.Id, paths);
+            if (await CreateAlbumAsync(root) is { } created) App.Save(() => App.Catalog.AddToAlbum(created.Id, paths));
         };
         albums.Items.Add(create);
         if (indexed) menu.Items.Add(albums);
-        if (album is not null) Add("RemoveFromAlbum", "\uE738", () => App.Catalog.RemoveFromAlbum(album.Id, paths));
+        if (album is not null) Add("RemoveFromAlbum", "\uE738", () => App.Save(() => App.Catalog.RemoveFromAlbum(album.Id, paths)));
 
         if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
         Add("Copy", "\uE8C8", () => _ = CopyAsync(items, root));
@@ -106,8 +107,8 @@ internal static class PhotoActions
                 var result = PhotoFile.Rename(item.Path, name);
                 if (result.Problem != RenameProblem.None)
                     return Strings.Get(result.Problem == RenameProblem.Exists ? "NameExists" : "NameInvalid");
-                if (result.Path != item.Path) App.Catalog.FileRenamed(item.Path, result.Path);
                 renamed = result.Path;
+                if (result.Path != item.Path) App.Save(() => App.Catalog.FileRenamed(item.Path, result.Path));
                 return null;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -126,7 +127,7 @@ internal static class PhotoActions
         release?.Invoke();
         IReadOnlyList<string> gone = [];
         await TryAsync(root, async () => gone = await ShellFiles.RecycleAsync(items.Select(i => i.Path).ToList(), App.Window!.Handle));
-        if (gone.Count > 0) App.Catalog.FilesDeleted(gone);
+        if (gone.Count > 0) App.Save(() => App.Catalog.FilesDeleted(gone));
         return gone;
     }
 
@@ -143,7 +144,7 @@ internal static class PhotoActions
     public static async Task DeleteAlbumAsync(Album album, XamlRoot root)
     {
         if (await ConfirmAsync(root, Strings.Get("DeleteAlbum"), Strings.Format("DeleteAlbumText", album.Name, album.Count), Strings.Get("DeleteAlbum")))
-            App.Catalog.DeleteAlbum(album.Id);
+            App.Save(() => App.Catalog.DeleteAlbum(album.Id));
     }
 
     private static async Task<IReadOnlyList<IStorageItem>> FilesAsync(IReadOnlyList<PhotoItem> items)
@@ -168,7 +169,16 @@ internal static class PhotoActions
         var dialog = Dialog(root, Strings.Get(titleKey), new StackPanel { Spacing = 8, Children = { box, error } }, Strings.Get("Ok"));
         dialog.PrimaryButtonClick += (_, e) =>
         {
-            if (apply(box.Text) is not { } problem) return;
+            string? problem;
+            try
+            {
+                problem = apply(box.Text);
+            }
+            catch (SqliteException ex)
+            {
+                problem = NotSaved(ex);
+            }
+            if (problem is null) return;
             e.Cancel = true;
             error.Text = problem;
             error.Visibility = Visibility.Visible;
@@ -197,6 +207,15 @@ internal static class PhotoActions
             await ShowAsync(dialog);
         }
     }
+
+    public static async Task ShowNotSavedAsync(XamlRoot root, Exception e)
+    {
+        // Only one dialog can be open; the change may come from one.
+        while (IsDialogOpen) await Task.Delay(100);
+        await ShowAsync(Dialog(root, Strings.Get("ActionFailed"), new TextBlock { Text = NotSaved(e), TextWrapping = TextWrapping.Wrap }, null));
+    }
+
+    private static string NotSaved(Exception e) => Strings.Get("NotSaved") + "\n\n" + e.Message;
 
     public static ContentDialog Dialog(XamlRoot root, string title, UIElement content, string? primary) => new()
     {

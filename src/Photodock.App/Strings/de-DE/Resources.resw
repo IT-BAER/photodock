@@ -82,7 +82,7 @@
     <value>Importierte Elemente werden vom Gerät entfernt und können dort nicht wiederhergestellt werden.</value>
   </data>
   <data name="DeleteSkipped" xml:space="preserve">
-    <value>Vom Gerät wurde nichts gelöscht, weil nicht jede Kopie geprüft werden konnte.</value>
+    <value>Vom Gerät wurde nichts gelöscht, weil der Import nicht fertig wurde oder nicht jede Kopie geprüft werden konnte.</value>
   </data>
   <data name="CatalogNav.Content" xml:space="preserve">
     <value>Katalog</value>
@@ -265,7 +265,7 @@
     <value>Original überschreiben?</value>
   </data>
   <data name="OverwriteText" xml:space="preserve">
-    <value>„{0}“ wird durch die bearbeitete Version ersetzt. Das Original kommt in den Papierkorb.</value>
+    <value>„{0}“ wird durch die bearbeitete Version ersetzt. Sie enthält keine HDR-Daten und kein Bewegungsvideo; bei PNG und WebP fehlen auch Kamera- und Ortsdaten. Das Original kommt in den Papierkorb.</value>
   </data>
   <data name="EditedSuffix" xml:space="preserve">
     <value>bearbeitet</value>
@@ -539,6 +539,33 @@
   </data>
   <data name="LicensesLink.Content" xml:space="preserve">
     <value>Open-Source-Lizenzen</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>{0} von {1} Elementen nach {2} importiert</value>
+  </data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>Die übrigen Elemente sind noch auf dem Gerät und erscheinen als neu.</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>Der Import wurde angehalten.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Das Gerät hat nicht alle importierten Elemente gelöscht.</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>Import anhalten</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>Import anhalten?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>Bereits kopierte Elemente bleiben im Importordner.</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>Die Änderung konnte nicht gespeichert werden. Bitte den freien Speicherplatz auf dem Systemlaufwerk prüfen.</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP erlaubt höchstens {0} Pixel pro Seite. Bitte eine kleinere Größe oder ein anderes Format wählen.</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
     <value>Fotos und Videos ansehen, bearbeiten und vom Telefon importieren.</value>
