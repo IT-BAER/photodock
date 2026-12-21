@@ -8,19 +8,27 @@
         <KeyboardAccelerator Key="Left" Invoked="Previous_Invoked" />
         <KeyboardAccelerator Key="Right" Invoked="Next_Invoked" />
         <KeyboardAccelerator Key="Escape" Invoked="Back_Invoked" />
+        <KeyboardAccelerator Key="Delete" Invoked="Delete_Invoked" />
+        <KeyboardAccelerator Key="F2" Invoked="Rename_Invoked" />
+        <KeyboardAccelerator Key="F5" Invoked="Slideshow_Invoked" />
+        <KeyboardAccelerator
+            Key="C"
+            Invoked="Copy_Invoked"
+            Modifiers="Control" />
     </Page.KeyboardAccelerators>
 
-    <Grid Padding="12,8,12,12" RowSpacing="8">
+    <Grid x:Name="Layout" Padding="12,8,12,12" RowSpacing="8">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <Grid ColumnSpacing="8">
+        <Grid x:Name="Header" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <Button
@@ -38,55 +46,88 @@
                 Grid.Column="2"
                 VerticalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
+            <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                <Button x:Name="FavoriteButton" Click="Favorite_Click">
+                    <FontIcon x:Name="FavoriteIcon" FontSize="16" Glyph="&#xEB51;" />
+                </Button>
+                <ToggleButton x:Name="InfoButton" Click="Info_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE946;" />
+                </ToggleButton>
+                <Button x:Name="SlideshowButton" Click="Slideshow_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE786;" />
+                </Button>
+                <Button x:Name="DeleteButton" Click="Delete_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE74D;" />
+                </Button>
+                <Button x:Name="MoreButton" Click="More_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE712;" />
+                </Button>
+            </StackPanel>
         </Grid>
 
-        <Grid Grid.Row="1">
+        <Grid Grid.Row="1" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
             <ScrollViewer
-                x:Name="Zoomer"
-                DoubleTapped="Zoomer_DoubleTapped"
-                HorizontalScrollBarVisibility="Auto"
-                HorizontalScrollMode="Auto"
-                MaxZoomFactor="8"
-                MinZoomFactor="1"
-                SizeChanged="Zoomer_SizeChanged"
-                VerticalScrollBarVisibility="Auto"
-                VerticalScrollMode="Auto"
-                ZoomMode="Enabled">
-                <Image
-                    x:Name="Photo"
+                x:Name="InfoPanel"
+                Grid.Column="1"
+                Width="280"
+                Visibility="Collapsed">
+                <StackPanel
+                    x:Name="InfoRows"
+                    Padding="8,4,16,8"
+                    Spacing="12" />
+            </ScrollViewer>
+            <Grid x:Name="Stage" Tapped="Stage_Tapped">
+                <ScrollViewer
+                    x:Name="Zoomer"
+                    DoubleTapped="Zoomer_DoubleTapped"
+                    HorizontalScrollBarVisibility="Auto"
+                    HorizontalScrollMode="Auto"
+                    MaxZoomFactor="8"
+                    MinZoomFactor="1"
+                    SizeChanged="Zoomer_SizeChanged"
+                    VerticalScrollBarVisibility="Auto"
+                    VerticalScrollMode="Auto"
+                    ZoomMode="Enabled">
+                    <Image
+                        x:Name="Photo"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        ImageFailed="Photo_ImageFailed"
+                        ImageOpened="Photo_ImageOpened"
+                        Stretch="Uniform" />
+                </ScrollViewer>
+                <MediaPlayerElement
+                    x:Name="Video"
+                    AreTransportControlsEnabled="True"
+                    AutoPlay="True"
+                    Visibility="Collapsed" />
+                <TextBlock
+                    x:Name="CannotShow"
+                    x:Uid="CannotShow"
                     HorizontalAlignment="Center"
                     VerticalAlignment="Center"
-                    ImageFailed="Photo_ImageFailed"
-                    ImageOpened="Photo_ImageOpened"
-                    Stretch="Uniform" />
-            </ScrollViewer>
-            <MediaPlayerElement
-                x:Name="Video"
-                AreTransportControlsEnabled="True"
-                AutoPlay="True"
-                Visibility="Collapsed" />
-            <TextBlock
-                x:Name="CannotShow"
-                x:Uid="CannotShow"
-                HorizontalAlignment="Center"
-                VerticalAlignment="Center"
-                Visibility="Collapsed" />
-            <Button
-                x:Name="PreviousButton"
-                Margin="8"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Center"
-                Click="Previous_Click">
-                <FontIcon Glyph="&#xE76B;" />
-            </Button>
-            <Button
-                x:Name="NextButton"
-                Margin="8"
-                HorizontalAlignment="Right"
-                VerticalAlignment="Center"
-                Click="Next_Click">
-                <FontIcon Glyph="&#xE76C;" />
-            </Button>
+                    Visibility="Collapsed" />
+                <Button
+                    x:Name="PreviousButton"
+                    Margin="8"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center"
+                    Click="Previous_Click">
+                    <FontIcon Glyph="&#xE76B;" />
+                </Button>
+                <Button
+                    x:Name="NextButton"
+                    Margin="8"
+                    HorizontalAlignment="Right"
+                    VerticalAlignment="Center"
+                    Click="Next_Click">
+                    <FontIcon Glyph="&#xE76C;" />
+                </Button>
+            </Grid>
         </Grid>
 
         <!--  Filmstrip: every photo of the list the full view was opened from.  -->

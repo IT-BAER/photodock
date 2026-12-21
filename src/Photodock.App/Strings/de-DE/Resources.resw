@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <root>
   <resheader name="resmimetype">
     <value>text/microsoft-resx</value>
@@ -125,5 +125,125 @@
   </data>
   <data name="Next" xml:space="preserve">
     <value>Nächstes</value>
+  </data>
+  <data name="FavoritesNav.Content" xml:space="preserve">
+    <value>Favoriten</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>Favoriten</value>
+  </data>
+  <data name="AlbumsNav.Content" xml:space="preserve">
+    <value>Alben</value>
+  </data>
+  <data name="NewAlbum" xml:space="preserve">
+    <value>Neues Album</value>
+  </data>
+  <data name="DeleteAlbum" xml:space="preserve">
+    <value>Album löschen</value>
+  </data>
+  <data name="DeleteAlbumText" xml:space="preserve">
+    <value>Das Album „{0}“ ({1} Elemente) wird gelöscht. Die Fotos bleiben erhalten.</value>
+  </data>
+  <data name="AlbumNameTaken" xml:space="preserve">
+    <value>Bitte einen Namen eingeben, den noch kein Album hat.</value>
+  </data>
+  <data name="AddToAlbum" xml:space="preserve">
+    <value>Zu Album hinzufügen</value>
+  </data>
+  <data name="RemoveFromAlbum" xml:space="preserve">
+    <value>Aus Album entfernen</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>Zu Favoriten hinzufügen</value>
+  </data>
+  <data name="RemoveFavorite" xml:space="preserve">
+    <value>Aus Favoriten entfernen</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Teilen</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>Im Explorer anzeigen</value>
+  </data>
+  <data name="SetWallpaper" xml:space="preserve">
+    <value>Als Desktophintergrund festlegen</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>In den Papierkorb verschieben?</value>
+  </data>
+  <data name="DeleteOne" xml:space="preserve">
+    <value>„{0}“ wird vom PC gelöscht.</value>
+  </data>
+  <data name="DeleteMany" xml:space="preserve">
+    <value>{0} Elemente werden vom PC gelöscht.</value>
+  </data>
+  <data name="NameExists" xml:space="preserve">
+    <value>Eine Datei mit diesem Namen gibt es schon.</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>Dieser Name ist nicht erlaubt.</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Das hat nicht funktioniert</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Weitere Aktionen</value>
+  </data>
+  <data name="Slideshow" xml:space="preserve">
+    <value>Diashow</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Informationen</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Auswählen</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>{0} ausgewählt</value>
+  </data>
+  <data name="InfoDate" xml:space="preserve">
+    <value>Aufgenommen</value>
+  </data>
+  <data name="InfoCamera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="InfoExposure" xml:space="preserve">
+    <value>Belichtung</value>
+  </data>
+  <data name="InfoDimensions" xml:space="preserve">
+    <value>Abmessungen</value>
+  </data>
+  <data name="InfoDuration" xml:space="preserve">
+    <value>Dauer</value>
+  </data>
+  <data name="InfoSize" xml:space="preserve">
+    <value>Größe</value>
+  </data>
+  <data name="InfoPosition" xml:space="preserve">
+    <value>Standort</value>
+  </data>
+  <data name="InfoFolder" xml:space="preserve">
+    <value>Ordner</value>
   </data>
 </root>

@@ -1,5 +1,7 @@
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Photodock.Core.Catalog;
 using Photodock.Device;
 
 namespace Photodock.App;
@@ -9,6 +11,9 @@ public sealed partial class MainWindow : Window
     private readonly IDisposable _phoneWatch;
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private string? _requestedPhoneId;
+    private AppWindowPresenter? _windowed;
+
+    public nint Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
 
     public MainWindow()
     {
@@ -19,6 +24,10 @@ public sealed partial class MainWindow : Window
 
         _phoneWatch = PhoneImport.WatchPhones(() => DispatcherQueue.TryEnqueue(() => _ = RefreshPhonesAsync()));
         Closed += (_, _) => _phoneWatch.Dispose();
+        FavoritesItem.Tag = new FavoritesView();
+        NewAlbumItem.Content = Strings.Get("NewAlbum");
+        App.Catalog.Edited += () => DispatcherQueue.TryEnqueue(RefreshAlbums);
+        RefreshAlbums();
         RefreshFolders();
         ShowCatalog();
         _ = RefreshPhonesAsync();
@@ -40,6 +49,51 @@ public sealed partial class MainWindow : Window
             item.ContextFlyout = new MenuFlyout { Items = { remove } };
             Nav.MenuItems.Insert(at++, item);
         }
+    }
+
+    /// <summary>One entry per album under "Alben"; right-click renames or deletes it. Kept entries stay selected.</summary>
+    private void RefreshAlbums()
+    {
+        var albums = App.Catalog.Albums;
+        var entries = AlbumsItem.MenuItems.OfType<NavigationViewItem>().Where(i => i.Tag is AlbumView).ToDictionary(i => ((AlbumView)i.Tag).Id);
+        if ((Nav.SelectedItem as NavigationViewItem)?.Tag is AlbumView shown && albums.All(a => a.Id != shown.Id)) ShowCatalog();
+        foreach (var (id, entry) in entries)
+            if (albums.All(a => a.Id != id)) AlbumsItem.MenuItems.Remove(entry);
+        for (var i = 0; i < albums.Count; i++)
+        {
+            var entry = entries.GetValueOrDefault(albums[i].Id) ?? AlbumEntry(albums[i]);
+            entry.Content = albums[i].Name;
+            if (AlbumsItem.MenuItems.IndexOf(entry) == i) continue;
+            // New, or sorted elsewhere after a rename; removing an entry also deselects it.
+            var selected = ReferenceEquals(Nav.SelectedItem, entry);
+            AlbumsItem.MenuItems.Remove(entry);
+            AlbumsItem.MenuItems.Insert(i, entry);
+            if (selected) Nav.SelectedItem = entry;
+        }
+    }
+
+    private NavigationViewItem AlbumEntry(Album album)
+    {
+        var rename = new MenuFlyoutItem { Text = Strings.Get("Rename"), Icon = new FontIcon { Glyph = "\uE8AC" } };
+        var delete = new MenuFlyoutItem { Text = Strings.Get("DeleteAlbum"), Icon = new FontIcon { Glyph = "\uE74D" } };
+        // Looked up on click: name and count may have changed since the entry was made.
+        Album? Current() => App.Catalog.Albums.FirstOrDefault(a => a.Id == album.Id);
+        rename.Click += (_, _) => { if (Current() is { } a) _ = PhotoActions.RenameAlbumAsync(a, Content.XamlRoot); };
+        delete.Click += (_, _) => { if (Current() is { } a) _ = PhotoActions.DeleteAlbumAsync(a, Content.XamlRoot); };
+        return new NavigationViewItem
+        {
+            Content = album.Name,
+            Icon = new FontIcon { Glyph = "\uE7AA" },
+            Tag = new AlbumView(album.Id),
+            ContextFlyout = new MenuFlyout { Items = { rename, delete } },
+        };
+    }
+
+    private async Task NewAlbumAsync()
+    {
+        if (await PhotoActions.CreateAlbumAsync(Content.XamlRoot) is not { } album) return;
+        RefreshAlbums();
+        Nav.SelectedItem = AlbumsItem.MenuItems.OfType<NavigationViewItem>().FirstOrDefault(i => i.Tag is AlbumView v && v.Id == album.Id);
     }
 
     private async Task AddFolderAsync()
@@ -70,6 +124,7 @@ public sealed partial class MainWindow : Window
     private void Nav_ItemInvoked(NavigationView sender, NavigationViewItemInvokedEventArgs args)
     {
         if (ReferenceEquals(args.InvokedItemContainer, AddFolderItem)) _ = AddFolderAsync();
+        else if (ReferenceEquals(args.InvokedItemContainer, NewAlbumItem)) _ = NewAlbumAsync();
         // A click on the entry that is already selected leaves the full view.
         else if (ContentFrame.Content is ViewerPage && ContentFrame.CanGoBack
             && ReferenceEquals(args.InvokedItemContainer, Nav.SelectedItem)) ContentFrame.GoBack();
@@ -111,7 +166,9 @@ public sealed partial class MainWindow : Window
         switch ((args.SelectedItem as NavigationViewItem)?.Tag)
         {
             case Phone phone: Navigate(phone); break;
-            case CatalogFolder folder: ContentFrame.Navigate(typeof(CatalogPage), folder); break;
+            case CatalogFolder or FavoritesView or AlbumView:
+                ContentFrame.Navigate(typeof(CatalogPage), ((NavigationViewItem)args.SelectedItem).Tag);
+                break;
             case "catalog": ContentFrame.Navigate(typeof(CatalogPage), null); break;
         }
     }
@@ -125,9 +182,26 @@ public sealed partial class MainWindow : Window
         _ = RefreshPhonesAsync();
     }
 
+    /// <summary>Full screen without title bar and navigation pane, for the slideshow.</summary>
+    public void SetFullScreen(bool on)
+    {
+        if (on)
+        {
+            _windowed = AppWindow.Presenter;
+            AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
+        }
+        else if (_windowed is not null)
+        {
+            AppWindow.SetPresenter(_windowed);
+            _windowed = null;
+        }
+        AppTitleBar.Visibility = on ? Visibility.Collapsed : Visibility.Visible;
+        Nav.IsPaneVisible = !on;
+    }
+
     public void BringToFront()
     {
-        if (AppWindow.Presenter is Microsoft.UI.Windowing.OverlappedPresenter { State: Microsoft.UI.Windowing.OverlappedPresenterState.Minimized } presenter)
+        if (AppWindow.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
             presenter.Restore();
         Activate();
     }

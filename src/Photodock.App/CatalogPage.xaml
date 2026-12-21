@@ -21,6 +21,7 @@
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <StackPanel VerticalAlignment="Bottom" Orientation="Horizontal" Spacing="12">
                 <TextBlock x:Name="TitleText" Style="{StaticResource TitleTextBlockStyle}" />
@@ -30,10 +31,21 @@
                     VerticalAlignment="Bottom"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             </StackPanel>
+            <StackPanel
+                Grid.Column="1"
+                VerticalAlignment="Bottom"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    x:Name="SelectionButton"
+                    Click="SelectionButton_Click"
+                    Visibility="Collapsed" />
+                <ToggleButton x:Name="SelectToggle" Click="SelectToggle_Click" />
+            </StackPanel>
             <AutoSuggestBox
                 x:Name="SearchBox"
                 x:Uid="SearchBox"
-                Grid.Column="1"
+                Grid.Column="2"
                 Width="320"
                 VerticalAlignment="Bottom"
                 QueryIcon="Find"
@@ -60,8 +72,10 @@
             <GridView
                 x:Name="Gallery"
                 ContainerContentChanging="Gallery_ContainerContentChanging"
+                ContextRequested="Gallery_ContextRequested"
                 IsItemClickEnabled="True"
                 ItemClick="Gallery_ItemClick"
+                SelectionChanged="Gallery_SelectionChanged"
                 SelectionMode="None">
                 <GridView.GroupStyle>
                     <GroupStyle>
@@ -87,6 +101,13 @@
                                 VerticalAlignment="Bottom"
                                 Foreground="White"
                                 Glyph="&#xE714;"
+                                Visibility="Collapsed" />
+                            <FontIcon
+                                Margin="8"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Bottom"
+                                Foreground="White"
+                                Glyph="&#xEB52;"
                                 Visibility="Collapsed" />
                         </Grid>
                     </DataTemplate>
