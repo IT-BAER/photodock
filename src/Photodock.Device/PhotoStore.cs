@@ -51,7 +51,8 @@ public static class PhotoStore
         _ => ".jpg",
     };
 
-    public static async Task<LoadedPhoto> LoadAsync(string path)
+    /// <remarks>Off the UI thread for the same reason as <see cref="ShellThumbnails.GetAsync"/>.</remarks>
+    public static Task<LoadedPhoto> LoadAsync(string path) => Task.Run(async () =>
     {
         var file = await StorageFile.GetFileFromPathAsync(path);
         using var stream = await file.OpenReadAsync();
@@ -74,7 +75,7 @@ public static class PhotoStore
             }
         }
         return new LoadedPhoto(bitmap, metadata, decoder.FrameCount > 1 && FormatOf(path) is not PhotoFormat.Jpeg);
-    }
+    });
 
     /// <summary>The finished file in memory. Metadata is kept in JPEG only.</summary>
     public static async Task<byte[]> EncodeAsync(SKBitmap photo, PhotoFormat format, int quality, LoadedPhoto original)

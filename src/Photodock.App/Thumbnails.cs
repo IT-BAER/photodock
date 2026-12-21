@@ -21,12 +21,10 @@ internal static class Thumbnails
         {
             // Fast scrolling recycles the container before its turn comes; skip those.
             if (!Equals(image.Tag, path)) return;
-            var cloudOnly = MediaFiles.IsCloudOnly(File.GetAttributes(path));
-            using var stream = await ShellThumbnails.GetAsync(path, size, cloudOnly);
+            using var stream = await ShellThumbnails.GetAsync(path, size);
             if (stream is null || !Equals(image.Tag, path)) return;
             var bitmap = await DecodeAsync(stream);
-            if (Equals(image.Tag, path)) Show(image, bitmap);
-            else bitmap.Dispose();
+            if (Equals(image.Tag, path)) image.Source = bitmap;
         }
         catch (Exception)
         {
@@ -41,24 +39,15 @@ internal static class Thumbnails
     public static void Clear(Image image)
     {
         image.Tag = null;
-        Show(image, null);
-    }
-
-    private static void Show(Image image, SoftwareBitmapSource? bitmap)
-    {
-        var shown = image.Source as SoftwareBitmapSource;
-        image.Source = bitmap;
-        shown?.Dispose();
+        image.Source = null;
     }
 
     /// <summary>
-    /// The finished pixels. Not BitmapImage: with grid and filmstrip full of them, WinUI 3.3.0 closed the app
-    /// after a photo was opened (0xC000027B, 0x8000FFFF).
+    /// The finished pixels. Never dispose the source or its pixels: WinUI copies them on its own thread, and a closed bitmap ends the app there (0x80000013).
     /// </summary>
     public static async Task<SoftwareBitmapSource> DecodeAsync(IRandomAccessStream stream)
     {
         var decoder = await BitmapDecoder.CreateAsync(stream);
-        // Not disposed here: with a closed bitmap WinUI ended the app when the page came back to the screen.
         var pixels = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
             new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
         var source = new SoftwareBitmapSource();

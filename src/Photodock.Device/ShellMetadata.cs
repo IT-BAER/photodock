@@ -30,11 +30,13 @@ public static class ShellThumbnails
     /// The Windows thumbnail (shell cache, works for HEIC and video). For cloud-only files only an
     /// already cached thumbnail is returned, so scrolling never downloads a file; null when there is none.
     /// </summary>
-    public static async Task<IRandomAccessStream?> GetAsync(string path, uint size, bool cloudOnly)
+    /// <remarks>Off the UI thread: opening a StorageFile can wait for another process and handle window messages meanwhile; during a layout pass WinUI then ends the app (0x8000FFFF).</remarks>
+    public static Task<IRandomAccessStream?> GetAsync(string path, uint size) => Task.Run<IRandomAccessStream?>(async () =>
     {
+        var cloudOnly = MediaFiles.IsCloudOnly(File.GetAttributes(path));
         var file = await StorageFile.GetFileFromPathAsync(path);
         var options = cloudOnly ? ThumbnailOptions.ReturnOnlyIfCached : ThumbnailOptions.UseCurrentScale;
         var thumb = await file.GetThumbnailAsync(ThumbnailMode.SingleItem, size, options);
         return thumb is { Size: > 0 } ? thumb : null;
-    }
+    });
 }

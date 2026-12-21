@@ -37,15 +37,18 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
             if (!_inView) return;
             if (_encoded is null)
             {
-                using var stream = await Item.Thumbnail.OpenReadAsync();
-                var copy = new InMemoryRandomAccessStream();
-                await RandomAccessStream.CopyAsync(stream, copy);
-                _encoded = copy;
+                // Off the UI thread for the same reason as ShellThumbnails.GetAsync.
+                _encoded = await Task.Run(async () =>
+                {
+                    using var stream = await Item.Thumbnail.OpenReadAsync();
+                    var copy = new InMemoryRandomAccessStream();
+                    await RandomAccessStream.CopyAsync(stream, copy);
+                    return copy;
+                });
             }
             _encoded.Seek(0);
             var bitmap = await Thumbnails.DecodeAsync(_encoded);
             if (_inView) SetThumbnail(bitmap);
-            else bitmap.Dispose();
         }
         catch (Exception)
         {
@@ -63,10 +66,7 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
     public void HideThumbnail()
     {
         _inView = false;
-        var shown = Thumbnail;
-        if (shown is null) return;
-        SetThumbnail(null);
-        shown.Dispose();
+        if (Thumbnail is not null) SetThumbnail(null);
     }
 
     private void SetThumbnail(SoftwareBitmapSource? bitmap)

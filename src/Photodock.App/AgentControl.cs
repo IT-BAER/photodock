@@ -19,7 +19,7 @@ internal static class AgentControl
     public static async Task<AgentState> StateAsync()
     {
         if (AppPaths.PackageFamily is null) return App.Catalog.GetSetting(DevSetting) == "off" ? AgentState.Off : AgentState.On;
-        return (await StartupTask.GetAsync(StartupTaskId)).State switch
+        return (await Task.Run(() => StartupTask.GetAsync(StartupTaskId).AsTask())).State switch
         {
             StartupTaskState.Enabled or StartupTaskState.EnabledByPolicy => AgentState.On,
             StartupTaskState.Disabled => AgentState.Off,
@@ -39,7 +39,7 @@ internal static class AgentControl
             if (AppPaths.PackageFamily is null) App.Catalog.SetSetting(DevSetting, on ? "on" : "off");
             else
             {
-                var task = await StartupTask.GetAsync(StartupTaskId);
+                var task = await Task.Run(() => StartupTask.GetAsync(StartupTaskId).AsTask());
                 if (on) await task.RequestEnableAsync();
                 else task.Disable();
             }
