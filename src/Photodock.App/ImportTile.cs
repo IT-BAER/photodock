@@ -49,8 +49,8 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
         }
         catch (Exception)
         {
-            // A missing thumbnail leaves the tile blank; the file itself still imports.
-            _failed = true;
+            // The tile stays blank; the file itself still imports. A failed read is tried again at the next view.
+            _failed = _encoded is not null;
         }
         finally
         {

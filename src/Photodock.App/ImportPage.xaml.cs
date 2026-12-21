@@ -272,7 +272,13 @@ public sealed partial class ImportPage : Page
     private void Gallery_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
         if (args.Item is not ImportTile tile) return;
-        if (args.InRecycleQueue) tile.HideThumbnail();
-        else _ = tile.ShowThumbnailAsync();
+        if (!args.InRecycleQueue)
+        {
+            _ = tile.ShowThumbnailAsync();
+            return;
+        }
+        // The recycled container may no longer listen to its tile.
+        if (args.ItemContainer.ContentTemplateRoot is Grid { Children: [Image image, ..] }) image.Source = null;
+        tile.HideThumbnail();
     }
 }

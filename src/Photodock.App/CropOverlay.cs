@@ -24,7 +24,7 @@ public sealed partial class CropOverlay : Canvas
     private readonly Shapes.Line[] _thirds = new Shapes.Line[4];
     private readonly Dictionary<CropHandle, CropGrip> _grips = [];
     private CropRect _crop = CropRect.Full;
-    private (Point From, CropRect Crop)? _drag;
+    private (uint Pointer, Point From, CropRect Crop)? _drag;
 
     public CropOverlay()
     {
@@ -46,14 +46,14 @@ public sealed partial class CropOverlay : Canvas
             var grip = new CropGrip(handle);
             grip.PointerPressed += (_, e) =>
             {
-                if (!grip.CapturePointer(e.Pointer)) return;
-                _drag = (e.GetCurrentPoint(this).Position, _crop);
+                if (_drag is not null || !grip.CapturePointer(e.Pointer)) return;
+                _drag = (e.Pointer.PointerId, e.GetCurrentPoint(this).Position, _crop);
                 grip.Focus(FocusState.Pointer);
                 e.Handled = true;
             };
             grip.PointerMoved += (_, e) =>
             {
-                if (_drag is not { } drag || ActualWidth <= 0 || ActualHeight <= 0) return;
+                if (_drag is not { } drag || drag.Pointer != e.Pointer.PointerId || ActualWidth <= 0 || ActualHeight <= 0) return;
                 var at = e.GetCurrentPoint(this).Position;
                 Change(drag.Crop.Drag(handle, (at.X - drag.From.X) / ActualWidth, (at.Y - drag.From.Y) / ActualHeight, Ratio));
                 e.Handled = true;
@@ -61,10 +61,9 @@ public sealed partial class CropOverlay : Canvas
             // Touch and pen raise no PointerCaptureLost after PointerReleased.
             PointerEventHandler ended = (_, e) =>
             {
-                if (_drag is null) return;
-                _drag = null;
+                if (_drag?.Pointer != e.Pointer.PointerId) return;
+                EndDrag();
                 grip.ReleasePointerCapture(e.Pointer);
-                Finished?.Invoke();
             };
             grip.PointerReleased += ended;
             grip.PointerCanceled += ended;
@@ -96,6 +95,13 @@ public sealed partial class CropOverlay : Canvas
 
     /// <summary>The pointer let go: the next change is a new undo step.</summary>
     internal event Action? Finished;
+
+    internal void EndDrag()
+    {
+        if (_drag is null) return;
+        _drag = null;
+        Finished?.Invoke();
+    }
 
     internal void Show(CropRect crop)
     {
