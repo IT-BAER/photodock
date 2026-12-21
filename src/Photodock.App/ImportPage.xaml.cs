@@ -91,13 +91,14 @@ public sealed partial class ImportPage : Page
             return;
         }
 
-        _tiles = _scan.Items.Select(i => new ImportTile(i, _thumbnailGate)).ToList();
-        Groups.Source = _tiles
+        var groups = _scan.Items.Select(i => new ImportTile(i, _thumbnailGate))
             // Windows adds today's UTC offset to the phone's local time, also for a photo from the other half of the year.
             .GroupBy(t => t.Item.Key.Date.ToOffset(DateTimeOffset.Now.Offset).Date)
             .OrderByDescending(g => g.Key)
             .Select(g => new TileGroup(g.Key.ToString("D", CultureInfo.CurrentCulture), g))
             .ToList();
+        _tiles = groups.SelectMany(g => g).ToList();
+        Groups.Source = groups;
         Gallery.ItemsSource = Groups.View;
         SetBusy(false);
         SelectNew();
@@ -119,7 +120,7 @@ public sealed partial class ImportPage : Page
     private void SelectNew()
     {
         Gallery.SelectedItems.Clear();
-        foreach (var tile in _tiles.Where(t => t.Item.IsNew)) Gallery.SelectedItems.Add(tile);
+        Gallery.SelectWhere(_tiles, t => t.Item.IsNew);
         UpdateCounts();
     }
 

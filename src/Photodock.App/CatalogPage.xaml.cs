@@ -126,8 +126,7 @@ public sealed partial class CatalogPage : Page
         Gallery.ItemsSource = Groups.View;
         CountText.Text = Strings.Format("ItemCount", items.Count);
         EmptyPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
-        if (selected.Count > 0)
-            foreach (var item in items.Where(i => selected.Contains(i.Path))) Gallery.SelectedItems.Add(item);
+        if (selected.Count > 0) Gallery.SelectWhere(items, i => selected.Contains(i.Path));
         ShowSelection();
         Gallery.UpdateLayout();
         Timeline.Attach(Gallery, items);
