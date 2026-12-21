@@ -28,7 +28,8 @@ public static class ShellFiles
                     Owner = owner,
                     Function = FO_DELETE,
                     From = string.Join('\0', paths) + "\0\0",
-                    Flags = FOF_ALLOWUNDO | FOF_NOCONFIRMATION | FOF_WANTNUKEWARNING,
+                    // Not FOF_NOCONFIRMATION: with it a network drive deletes for good without the warning.
+                    Flags = FOF_ALLOWUNDO | FOF_WANTNUKEWARNING,
                 };
                 _ = SHFileOperationW(ref op);
                 done.SetResult(paths.Where(p => !File.Exists(p)).ToList());
@@ -89,7 +90,7 @@ public static class ShellFiles
     }
 
     private const uint FO_DELETE = 3;
-    private const ushort FOF_NOCONFIRMATION = 0x10, FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
+    private const ushort FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct FileOperation

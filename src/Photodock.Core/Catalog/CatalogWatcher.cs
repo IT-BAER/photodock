@@ -36,10 +36,12 @@ public sealed class CatalogWatcher : IDisposable
     public void Sync()
     {
         var roots = _catalog.Roots;
+        var removed = false;
         lock (_roots)
         {
             foreach (var gone in _roots.Keys.Where(k => !roots.Contains(k, StringComparer.OrdinalIgnoreCase)).ToList())
             {
+                removed = true;
                 _roots[gone].Dispose();
                 _roots.Remove(gone);
             }
@@ -51,6 +53,7 @@ public sealed class CatalogWatcher : IDisposable
                 root.IndexIn(TimeSpan.Zero);
             }
         }
+        if (removed) Changed?.Invoke();
     }
 
     /// <summary>Null when the folder is missing or may not be listed; <see cref="CheckRoots"/> tries again.</summary>
@@ -150,9 +153,9 @@ public sealed class CatalogWatcher : IDisposable
             finally
             {
                 // The pass may have written a last batch after the folder was removed from the catalog.
-                if (removed.IsCancellationRequested) changed |= _catalog.DropUncovered(path);
+                changed |= _catalog.DropUncovered(path);
+                if (changed) Changed?.Invoke();
             }
-            if (changed) Changed?.Invoke();
         }
         catch (Exception e)
         {

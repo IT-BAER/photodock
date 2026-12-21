@@ -20,8 +20,14 @@ public sealed partial class ImportPage : Page
     private ImportDialog? _dialog;
     private CancellationTokenSource? _import;
 
-    /// <summary>The window keeps this page open meanwhile; it is left by stopping the import.</summary>
-    public bool IsImporting => _import is not null;
+    /// <summary>True until the result of an import is on screen; the window does not leave the page meanwhile.</summary>
+    public bool IsImporting { get; private set; }
+
+    /// <summary>The page shows why an import is incomplete. That stays readable when the phone goes away.</summary>
+    public bool ShowsProblem { get; private set; }
+
+    /// <summary>Copying can be stopped. Closing the window asks first.</summary>
+    public bool IsCopying => _import is not null;
 
     public ImportPage()
     {
@@ -155,12 +161,28 @@ public sealed partial class ImportPage : Page
         if (answer != ContentDialogResult.Primary || !ReferenceEquals(_scan, scan)) return;
         App.SetImportRoot(dialog.Root);
 
+        IsImporting = true;
+        try
+        {
+            await ImportAsync(scan, selected, dialog);
+        }
+        finally
+        {
+            IsImporting = false;
+            App.Window!.ImportEnded();
+        }
+    }
+
+    private async Task ImportAsync(PhoneScan scan, IReadOnlyCollection<PhoneItem> selected, ImportDialog dialog)
+    {
+        ShowsProblem = false;
         SetBusy(true);
         Progress.IsIndeterminate = false;
         Progress.Value = 0;
         ProgressText.Text = Strings.Format("Importing", 0);
         var progress = new Progress<double>(p =>
         {
+            if (_import is not { IsCancellationRequested: false }) return;
             Progress.Value = p * 100;
             ProgressText.Text = Strings.Format("Importing", (int)(p * 100));
         });
@@ -178,6 +200,7 @@ public sealed partial class ImportPage : Page
         {
             SetBusy(false);
             ShowError(Strings.Get("ImportFailed"), ex, retry: false);
+            ShowsProblem = true;
             return;
         }
         finally
@@ -189,7 +212,7 @@ public sealed partial class ImportPage : Page
         }
 
         await ScanAsync();
-        ShowOutcome(outcome);
+        if (!_cts.IsCancellationRequested) ShowOutcome(outcome);
     }
 
     private void ShowOutcome(ImportOutcome outcome)
@@ -201,6 +224,7 @@ public sealed partial class ImportPage : Page
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
         var complete = notes.Count == 0;
+        ShowsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
 
         Status.Severity = complete ? InfoBarSeverity.Success : outcome.Imported > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Error;
@@ -213,9 +237,13 @@ public sealed partial class ImportPage : Page
         Status.IsOpen = true;
     }
 
-    private void Stop_Click(object sender, RoutedEventArgs e)
+    private void Stop_Click(object sender, RoutedEventArgs e) => Stop();
+
+    private void Stop()
     {
         StopButton.IsEnabled = false;
+        Progress.IsIndeterminate = true;
+        ProgressText.Text = Strings.Get("StoppingImport");
         _import?.Cancel();
     }
 
@@ -225,15 +253,19 @@ public sealed partial class ImportPage : Page
     /// <summary>Stops a running import and waits until its complete copies are recorded.</summary>
     public async Task StopAsync()
     {
-        _import?.Cancel();
-        while (IsImporting) await Task.Delay(50);
+        if (IsCopying) Stop();
+        while (IsCopying) await Task.Delay(50);
     }
 
     private void SelectAll_Click(object sender, RoutedEventArgs e) => Gallery.SelectAll();
 
     private void SelectNew_Click(object sender, RoutedEventArgs e) => SelectNew();
 
-    private void Refresh_Click(object sender, RoutedEventArgs e) => _ = ScanAsync();
+    private void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        ShowsProblem = false;
+        _ = ScanAsync();
+    }
 
     private void Gallery_SelectionChanged(object sender, SelectionChangedEventArgs e) => UpdateCounts();
 

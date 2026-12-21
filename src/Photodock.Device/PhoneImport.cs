@@ -1,3 +1,4 @@
+using System.Runtime.InteropServices;
 using Photodock.Core.Import;
 using Windows.Devices.Enumeration;
 using Windows.Foundation;
@@ -66,8 +67,18 @@ public sealed class PhoneScan : IDisposable
         var wanted = selected.Select(s => s.Raw).ToHashSet();
         foreach (var item in _found.FoundItems) item.IsSelected = wanted.Contains(item);
 
-        bool Copied(IEnumerable<PhotoImportItem> items) =>
-            ImportVerifier.AllCopied(items.SelectMany(FilesOf).Select(f => (ImportVerifier.CopyPath(destinationFolder, f.Name), f.Size)));
+        // What cannot be checked, for example because the phone is gone, does not count as copied.
+        bool Copied(IEnumerable<PhotoImportItem> items)
+        {
+            try
+            {
+                return ImportVerifier.AllCopied(items.SelectMany(FilesOf).Select(f => (ImportVerifier.CopyPath(destinationFolder, f.Name), f.Size)));
+            }
+            catch (Exception)
+            {
+                return false;
+            }
+        }
 
         // An import that fails halfway has no result, only these events.
         var reported = new List<PhotoImportItem>();
@@ -98,7 +109,7 @@ public sealed class PhoneScan : IDisposable
 
         List<PhotoImportItem> imported;
         lock (reported) imported = [.. result?.ImportedItems ?? reported];
-        if (result is not { HasSucceeded: true } || error is not null) imported.RemoveAll(i => !Copied([i]));
+        imported.RemoveAll(i => !Copied([i]));
         var importedKeys = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(PhoneItem.KeyOf));
         try
         {
@@ -115,8 +126,9 @@ public sealed class PhoneScan : IDisposable
         var deleteFailed = false;
         if (deleteFromPhone && importedKeys.Count > 0)
         {
-            // Delete nothing unless the import ran to the end and every copy is on disk in full.
-            if (result is null || error is not null || !Copied(imported)) deleteSkipped = true;
+            // Windows deletes everything it lists as imported, so all of that must be on disk in full and recorded.
+            if (result is not { HasSucceeded: true } || error is not null || importedKeys.Count != result.ImportedItems.Count || !Copied(result.ImportedItems))
+                deleteSkipped = true;
             else
             {
                 try
@@ -149,7 +161,20 @@ public sealed class PhoneScan : IDisposable
         }
     }
 
-    public void Dispose() => _session.Dispose();
+    public void Dispose()
+    {
+        try
+        {
+            _session.Dispose();
+        }
+        catch (COMException e) when (e.HResult == Busy)
+        {
+            // Only when the window closes without waiting for a stopped import: the end of the process frees the session.
+        }
+    }
+
+    /// <summary>HRESULT of ERROR_BUSY: Windows still ends an operation of this session.</summary>
+    private const int Busy = unchecked((int)0x800700AA);
 }
 
 public static class PhoneImport

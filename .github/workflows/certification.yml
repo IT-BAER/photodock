@@ -22,7 +22,7 @@ jobs:
           $msix = Get-ChildItem artifacts/store -Recurse -Filter *.msix | Where-Object FullName -notmatch '\\Dependencies\\'
           $publisher = ([xml](Get-Content artifacts/store/check/AppxManifest.xml)).Package.Identity.Publisher
           $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
-          Export-Certificate $cert -FilePath test.cer | Out-Null
+          Export-Certificate -Cert $cert -FilePath test.cer | Out-Null
           Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
           Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
           $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
@@ -49,8 +49,3 @@ jobs:
           $tests | Group-Object Result | ForEach-Object { "$($_.Name): $($_.Count)" }
           $tests | Where-Object Result -ne 'PASS' | Format-List
           if ($xml.REPORT.OVERALL_RESULT -ne 'PASS') { exit 1 }
-      - uses: actions/upload-artifact@v7
-        if: always()
-        with:
-          name: certification-report
-          path: wack.xml

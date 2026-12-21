@@ -555,6 +555,9 @@
   <data name="StopImport" xml:space="preserve">
     <value>Stop import</value>
   </data>
+  <data name="StoppingImport" xml:space="preserve">
+    <value>Stopping the import…</value>
+  </data>
   <data name="StopImportTitle" xml:space="preserve">
     <value>Stop the import?</value>
   </data>

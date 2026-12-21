@@ -13,6 +13,8 @@ public sealed partial class MainWindow : Window
     private static readonly TimeSpan RequestTime = TimeSpan.FromSeconds(30);
     private string? _requestedPhoneId;
     private DateTime _requestedAt;
+    private bool _stopping;
+    private bool _closed;
     private AppWindowPresenter? _windowed;
 
     public nint Handle => WinRT.Interop.WindowNative.GetWindowHandle(this);
@@ -25,7 +27,11 @@ public sealed partial class MainWindow : Window
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock.ico"));
 
         _phoneWatch = PhoneImport.WatchPhones(() => DispatcherQueue.TryEnqueue(() => _ = RefreshPhonesAsync()));
-        Closed += (_, _) => _phoneWatch.Dispose();
+        Closed += (_, _) =>
+        {
+            _closed = true;
+            _phoneWatch.Dispose();
+        };
         AppWindow.Closing += AppWindow_Closing;
         ContentFrame.Navigated += (_, _) =>
         {
@@ -162,10 +168,10 @@ public sealed partial class MainWindow : Window
 
             // A running import ends by itself without the phone and shows on its page what was copied.
             var importing = ContentFrame.Content is ImportPage { IsImporting: true };
-            if (selectedId is not null && !importing && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
+            if (selectedId is not null && !importing && ContentFrame.Content is not ImportPage { ShowsProblem: true } && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
             // A toast asked for this phone; it may show up here a moment after the agent saw it.
-            // While a photo is being edited the request waits. An old one must not move the user away when the phone comes back later.
-            if (ContentFrame.Content is not EditorPage && DateTime.UtcNow - _requestedAt > RequestTime) _requestedPhoneId = null;
+            // During an import or while a photo is being edited the request waits. An old one must not move the user away when the phone comes back later.
+            if (!importing && ContentFrame.Content is not EditorPage && DateTime.UtcNow - _requestedAt > RequestTime) _requestedPhoneId = null;
             if (_requestedPhoneId is not null && !importing && ContentFrame.Content is not EditorPage && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
             {
                 _requestedPhoneId = null;
@@ -207,13 +213,25 @@ public sealed partial class MainWindow : Window
         _ = RefreshPhonesAsync();
     }
 
+    /// <summary>A phone request that waited for the import gets its time now.</summary>
+    public void ImportEnded()
+    {
+        if (_requestedPhoneId is null) return;
+        _requestedAt = DateTime.UtcNow;
+        _ = RefreshPhonesAsync();
+    }
+
     private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {
-        if (ContentFrame.Content is ImportPage { IsImporting: true } import)
+        if (ContentFrame.Content is ImportPage { IsCopying: true } import)
         {
+            // Closing again while the import stops: Windows may need long for a large file, so do not hold the window.
+            if (_stopping) return;
             args.Cancel = true;
             if (PhotoActions.IsDialogOpen || !await import.ConfirmStopAsync()) return;
+            _stopping = true;
             await import.StopAsync();
+            if (_closed) return;
             AppWindow.Closing -= AppWindow_Closing;
             Close();
             return;

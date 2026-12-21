@@ -54,6 +54,24 @@ public sealed class ImportSelectorTests : IDisposable
         Assert.Equal(["IMG_0001.jpg", "IMG_0003.jpg", "IMG_0004.jpg"], keys.Select(k => k.Name));
     }
 
+    [Fact]
+    public void Of_two_photos_with_the_same_size_and_date_the_copied_one_is_matched_by_name()
+    {
+        var selected = new[] { Item("IMG_0001.dng", 500, 1), Item("IMG_0002.dng", 500, 1) };
+
+        var keys = ImportSelector.MatchImported(selected, [Item(@"C:\Pictures\2026-12-10 001\IMG_0002.dng", 500, 1)]);
+
+        Assert.Equal(["IMG_0002.dng"], keys.Select(k => k.Name));
+    }
+
+    [Fact]
+    public void A_renamed_copy_that_fits_two_photos_matches_none_of_them()
+    {
+        var selected = new[] { Item("IMG_0001.dng", 500, 1), Item("IMG_0002.dng", 500, 1) };
+
+        Assert.Empty(ImportSelector.MatchImported(selected, [Item(@"C:\Pictures\2026-12-10 001\IMG_0001 (1).dng", 500, 1)]));
+    }
+
     public void Dispose()
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

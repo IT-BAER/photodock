@@ -27,52 +27,86 @@ internal static class AgentControl
         };
     }
 
+    // One change at a time: a quick off, on, off must end with the last one.
+    private static readonly SemaphoreSlim Gate = new(1, 1);
+
     /// <summary>Returns the state after the change; Windows may refuse to turn the task on again.</summary>
     public static async Task<AgentState> SetAsync(bool on)
     {
-        if (AppPaths.PackageFamily is null) App.Catalog.SetSetting(DevSetting, on ? "on" : "off");
-        else
+        await Gate.WaitAsync();
+        try
         {
-            var task = await StartupTask.GetAsync(StartupTaskId);
-            if (on) await task.RequestEnableAsync();
-            else task.Disable();
+            if (AppPaths.PackageFamily is null) App.Catalog.SetSetting(DevSetting, on ? "on" : "off");
+            else
+            {
+                var task = await StartupTask.GetAsync(StartupTaskId);
+                if (on) await task.RequestEnableAsync();
+                else task.Disable();
+            }
+            var state = await StateAsync();
+            if (state == AgentState.On) await StartAsync();
+            else await StopAsync();
+            return state;
         }
-        var state = await StateAsync();
-        if (state == AgentState.On) await StartAsync();
-        else Stop();
-        return state;
+        finally
+        {
+            Gate.Release();
+        }
     }
-
-    private static bool _stopping;
 
     public static async Task StartIfEnabledAsync()
     {
-        if (await StateAsync() == AgentState.On) await StartAsync();
+        await Gate.WaitAsync();
+        try
+        {
+            if (await StateAsync() == AgentState.On) await StartAsync();
+        }
+        finally
+        {
+            Gate.Release();
+        }
     }
 
+    /// <summary>Ends when the agent can be stopped again, so a stop right after it is not missed.</summary>
     private static async Task StartAsync()
     {
-        // An agent that was just told to stop still holds the mutex for a moment.
-        for (var i = 0; i < 50 && _stopping && Mutex.TryOpenExisting(AppPaths.AgentMutex, out var ending); i++)
-        {
-            ending.Dispose();
-            await Task.Delay(100);
-        }
-        _stopping = false;
-        if (Mutex.TryOpenExisting(AppPaths.AgentMutex, out var running))
-        {
-            running.Dispose();
-            return;
-        }
+        if (IsRunning) return;
         var exe = Path.Combine(AppContext.BaseDirectory, AppPaths.AgentExe);
-        if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+        if (!File.Exists(exe)) return;
+        using var agent = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+        await WaitAsync(() => agent is null or { HasExited: true } || Signal(set: false));
     }
 
-    private static void Stop()
+    /// <summary>Ends when the agent is gone, because it holds its mutex for a moment after the signal.</summary>
+    private static async Task StopAsync()
     {
-        if (!EventWaitHandle.TryOpenExisting(AppPaths.AgentStopEvent, out var stop)) return;
-        stop.Set();
+        if (!IsRunning) return;
+        // An agent that is just starting has the mutex but no stop event yet.
+        await WaitAsync(() => !IsRunning || Signal(set: true));
+        await WaitAsync(() => !IsRunning);
+    }
+
+    private static bool IsRunning
+    {
+        get
+        {
+            if (!Mutex.TryOpenExisting(AppPaths.AgentMutex, out var running)) return false;
+            running.Dispose();
+            return true;
+        }
+    }
+
+    private static bool Signal(bool set)
+    {
+        if (!EventWaitHandle.TryOpenExisting(AppPaths.AgentStopEvent, out var stop)) return false;
+        if (set) stop.Set();
         stop.Dispose();
-        _stopping = true;
+        return true;
+    }
+
+    /// <summary>Gives up after 10 seconds.</summary>
+    private static async Task WaitAsync(Func<bool> done)
+    {
+        for (var i = 0; i < 100 && !done(); i++) await Task.Delay(100);
     }
 }
