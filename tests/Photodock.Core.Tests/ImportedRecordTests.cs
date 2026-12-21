@@ -33,6 +33,21 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.True(record.Contains("phone-A", Photo1 with { Date = Photo1.Date.AddMinutes(minutes) }));
     }
 
+    /// <summary>Windows reports finished copies on several threads while the app reads the record.</summary>
+    [Fact]
+    public void Record_accepts_calls_from_several_threads()
+    {
+        using var record = new ImportedRecord(DbPath);
+        var photos = Enumerable.Range(0, 200).Select(i => Photo1 with { Name = $"IMG_{i}.jpg" }).ToList();
+
+        Parallel.ForEach(photos, p =>
+        {
+            record.Add("phone-A", [p]);
+            record.Contains("phone-A", Photo1);
+        });
+
+        Assert.All(photos, p => Assert.True(record.Contains("phone-A", p)));
+    }
     [Fact]
     public void Another_photo_with_the_same_name_and_size_is_new()
     {

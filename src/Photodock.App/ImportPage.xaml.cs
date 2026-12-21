@@ -12,6 +12,7 @@ public sealed partial class ImportPage : Page
 {
     private readonly SemaphoreSlim _thumbnailGate = new(1, 1);
     private Phone? _phone;
+    private string? _nextPhoneId;
     private PhoneScan? _scan;
     private List<ImportTile> _tiles = [];
     private CancellationTokenSource _cts = new();
@@ -23,8 +24,10 @@ public sealed partial class ImportPage : Page
     /// <summary>True until the result of an import is on screen; the window does not leave the page meanwhile.</summary>
     public bool IsImporting { get; private set; }
 
-    /// <summary>The page shows why an import is incomplete. That stays readable when the phone goes away.</summary>
-    public bool ShowsProblem { get; private set; }
+    private bool _showsProblem;
+
+    /// <summary>The page shows why an import is incomplete, or offers another phone. That stays readable when the phone goes away.</summary>
+    public bool StaysOpen => _showsProblem || NextPhone.IsOpen;
 
     /// <summary>Copying can be stopped. Closing the window asks first.</summary>
     public bool IsCopying => _import is not null;
@@ -100,6 +103,19 @@ public sealed partial class ImportPage : Page
         SelectNew();
     }
 
+    /// <summary>Offers a phone whose toast was clicked during this import; null takes the offer away.</summary>
+    public void OfferPhone(Phone? phone)
+    {
+        if (phone?.Id == _nextPhoneId) return;
+        _nextPhoneId = phone?.Id;
+        NextPhone.IsOpen = phone is not null;
+        if (phone is null) return;
+        NextPhone.Title = Strings.Format("NextPhone", phone.DisplayName);
+        NextPhone.ActionButton = ActionButton(Strings.Get("ShowPhotos"), () => App.Window!.RequestPhone(phone.Id));
+    }
+
+    private void NextPhone_CloseButtonClick(InfoBar sender, object args) => App.Window!.ForgetOffer();
+
     private void SelectNew()
     {
         Gallery.SelectedItems.Clear();
@@ -169,13 +185,14 @@ public sealed partial class ImportPage : Page
         finally
         {
             IsImporting = false;
-            App.Window!.ImportEnded(scan.Phone.Id, ShowsProblem);
+            App.Window!.ImportEnded(this, scan.Phone.Id);
         }
     }
 
     private async Task ImportAsync(PhoneScan scan, IReadOnlyCollection<PhoneItem> selected, ImportDialog dialog)
     {
-        ShowsProblem = false;
+        _showsProblem = false;
+        OfferPhone(null);
         SetBusy(true);
         Progress.IsIndeterminate = false;
         Progress.Value = 0;
@@ -200,7 +217,7 @@ public sealed partial class ImportPage : Page
         {
             SetBusy(false);
             ShowError(Strings.Get("ImportFailed"), ex, retry: false);
-            ShowsProblem = true;
+            _showsProblem = true;
             return;
         }
         finally
@@ -224,7 +241,7 @@ public sealed partial class ImportPage : Page
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
         var complete = notes.Count == 0;
-        ShowsProblem = !complete;
+        _showsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
 
         Status.Severity = complete ? InfoBarSeverity.Success : outcome.Imported > 0 ? InfoBarSeverity.Warning : InfoBarSeverity.Error;
@@ -263,7 +280,7 @@ public sealed partial class ImportPage : Page
 
     private void Refresh_Click(object sender, RoutedEventArgs e)
     {
-        ShowsProblem = false;
+        _showsProblem = false;
         _ = ScanAsync();
     }
 

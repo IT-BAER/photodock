@@ -12,7 +12,9 @@ public sealed partial class MainWindow : Window
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private static readonly TimeSpan RequestTime = TimeSpan.FromSeconds(30);
     private string? _requestedPhoneId;
+    private string? _offeredPhoneId;
     private DateTime _requestedAt;
+    private bool _requestWaits;
     private static readonly TimeSpan StopTime = TimeSpan.FromSeconds(10);
     private DateTime? _stoppingSince;
     private bool _closed;
@@ -36,12 +38,12 @@ public sealed partial class MainWindow : Window
         AppWindow.Closing += AppWindow_Closing;
         ContentFrame.Navigated += (_, _) =>
         {
+            _offeredPhoneId = null;
             // The editor is left only through its own buttons, so unsaved changes cannot get lost by a click in the pane.
-            var leftEditor = !Nav.IsPaneVisible && ContentFrame.Content is not EditorPage;
             Nav.IsPaneVisible = ContentFrame.Content is not EditorPage;
             if (_requestedPhoneId is null) return;
-            // The request waited for the editor, so its time starts now.
-            if (leftEditor) _requestedAt = DateTime.UtcNow;
+            // The request waited for the page before, so its time starts now.
+            if (_requestWaits && ContentFrame.Content is not EditorPage) _requestedAt = DateTime.UtcNow;
             _ = RefreshPhonesAsync();
         };
         FavoritesItem.Tag = new FavoritesView();
@@ -169,11 +171,13 @@ public sealed partial class MainWindow : Window
 
             // A running import ends by itself without the phone and shows on its page what was copied.
             var importing = ContentFrame.Content is ImportPage { IsImporting: true };
-            if (selectedId is not null && !importing && ContentFrame.Content is not ImportPage { ShowsProblem: true } && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
+            (ContentFrame.Content as ImportPage)?.OfferPhone(importing ? null : phones.FirstOrDefault(p => p.Id == _offeredPhoneId));
+            if (selectedId is not null && !importing && ContentFrame.Content is not ImportPage { StaysOpen: true } && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
             // A toast asked for this phone; it may show up here a moment after the agent saw it.
             // During an import or while a photo is being edited the request waits. An old one must not move the user away when the phone comes back later.
-            if (!importing && ContentFrame.Content is not EditorPage && DateTime.UtcNow - _requestedAt > RequestTime) _requestedPhoneId = null;
-            if (_requestedPhoneId is not null && !importing && ContentFrame.Content is not EditorPage && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
+            _requestWaits = _requestedPhoneId is not null && (importing || ContentFrame.Content is EditorPage);
+            if (!_requestWaits && DateTime.UtcNow - _requestedAt > RequestTime) _requestedPhoneId = null;
+            if (_requestedPhoneId is not null && !_requestWaits && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
             {
                 _requestedPhoneId = null;
                 if (ReferenceEquals(Nav.SelectedItem, requested)) Navigate((Phone)requested.Tag);
@@ -214,14 +218,17 @@ public sealed partial class MainWindow : Window
         _ = RefreshPhonesAsync();
     }
 
-    /// <summary>A phone request that waited for the import gets its time now, unless it would hide the result of this import.</summary>
-    public void ImportEnded(string phoneId, bool showsProblem)
+    /// <summary>A phone request that waited for the import becomes an offer on its page, so the result stays readable.</summary>
+    public void ImportEnded(ImportPage page, string phoneId)
     {
-        if (showsProblem || _requestedPhoneId == phoneId) _requestedPhoneId = null;
-        if (_requestedPhoneId is null) return;
+        if (_requestedPhoneId == phoneId) _requestedPhoneId = null;
         _requestedAt = DateTime.UtcNow;
+        if (_requestedPhoneId is not null && ReferenceEquals(ContentFrame.Content, page)) (_offeredPhoneId, _requestedPhoneId) = (_requestedPhoneId, null);
+        if ((_requestedPhoneId ?? _offeredPhoneId) is null) return;
         _ = RefreshPhonesAsync();
     }
+
+    public void ForgetOffer() => _offeredPhoneId = null;
 
     private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {

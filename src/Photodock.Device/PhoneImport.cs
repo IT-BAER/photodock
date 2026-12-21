@@ -53,7 +53,7 @@ public sealed class PhoneScan : IDisposable
     {
         Directory.CreateDirectory(destinationFolder);
         // Set before anything reads DestinationFolder: the getter creates an empty dated folder in Pictures.
-        _session.DestinationFolder = await StorageFolder.GetFolderFromPathAsync(destinationFolder);
+        _session.DestinationFolder = await Task.Run(() => StorageFolder.GetFolderFromPathAsync(destinationFolder).AsTask());
         _session.SubfolderCreationMode = dateFolders == DateFolders.None
             ? PhotoImportSubfolderCreationMode.DoNotCreateSubfolders : PhotoImportSubfolderCreationMode.CreateSubfoldersFromFileDate;
         if (dateFolders != DateFolders.None) _session.SubfolderDateFormat = dateFolders switch
@@ -85,6 +85,18 @@ public sealed class PhoneScan : IDisposable
         void OnImported(PhotoImportFindItemsResult sender, PhotoImportItemImportedEventArgs e)
         {
             lock (reported) reported.Add(e.ImportedItem);
+            try
+            {
+                // At once, so that finished copies stay known when the window closes before the import ends.
+                // Side files may still be incomplete here with their full size, so such items wait for the end.
+                if (FilesOf(e.ImportedItem).Count() > 1) return;
+                var copy = PhoneItem.KeyOf(e.ImportedItem);
+                if (Copied([e.ImportedItem])) record.Add(Phone.Id, ImportSelector.MatchImported(selected.Select(s => s.Key).Where(k => k.SizeInBytes == copy.SizeInBytes), [copy]));
+            }
+            catch (Exception)
+            {
+                // The end of the import records all copies again and reports a problem.
+            }
         }
 
         PhotoImportImportItemsResult? result = null;
@@ -186,7 +198,7 @@ public static class PhoneImport
 
     public static async Task<IReadOnlyList<Phone>> FindPhonesAsync()
     {
-        var sources = await PhotoImportManager.FindAllSourcesAsync();
+        var sources = await Task.Run(() => PhotoImportManager.FindAllSourcesAsync().AsTask());
         return sources.Select(s => new Phone(RecordId(s), s.DisplayName, s.Type, s)).ToList();
     }
 

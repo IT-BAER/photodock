@@ -123,7 +123,7 @@ internal static class PhotoActions
     public static async Task<IReadOnlyList<string>> DeleteAsync(IReadOnlyList<PhotoItem> items, XamlRoot root, Action? release = null)
     {
         var text = items.Count == 1 ? Strings.Format("DeleteOne", items[0].Name) : Strings.Format("DeleteMany", items.Count);
-        if (!await ConfirmAsync(root, Strings.Get("DeleteTitle"), text, Strings.Get("Delete"))) return [];
+        if (!ShellFiles.WindowsAsksBeforeDelete() && !await ConfirmAsync(root, Strings.Get("DeleteTitle"), text, Strings.Get("Delete"))) return [];
         release?.Invoke();
         IReadOnlyList<string> gone = [];
         await TryAsync(root, async () => gone = await ShellFiles.RecycleAsync(items.Select(i => i.Path).ToList(), App.Window!.Handle));
@@ -150,7 +150,7 @@ internal static class PhotoActions
     private static async Task<IReadOnlyList<IStorageItem>> FilesAsync(IReadOnlyList<PhotoItem> items)
     {
         var files = new List<IStorageItem>();
-        foreach (var item in items) files.Add(await StorageFile.GetFileFromPathAsync(item.Path));
+        foreach (var item in items) files.Add(await Task.Run(() => StorageFile.GetFileFromPathAsync(item.Path).AsTask()));
         return files;
     }
 

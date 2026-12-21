@@ -546,6 +546,12 @@
   <data name="ImportRest" xml:space="preserve">
     <value>Die übrigen Elemente sind noch auf dem Gerät und erscheinen als neu.</value>
   </data>
+  <data name="NextPhone" xml:space="preserve">
+    <value>{0} ist auch verbunden.</value>
+  </data>
+  <data name="ShowPhotos" xml:space="preserve">
+    <value>Fotos anzeigen</value>
+  </data>
   <data name="ImportStopped" xml:space="preserve">
     <value>Der Import wurde angehalten.</value>
   </data>

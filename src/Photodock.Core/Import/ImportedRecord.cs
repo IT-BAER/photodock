@@ -2,7 +2,7 @@ using Microsoft.Data.Sqlite;
 
 namespace Photodock.Core.Import;
 
-/// <summary>Per-device record of items Photodock has imported, kept in a SQLite file.</summary>
+/// <summary>Per-device record of items Photodock has imported, kept in a SQLite file. Windows reports copies on its own threads, so calls take turns.</summary>
 public sealed class ImportedRecord : IDisposable
 {
     private readonly SqliteConnection _db;
@@ -22,6 +22,11 @@ public sealed class ImportedRecord : IDisposable
     }
 
     public void Add(string deviceId, IEnumerable<ImportItemKey> items)
+    {
+        lock (_db) AddAll(deviceId, items);
+    }
+
+    private void AddAll(string deviceId, IEnumerable<ImportItemKey> items)
     {
         using var tx = _db.BeginTransaction();
         using var cmd = _db.CreateCommand();
@@ -43,6 +48,11 @@ public sealed class ImportedRecord : IDisposable
     /// when the clock or the time zone changes. Such a shift (26 hours at most) still counts as the same photo.
     /// </summary>
     public bool Contains(string deviceId, ImportItemKey item)
+    {
+        lock (_db) return Find(deviceId, item);
+    }
+
+    private bool Find(string deviceId, ImportItemKey item)
     {
         using var cmd = _db.CreateCommand();
         cmd.CommandText = "SELECT 1 FROM imported WHERE device_id=$d AND name=$n AND size=$s AND (date_utc-$t) % $quarter = 0 AND ABS(date_utc-$t) <= $limit";

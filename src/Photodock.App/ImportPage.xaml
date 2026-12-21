@@ -53,6 +53,7 @@
                 <Button x:Name="StopButton" Click="Stop_Click" Visibility="Collapsed" />
             </StackPanel>
             <InfoBar x:Name="Status" IsClosable="True" />
+            <InfoBar x:Name="NextPhone" CloseButtonClick="NextPhone_CloseButtonClick" IsClosable="True" Severity="Informational" />
         </StackPanel>
 
         <GridView

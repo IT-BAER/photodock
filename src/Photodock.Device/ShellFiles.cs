@@ -46,6 +46,14 @@ public static class ShellFiles
         return done.Task;
     }
 
+    /// <summary>True when the user or a policy has switched on the delete confirmation of Windows, so <see cref="RecycleAsync"/> asks by itself.</summary>
+    public static bool WindowsAsksBeforeDelete()
+    {
+        var state = NoConfirmRecycle;
+        SHGetSettings(ref state, SSF_NOCONFIRMRECYCLE);
+        return (state & NoConfirmRecycle) == 0;
+    }
+
     public static void ShowInExplorer(string path) =>
         Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{path}\"") { UseShellExecute = false })?.Dispose();
 
@@ -63,7 +71,8 @@ public static class ShellFiles
         }
     }
 
-    public static async Task<PhotoDetails> ReadDetailsAsync(string path)
+    /// <remarks>Off the UI thread for the same reason as <see cref="ShellThumbnails.GetAsync"/>.</remarks>
+    public static Task<PhotoDetails> ReadDetailsAsync(string path) => Task.Run(async () =>
     {
         var file = await StorageFile.GetFileFromPathAsync(path);
         var p = await file.Properties.RetrievePropertiesAsync(
@@ -87,8 +96,11 @@ public static class ShellFiles
             Get<double>("System.Photo.FocalLength"),
             Get<ulong>("System.Media.Duration") is { } ticks ? TimeSpan.FromTicks((long)ticks) : null,
             image.Latitude, image.Longitude);
-    }
+    });
 
+    /// <summary>Third bit of SHELLFLAGSTATE.</summary>
+    private const uint NoConfirmRecycle = 4;
+    private const uint SSF_NOCONFIRMRECYCLE = 0x8000;
     private const uint FO_DELETE = 3;
     private const ushort FOF_ALLOWUNDO = 0x40, FOF_WANTNUKEWARNING = 0x4000;
 
@@ -104,6 +116,9 @@ public static class ShellFiles
         public nint NameMappings;
         [MarshalAs(UnmanagedType.LPWStr)] public string? ProgressTitle;
     }
+
+    [DllImport("shell32.dll")]
+    private static extern void SHGetSettings(ref uint state, uint mask);
 
     [DllImport("shell32.dll", CharSet = CharSet.Unicode)]
     private static extern int SHFileOperationW(ref FileOperation operation);
