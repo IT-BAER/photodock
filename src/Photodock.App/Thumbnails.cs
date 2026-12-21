@@ -58,7 +58,8 @@ internal static class Thumbnails
     public static async Task<SoftwareBitmapSource> DecodeAsync(IRandomAccessStream stream)
     {
         var decoder = await BitmapDecoder.CreateAsync(stream);
-        using var pixels = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+        // Not disposed here: with a closed bitmap WinUI ended the app when the page came back to the screen.
+        var pixels = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
             new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
         var source = new SoftwareBitmapSource();
         await source.SetBitmapAsync(pixels);
