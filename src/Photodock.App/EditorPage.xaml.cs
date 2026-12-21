@@ -300,6 +300,8 @@ public sealed partial class EditorPage : Page
             panel.Visibility = Tabs.SelectedItem == tab ? Visibility.Visible : Visibility.Collapsed;
         CropLayer.Visibility = Tabs.SelectedItem == CropTab ? Visibility.Visible : Visibility.Collapsed;
         DrawLayer.Visibility = Tabs.SelectedItem == RetouchTab || Tabs.SelectedItem == MarkupTab ? Visibility.Visible : Visibility.Collapsed;
+        // A hidden layer gets no end event for a stroke that is still being drawn.
+        _points = null;
         if (_preview is null) return;
         if (Tabs.SelectedItem == FilterTab) ShowFilters();
         Refresh();
