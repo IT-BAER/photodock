@@ -1,49 +1,78 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Photodock.Device;
+using Windows.Storage.Streams;
 
 namespace Photodock.App;
 
-/// <summary>One phone item in the import gallery, with its thumbnail loaded on demand.</summary>
+/// <summary>One phone item in the import gallery. Its picture is decoded only while the tile is in view.</summary>
 public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGate) : INotifyPropertyChanged
 {
-    private bool _loadStarted;
+    private InMemoryRandomAccessStream? _encoded;
+    private bool _inView;
+    private bool _loading;
+    private bool _failed;
 
     public PhoneItem Item { get; } = item;
     public string Name => Item.Key.Name;
     public double Opacity => Item.IsNew ? 1.0 : 0.45;
     public Visibility VideoVisibility => Item.IsVideo ? Visibility.Visible : Visibility.Collapsed;
-    public ImageSource? Thumbnail { get; private set; }
+    public SoftwareBitmapSource? Thumbnail { get; private set; }
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
     /// <summary>Screen readers read this for the grid item.</summary>
     public override string ToString() => Name;
 
-    /// <summary>Loads the thumbnail once. MTP serves one request at a time, so loads share one gate.</summary>
-    public async Task LoadThumbnailAsync()
+    /// <summary>The tile came into view. The phone is read once; MTP serves one request at a time, so loads share one gate.</summary>
+    public async Task ShowThumbnailAsync()
     {
-        if (_loadStarted || Item.Thumbnail is null) return;
-        _loadStarted = true;
+        _inView = true;
+        if (_loading || _failed || Thumbnail is not null || Item.Thumbnail is null) return;
+        _loading = true;
         await thumbnailGate.WaitAsync();
         try
         {
-            using var stream = await Item.Thumbnail.OpenReadAsync();
-            var bitmap = new BitmapImage { DecodePixelWidth = 320 };
-            await bitmap.SetSourceAsync(stream);
-            Thumbnail = bitmap;
-            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Thumbnail)));
+            if (!_inView) return;
+            if (_encoded is null)
+            {
+                using var stream = await Item.Thumbnail.OpenReadAsync();
+                var copy = new InMemoryRandomAccessStream();
+                await RandomAccessStream.CopyAsync(stream, copy);
+                _encoded = copy;
+            }
+            _encoded.Seek(0);
+            var bitmap = await Thumbnails.DecodeAsync(_encoded);
+            if (_inView) SetThumbnail(bitmap);
+            else bitmap.Dispose();
         }
         catch (Exception)
         {
             // A missing thumbnail leaves the tile blank; the file itself still imports.
+            _failed = true;
         }
         finally
         {
+            _loading = false;
             thumbnailGate.Release();
         }
+    }
+
+    /// <summary>The tile left the view.</summary>
+    public void HideThumbnail()
+    {
+        _inView = false;
+        var shown = Thumbnail;
+        if (shown is null) return;
+        SetThumbnail(null);
+        shown.Dispose();
+    }
+
+    private void SetThumbnail(SoftwareBitmapSource? bitmap)
+    {
+        Thumbnail = bitmap;
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Thumbnail)));
     }
 }
 

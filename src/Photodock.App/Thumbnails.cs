@@ -2,6 +2,8 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media.Imaging;
 using Photodock.Core.Catalog;
 using Photodock.Device;
+using Windows.Graphics.Imaging;
+using Windows.Storage.Streams;
 
 namespace Photodock.App;
 
@@ -12,8 +14,8 @@ internal static class Thumbnails
 
     public static async Task LoadAsync(Image image, string path, uint size)
     {
+        Clear(image);
         image.Tag = path;
-        image.Source = null;
         await Gate.WaitAsync();
         try
         {
@@ -22,9 +24,9 @@ internal static class Thumbnails
             var cloudOnly = MediaFiles.IsCloudOnly(File.GetAttributes(path));
             using var stream = await ShellThumbnails.GetAsync(path, size, cloudOnly);
             if (stream is null || !Equals(image.Tag, path)) return;
-            var bitmap = new BitmapImage();
-            await bitmap.SetSourceAsync(stream);
+            var bitmap = await DecodeAsync(stream);
             if (Equals(image.Tag, path)) image.Source = bitmap;
+            else bitmap.Dispose();
         }
         catch (Exception)
         {
@@ -39,6 +41,22 @@ internal static class Thumbnails
     public static void Clear(Image image)
     {
         image.Tag = null;
+        var shown = image.Source as SoftwareBitmapSource;
         image.Source = null;
+        shown?.Dispose();
+    }
+
+    /// <summary>
+    /// The finished pixels. Not BitmapImage: with grid and filmstrip full of them, WinUI 3.3.0 closed the app
+    /// after a photo was opened (0xC000027B, 0x8000FFFF).
+    /// </summary>
+    public static async Task<SoftwareBitmapSource> DecodeAsync(IRandomAccessStream stream)
+    {
+        var decoder = await BitmapDecoder.CreateAsync(stream);
+        var pixels = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+            new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+        var source = new SoftwareBitmapSource();
+        await source.SetBitmapAsync(pixels);
+        return source;
     }
 }

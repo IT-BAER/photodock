@@ -271,6 +271,8 @@ public sealed partial class ImportPage : Page
 
     private void Gallery_ContainerContentChanging(ListViewBase sender, ContainerContentChangingEventArgs args)
     {
-        if (!args.InRecycleQueue && args.Item is ImportTile tile) _ = tile.LoadThumbnailAsync();
+        if (args.Item is not ImportTile tile) return;
+        if (args.InRecycleQueue) tile.HideThumbnail();
+        else _ = tile.ShowThumbnailAsync();
     }
 }
