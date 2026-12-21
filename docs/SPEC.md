@@ -43,7 +43,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 - Solution: Photodock.Core (net10.0: catalog DB, import planner, dedup record, path naming, search parser) + xUnit tests; Photodock.Device (Windows.Media.Import wrapper); Photodock.App (WinUI 3, single-project MSIX); Photodock.Agent (headless tray/watcher, DeviceWatcher on WPD, AppNotification toasts).
 - Never read PhotoImportSession.DestinationFolder before setting it: the getter creates an empty dated folder in Pictures (measured 10 December 2026).
 - Editor rendering with SkiaSharp (MIT) on the CPU: preview and saved file use the same code, CI can test it, and it writes WebP, for which Windows has no encoder. Markup strokes are drawn with Skia (WinUI 3 has no InkCanvas).
-- Thumbnails via Windows shell thumbnails + own disk cache; HEIC via WIC + HEIF Image Extensions.
+- Thumbnails via Windows shell thumbnails (Windows keeps the cache); HEIC via WIC + HEIF Image Extensions.
 - CI: GitHub Actions windows-latest, build + Core tests on push to main.
 - Windows App SDK and package versions verified on NuGet at scaffold time.
 

@@ -1,0 +1,56 @@
+# Windows App Certification Kit on the Store package. Started by hand before a submission: it needs admin rights and a free desktop.
+name: Certification
+
+on:
+  workflow_dispatch:
+
+jobs:
+  certify:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+      - name: Package
+        shell: pwsh
+        run: ./tools/Build-Store.ps1
+      - name: Sign with a throwaway certificate and install
+        shell: pwsh
+        run: |
+          $msix = Get-ChildItem artifacts/store -Recurse -Filter *.msix | Where-Object FullName -notmatch '\\Dependencies\\'
+          $publisher = ([xml](Get-Content artifacts/store/check/AppxManifest.xml)).Package.Identity.Publisher
+          $cert = New-SelfSignedCertificate -Type Custom -Subject $publisher -KeyUsage DigitalSignature -CertStoreLocation Cert:\CurrentUser\My -TextExtension '2.5.29.37={text}1.3.6.1.5.5.7.3.3', '2.5.29.19={text}'
+          Export-Certificate $cert -FilePath test.cer | Out-Null
+          Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\TrustedPeople | Out-Null
+          Import-Certificate test.cer -CertStoreLocation Cert:\LocalMachine\Root | Out-Null
+          $signtool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\10.*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+          & $signtool.FullName sign /fd SHA256 /sha1 $cert.Thumbprint $msix.FullName
+          if ($LASTEXITCODE -ne 0) { throw "signtool failed ($LASTEXITCODE)" }
+          $dependencies = Get-ChildItem artifacts/store -Recurse -Include *.msix, *.appx | Where-Object FullName -match '\\Dependencies\\x64\\'
+          Add-AppxPackage $msix.FullName -DependencyPath $dependencies.FullName
+          Get-AppxPackage IT-BAER.Photodock | Select-Object PackageFullName, SignatureKind, Status
+          Get-AppxPackage IT-BAER.Photodock | Remove-AppxPackage
+          "MSIX=$($msix.FullName)" >> $env:GITHUB_ENV
+      - name: Certification kit
+        shell: pwsh
+        run: |
+          $kit = "${env:ProgramFiles(x86)}\Windows Kits\10\App Certification Kit\appcert.exe"
+          $report = Join-Path $PWD 'wack.xml'
+          & $kit reset | Out-Null
+          & $kit test -appxpackagepath $env:MSIX -reportoutputpath $report
+          if (-not (Test-Path $report)) { throw "no report (exit $LASTEXITCODE)" }
+          $xml = [xml](Get-Content $report)
+          "overall: $($xml.REPORT.OVERALL_RESULT)"
+          $tests = $xml.SelectNodes('//TEST') | ForEach-Object {
+              [pscustomobject]@{ Result = $_.RESULT.InnerText; Optional = $_.OPTIONAL; Name = $_.NAME; Messages = ($_.MESSAGES.MESSAGE.TEXT -join ' | ') }
+          }
+          $tests | Group-Object Result | ForEach-Object { "$($_.Name): $($_.Count)" }
+          $tests | Where-Object Result -ne 'PASS' | Format-List
+          if ($xml.REPORT.OVERALL_RESULT -ne 'PASS') { exit 1 }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: certification-report
+          path: wack.xml
