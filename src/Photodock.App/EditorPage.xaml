@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="Photodock.App.EditorPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:Photodock.App">
+    <Page.KeyboardAccelerators>
+        <KeyboardAccelerator
+            Key="Z"
+            Invoked="Undo_Invoked"
+            Modifiers="Control" />
+        <KeyboardAccelerator
+            Key="Y"
+            Invoked="Redo_Invoked"
+            Modifiers="Control" />
+        <KeyboardAccelerator
+            Key="S"
+            Invoked="Save_Invoked"
+            Modifiers="Control" />
+        <KeyboardAccelerator Key="Escape" Invoked="Back_Invoked" />
+    </Page.KeyboardAccelerators>
+
+    <Grid Padding="12,8,12,12" RowSpacing="8">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Button
+                x:Name="BackButton"
+                Click="Back_Click"
+                Style="{StaticResource NavigationBackButtonNormalStyle}" />
+            <TextBlock
+                x:Name="NameText"
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Style="{StaticResource SubtitleTextBlockStyle}"
+                TextTrimming="CharacterEllipsis" />
+            <StackPanel
+                Grid.Column="2"
+                Orientation="Horizontal"
+                Spacing="4">
+                <Button x:Name="UndoButton" Click="Undo_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE7A7;" />
+                </Button>
+                <Button x:Name="RedoButton" Click="Redo_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE7A6;" />
+                </Button>
+                <Button x:Name="ExportButton" Click="Export_Click">
+                    <FontIcon FontSize="16" Glyph="&#xEDE1;" />
+                </Button>
+                <SplitButton
+                    x:Name="SaveButton"
+                    Margin="4,0,0,0"
+                    Click="Save_Click">
+                    <SplitButton.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuFlyoutItem x:Name="OverwriteItem" Click="Overwrite_Click">
+                                <MenuFlyoutItem.Icon>
+                                    <FontIcon Glyph="&#xE74E;" />
+                                </MenuFlyoutItem.Icon>
+                            </MenuFlyoutItem>
+                        </MenuFlyout>
+                    </SplitButton.Flyout>
+                </SplitButton>
+            </StackPanel>
+        </Grid>
+
+        <InfoBar
+            x:Name="ExportedBar"
+            Grid.Row="1"
+            Severity="Success" />
+
+        <Grid Grid.Row="2" ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="300" />
+            </Grid.ColumnDefinitions>
+
+            <Grid x:Name="Stage" SizeChanged="Stage_SizeChanged">
+                <ScrollViewer
+                    HorizontalScrollBarVisibility="Auto"
+                    HorizontalScrollMode="Auto"
+                    IsTabStop="False"
+                    MaxZoomFactor="8"
+                    MinZoomFactor="1"
+                    VerticalScrollBarVisibility="Auto"
+                    VerticalScrollMode="Auto"
+                    ZoomMode="Enabled">
+                    <Grid
+                        x:Name="PhotoFrame"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center">
+                        <Image x:Name="Surface" Stretch="Fill" />
+                        <Canvas
+                            x:Name="DrawLayer"
+                            Background="Transparent"
+                            ManipulationMode="None"
+                            PointerCaptureLost="Draw_PointerCaptureLost"
+                            PointerExited="Draw_PointerExited"
+                            PointerMoved="Draw_PointerMoved"
+                            PointerPressed="Draw_PointerPressed"
+                            PointerReleased="Draw_PointerReleased"
+                            Visibility="Collapsed">
+                            <Grid
+                                x:Name="Ring"
+                                IsHitTestVisible="False"
+                                Visibility="Collapsed">
+                                <Ellipse Stroke="Black" StrokeThickness="2.5" />
+                                <Ellipse
+                                    Margin="0.75"
+                                    Stroke="White"
+                                    StrokeThickness="1" />
+                            </Grid>
+                        </Canvas>
+                        <local:CropOverlay x:Name="CropLayer" />
+                    </Grid>
+                </ScrollViewer>
+                <ProgressRing x:Name="Busy" IsActive="True" />
+                <TextBlock
+                    x:Name="CannotShow"
+                    x:Uid="CannotShow"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Visibility="Collapsed" />
+            </Grid>
+
+            <ContentControl
+                x:Name="Tools"
+                Grid.Column="1"
+                HorizontalContentAlignment="Stretch"
+                VerticalContentAlignment="Stretch"
+                IsTabStop="False">
+                <Grid RowSpacing="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <SelectorBar x:Name="Tabs" SelectionChanged="Tabs_SelectionChanged">
+                        <SelectorBarItem x:Name="CropTab">
+                            <SelectorBarItem.Icon>
+                                <FontIcon Glyph="&#xE7A8;" />
+                            </SelectorBarItem.Icon>
+                        </SelectorBarItem>
+                        <SelectorBarItem x:Name="AdjustTab">
+                            <SelectorBarItem.Icon>
+                                <FontIcon Glyph="&#xE706;" />
+                            </SelectorBarItem.Icon>
+                        </SelectorBarItem>
+                        <SelectorBarItem x:Name="FilterTab">
+                            <SelectorBarItem.Icon>
+                                <FontIcon Glyph="&#xE790;" />
+                            </SelectorBarItem.Icon>
+                        </SelectorBarItem>
+                        <SelectorBarItem x:Name="RetouchTab">
+                            <SelectorBarItem.Icon>
+                                <FontIcon Glyph="&#xE75C;" />
+                            </SelectorBarItem.Icon>
+                        </SelectorBarItem>
+                        <SelectorBarItem x:Name="MarkupTab">
+                            <SelectorBarItem.Icon>
+                                <FontIcon Glyph="&#xEE56;" />
+                            </SelectorBarItem.Icon>
+                        </SelectorBarItem>
+                    </SelectorBar>
+                    <ScrollViewer Grid.Row="1">
+                        <Grid Padding="4,8,16,8">
+                            <StackPanel x:Name="CropPanel" Spacing="16">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <Button x:Name="RotateLeftButton" Click="RotateLeft_Click">
+                                        <FontIcon
+                                            FontSize="16"
+                                            Glyph="&#xE7AD;"
+                                            RenderTransformOrigin="0.5,0.5">
+                                            <FontIcon.RenderTransform>
+                                                <ScaleTransform ScaleX="-1" />
+                                            </FontIcon.RenderTransform>
+                                        </FontIcon>
+                                    </Button>
+                                    <Button x:Name="RotateRightButton" Click="RotateRight_Click">
+                                        <FontIcon FontSize="16" Glyph="&#xE7AD;" />
+                                    </Button>
+                                    <Button x:Name="FlipHorizontalButton" Click="FlipHorizontal_Click">
+                                        <FontIcon FontSize="16" Glyph="&#xE8AB;" />
+                                    </Button>
+                                    <Button x:Name="FlipVerticalButton" Click="FlipVertical_Click">
+                                        <FontIcon FontSize="16" Glyph="&#xE8CB;" />
+                                    </Button>
+                                </StackPanel>
+                                <ComboBox
+                                    x:Name="RatioBox"
+                                    HorizontalAlignment="Stretch"
+                                    SelectionChanged="Ratio_SelectionChanged" />
+                            </StackPanel>
+                            <StackPanel x:Name="AdjustPanel" Spacing="4" />
+                            <GridView
+                                x:Name="FilterPanel"
+                                SelectionChanged="Filter_SelectionChanged"
+                                SelectionMode="Single" />
+                            <StackPanel x:Name="RetouchPanel" Spacing="16">
+                                <RadioButtons x:Name="RetouchTool" SelectionChanged="Tool_SelectionChanged" />
+                                <TextBlock
+                                    x:Name="RetouchHint"
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                            <StackPanel x:Name="MarkupPanel" Spacing="16">
+                                <RadioButtons x:Name="MarkupTool" SelectionChanged="Tool_SelectionChanged" />
+                                <GridView x:Name="ColorGrid" SelectionMode="Single" />
+                            </StackPanel>
+                        </Grid>
+                    </ScrollViewer>
+                </Grid>
+            </ContentControl>
+        </Grid>
+    </Grid>
+</Page>

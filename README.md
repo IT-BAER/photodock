@@ -4,7 +4,7 @@ A free Windows 11 photo app: view, edit, and import photos and videos from your 
 
 Photodock brings back the phone import that Windows Photos used to have: connect the phone with USB, see what is new since the last import, and copy it into a dated folder in Pictures.
 
-**Status:** in development, not released yet. Phone import, the new-photos notification, the photo catalog with search and the full view work; viewer extras and the editor follow. See [docs/SPEC.md](docs/SPEC.md).
+**Status:** in development, not released yet. Phone import, the new-photos notification, the photo catalog with search the full view and the editor work; the Store package follows. See [docs/SPEC.md](docs/SPEC.md).
 
 ## Build
 

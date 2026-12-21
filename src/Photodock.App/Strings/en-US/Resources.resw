@@ -246,4 +246,220 @@
   <data name="InfoFolder" xml:space="preserve">
     <value>Folder</value>
   </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Undo</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Redo</value>
+  </data>
+  <data name="SaveCopy" xml:space="preserve">
+    <value>Save as copy</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>Overwrite original</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Overwrite the original?</value>
+  </data>
+  <data name="OverwriteText" xml:space="preserve">
+    <value>“{0}” is replaced with the edited version. The original goes to the recycle bin.</value>
+  </data>
+  <data name="EditedSuffix" xml:space="preserve">
+    <value>edited</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Export</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>Exported: {0}</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Quality</value>
+  </data>
+  <data name="SizeOriginal" xml:space="preserve">
+    <value>Original ({0} × {1})</value>
+  </data>
+  <data name="DiscardTitle" xml:space="preserve">
+    <value>Discard changes?</value>
+  </data>
+  <data name="DiscardText" xml:space="preserve">
+    <value>The changes to “{0}” are not saved.</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="CropTab" xml:space="preserve">
+    <value>Crop and rotate</value>
+  </data>
+  <data name="AdjustTab" xml:space="preserve">
+    <value>Adjust</value>
+  </data>
+  <data name="FilterTab" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="RetouchTab" xml:space="preserve">
+    <value>Retouch</value>
+  </data>
+  <data name="MarkupTab" xml:space="preserve">
+    <value>Markup</value>
+  </data>
+  <data name="RotateLeft" xml:space="preserve">
+    <value>Rotate left</value>
+  </data>
+  <data name="RotateRight" xml:space="preserve">
+    <value>Rotate right</value>
+  </data>
+  <data name="FlipHorizontal" xml:space="preserve">
+    <value>Flip horizontally</value>
+  </data>
+  <data name="FlipVertical" xml:space="preserve">
+    <value>Flip vertically</value>
+  </data>
+  <data name="Ratio" xml:space="preserve">
+    <value>Aspect ratio</value>
+  </data>
+  <data name="RatioFree" xml:space="preserve">
+    <value>Free</value>
+  </data>
+  <data name="RatioOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="Straighten" xml:space="preserve">
+    <value>Straighten</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Reset</value>
+  </data>
+  <data name="CropMove" xml:space="preserve">
+    <value>Move crop frame</value>
+  </data>
+  <data name="CropLeft" xml:space="preserve">
+    <value>Left edge</value>
+  </data>
+  <data name="CropTop" xml:space="preserve">
+    <value>Top edge</value>
+  </data>
+  <data name="CropRight" xml:space="preserve">
+    <value>Right edge</value>
+  </data>
+  <data name="CropBottom" xml:space="preserve">
+    <value>Bottom edge</value>
+  </data>
+  <data name="CropTopLeft" xml:space="preserve">
+    <value>Top left corner</value>
+  </data>
+  <data name="CropTopRight" xml:space="preserve">
+    <value>Top right corner</value>
+  </data>
+  <data name="CropBottomLeft" xml:space="preserve">
+    <value>Bottom left corner</value>
+  </data>
+  <data name="CropBottomRight" xml:space="preserve">
+    <value>Bottom right corner</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>Brightness</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Exposure</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>Contrast</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>Highlights</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>Shadows</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>Saturation</value>
+  </data>
+  <data name="Warmth" xml:space="preserve">
+    <value>Warmth</value>
+  </data>
+  <data name="Tint" xml:space="preserve">
+    <value>Tint</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>Vignette</value>
+  </data>
+  <data name="FilterNone" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="FilterVivid" xml:space="preserve">
+    <value>Vivid</value>
+  </data>
+  <data name="FilterWarm" xml:space="preserve">
+    <value>Warm</value>
+  </data>
+  <data name="FilterCool" xml:space="preserve">
+    <value>Cool</value>
+  </data>
+  <data name="FilterFaded" xml:space="preserve">
+    <value>Faded</value>
+  </data>
+  <data name="FilterBlackWhite" xml:space="preserve">
+    <value>Black and white</value>
+  </data>
+  <data name="FilterNoir" xml:space="preserve">
+    <value>Noir</value>
+  </data>
+  <data name="FilterSepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="Spot" xml:space="preserve">
+    <value>Spot fix</value>
+  </data>
+  <data name="RedEye" xml:space="preserve">
+    <value>Red eye</value>
+  </data>
+  <data name="SpotHint" xml:space="preserve">
+    <value>Click the spot or paint over it.</value>
+  </data>
+  <data name="RedEyeHint" xml:space="preserve">
+    <value>Click each red pupil.</value>
+  </data>
+  <data name="BrushSize" xml:space="preserve">
+    <value>Brush size</value>
+  </data>
+  <data name="Pen" xml:space="preserve">
+    <value>Pen</value>
+  </data>
+  <data name="Highlighter" xml:space="preserve">
+    <value>Highlighter</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Color</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>Red</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>Orange</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>Yellow</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>Green</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>Blue</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>Purple</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>Black</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>White</value>
+  </data>
 </root>

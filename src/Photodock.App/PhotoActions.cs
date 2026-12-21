@@ -179,10 +179,11 @@ internal static class PhotoActions
         await ShowAsync(dialog);
     }
 
-    private static async Task<bool> ConfirmAsync(XamlRoot root, string title, string text, string action) =>
+    public static async Task<bool> ConfirmAsync(XamlRoot root, string title, string text, string action) =>
         await ShowAsync(Dialog(root, title, new TextBlock { Text = text, TextWrapping = TextWrapping.Wrap }, action)) == ContentDialogResult.Primary;
 
-    private static async Task TryAsync(XamlRoot root, Func<Task> action)
+    /// <summary>Shows what went wrong instead of throwing.</summary>
+    public static async Task TryAsync(XamlRoot root, Func<Task> action)
     {
         try
         {
@@ -195,7 +196,7 @@ internal static class PhotoActions
         }
     }
 
-    private static ContentDialog Dialog(XamlRoot root, string title, UIElement content, string? primary) => new()
+    public static ContentDialog Dialog(XamlRoot root, string title, UIElement content, string? primary) => new()
     {
         XamlRoot = root,
         Title = title,
@@ -206,7 +207,7 @@ internal static class PhotoActions
         Style = (Style)Application.Current.Resources["DefaultContentDialogStyle"],
     };
 
-    private static async Task<ContentDialogResult> ShowAsync(ContentDialog dialog)
+    public static async Task<ContentDialogResult> ShowAsync(ContentDialog dialog)
     {
         _dialogs++;
         try

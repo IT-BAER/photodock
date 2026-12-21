@@ -15,8 +15,16 @@ using Windows.Media.Core;
 
 namespace Photodock.App;
 
-/// <summary>The list the full view pages through, where it starts, and the album it belongs to, if any.</summary>
-public sealed record ViewerArgs(IReadOnlyList<PhotoItem> Items, int Index, Album? Album);
+/// <summary>
+/// The list the full view pages through, the shown position, and the album it belongs to, if any. Coming back from the
+/// editor builds the page again from this object, so it always holds the current state.
+/// </summary>
+public sealed class ViewerArgs(IReadOnlyList<PhotoItem> items, int index, Album? album)
+{
+    public ObservableCollection<PhotoItem> Items { get; } = new(items);
+    public int Index { get; set; } = index;
+    public Album? Album { get; } = album;
+}
 
 /// <summary>
 /// Full view: one photo fitted to the window (zoom with Ctrl+wheel, pinch or double-tap), videos play; filmstrip below.
@@ -28,6 +36,7 @@ public sealed partial class ViewerPage : Page
     private static bool _showInfo;
 
     private readonly DispatcherQueueTimer _slideTimer;
+    private ViewerArgs _args = null!;
     private ObservableCollection<PhotoItem> _items = [];
     private Album? _album;
     private int _index = -1;
@@ -37,7 +46,7 @@ public sealed partial class ViewerPage : Page
     public ViewerPage()
     {
         InitializeComponent();
-        foreach (var (button, key) in new[] { (BackButton, "Back"), (PreviousButton, "Previous"), (NextButton, "Next"),
+        foreach (var (button, key) in new[] { (BackButton, "Back"), (EditButton, "Edit"), (PreviousButton, "Previous"), (NextButton, "Next"),
             (SlideshowButton, "Slideshow"), (DeleteButton, "Delete"), (MoreButton, "More") })
             Label(button, key);
         Label(InfoButton, "Info");
@@ -55,13 +64,13 @@ public sealed partial class ViewerPage : Page
 
     protected override void OnNavigatedTo(NavigationEventArgs e)
     {
-        var args = (ViewerArgs)e.Parameter;
-        _items = new ObservableCollection<PhotoItem>(args.Items);
-        _album = args.Album;
+        _args = (ViewerArgs)e.Parameter;
+        _items = _args.Items;
+        _album = _args.Album;
         Filmstrip.ItemsSource = _items;
         InfoButton.IsChecked = _showInfo;
         InfoPanel.Visibility = _showInfo ? Visibility.Visible : Visibility.Collapsed;
-        Show(args.Index);
+        Show(_args.Index);
     }
 
     protected override void OnNavigatedFrom(NavigationEventArgs e)
@@ -73,10 +82,11 @@ public sealed partial class ViewerPage : Page
     private void Show(int index)
     {
         if (index < 0 || index >= _items.Count) return;
-        _index = index;
+        _index = _args.Index = index;
         var item = _items[index];
         NameText.Text = item.Name;
         PositionText.Text = $"{index + 1} / {_items.Count}";
+        EditButton.Visibility = item.IsVideo ? Visibility.Collapsed : Visibility.Visible;
         PreviousButton.IsEnabled = index > 0;
         NextButton.IsEnabled = index < _items.Count - 1;
         CannotShow.Visibility = Visibility.Collapsed;
@@ -99,7 +109,8 @@ public sealed partial class ViewerPage : Page
         {
             Video.Visibility = Visibility.Collapsed;
             Zoomer.Visibility = Visibility.Visible;
-            Photo.Source = new BitmapImage(new Uri(item.Path));
+            // The image cache goes by path and would show the old photo after the editor replaced it.
+            Photo.Source = new BitmapImage { CreateOptions = BitmapCreateOptions.IgnoreImageCache, UriSource = new Uri(item.Path) };
         }
 
         if (Filmstrip.SelectedIndex != index) Filmstrip.SelectedIndex = index;
@@ -238,6 +249,13 @@ public sealed partial class ViewerPage : Page
         if (path is not null || (Photo.Source is null && Video.Source is null)) Show(at);
     }
 
+    private void Edit_Click(object sender, RoutedEventArgs e) => Edit();
+
+    private void Edit()
+    {
+        if (!_items[_index].IsVideo) Frame.Navigate(typeof(EditorPage), _args);
+    }
+
     private void Slideshow_Click(object sender, RoutedEventArgs e) => StartSlideshow();
 
     private void StartSlideshow()
@@ -330,6 +348,7 @@ public sealed partial class ViewerPage : Page
     private void Delete_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Shortcut(args, () => _ = DeleteAsync());
     private void Rename_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Shortcut(args, () => _ = RenameAsync());
     private void Slideshow_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Shortcut(args, StartSlideshow);
+    private void Edit_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) => Shortcut(args, Edit);
     private void Copy_Invoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args) =>
         Shortcut(args, () => _ = PhotoActions.CopyAsync([_items[_index]], XamlRoot));
 

@@ -24,6 +24,13 @@ public sealed partial class MainWindow : Window
 
         _phoneWatch = PhoneImport.WatchPhones(() => DispatcherQueue.TryEnqueue(() => _ = RefreshPhonesAsync()));
         Closed += (_, _) => _phoneWatch.Dispose();
+        AppWindow.Closing += AppWindow_Closing;
+        ContentFrame.Navigated += (_, _) =>
+        {
+            // The editor is left only through its own buttons, so unsaved changes cannot get lost by a click in the pane.
+            Nav.IsPaneVisible = ContentFrame.Content is not EditorPage;
+            if (_requestedPhoneId is not null) _ = RefreshPhonesAsync();
+        };
         FavoritesItem.Tag = new FavoritesView();
         NewAlbumItem.Content = Strings.Get("NewAlbum");
         App.Catalog.Edited += () => DispatcherQueue.TryEnqueue(RefreshAlbums);
@@ -148,7 +155,8 @@ public sealed partial class MainWindow : Window
 
             if (selectedId is not null && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
             // A toast asked for this phone; it may show up here a moment after the agent saw it.
-            if (_requestedPhoneId is not null && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
+            // While a photo is being edited the request waits.
+            if (_requestedPhoneId is not null && ContentFrame.Content is not EditorPage && PhoneItems.FirstOrDefault(i => ((Phone)i.Tag).Id == _requestedPhoneId) is { } requested)
             {
                 _requestedPhoneId = null;
                 if (ReferenceEquals(Nav.SelectedItem, requested)) Navigate((Phone)requested.Tag);
@@ -180,6 +188,15 @@ public sealed partial class MainWindow : Window
     {
         _requestedPhoneId = phoneId;
         _ = RefreshPhonesAsync();
+    }
+
+    private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        if (ContentFrame.Content is not EditorPage editor || !(editor.IsWriting || editor.HasUnsavedChanges)) return;
+        args.Cancel = true;
+        if (editor.IsWriting || PhotoActions.IsDialogOpen || !await editor.ConfirmDiscardAsync()) return;
+        AppWindow.Closing -= AppWindow_Closing;
+        Close();
     }
 
     /// <summary>Full screen without title bar and navigation pane, for the slideshow.</summary>

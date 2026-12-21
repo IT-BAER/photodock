@@ -15,6 +15,10 @@
             Key="C"
             Invoked="Copy_Invoked"
             Modifiers="Control" />
+        <KeyboardAccelerator
+            Key="E"
+            Invoked="Edit_Invoked"
+            Modifiers="Control" />
     </Page.KeyboardAccelerators>
 
     <Grid x:Name="Layout" Padding="12,8,12,12" RowSpacing="8">
@@ -47,6 +51,9 @@
                 VerticalAlignment="Center"
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}" />
             <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
+                <Button x:Name="EditButton" Click="Edit_Click">
+                    <FontIcon FontSize="16" Glyph="&#xE70F;" />
+                </Button>
                 <Button x:Name="FavoriteButton" Click="Favorite_Click">
                     <FontIcon x:Name="FavoriteIcon" FontSize="16" Glyph="&#xEB51;" />
                 </Button>
