@@ -208,6 +208,7 @@ public sealed partial class EditorPage : Page
     {
         Busy.IsActive = !ready;
         Tools.IsEnabled = PhotoFrame.IsHitTestVisible = ExportButton.IsEnabled = ready;
+        if (!ready) CropLayer.EndDrag();
         UpdateButtons(ready);
     }
 
