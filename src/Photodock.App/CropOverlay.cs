@@ -58,12 +58,17 @@ public sealed partial class CropOverlay : Canvas
                 Change(drag.Crop.Drag(handle, (at.X - drag.From.X) / ActualWidth, (at.Y - drag.From.Y) / ActualHeight, Ratio));
                 e.Handled = true;
             };
-            grip.PointerReleased += (_, e) => grip.ReleasePointerCapture(e.Pointer);
-            grip.PointerCaptureLost += (_, _) =>
+            // Touch and pen raise no PointerCaptureLost after PointerReleased.
+            PointerEventHandler ended = (_, e) =>
             {
+                if (_drag is null) return;
                 _drag = null;
+                grip.ReleasePointerCapture(e.Pointer);
                 Finished?.Invoke();
             };
+            grip.PointerReleased += ended;
+            grip.PointerCanceled += ended;
+            grip.PointerCaptureLost += ended;
             grip.KeyDown += (_, e) =>
             {
                 var (dx, dy) = e.Key switch

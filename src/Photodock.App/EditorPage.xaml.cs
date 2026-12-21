@@ -70,6 +70,7 @@ public sealed partial class EditorPage : Page
     private double? _ratio;
     private int _step;
     private List<SKPoint>? _points;
+    private uint _pointer;
     private Shapes.Polyline? _line;
 
     public EditorPage()
@@ -323,7 +324,9 @@ public sealed partial class EditorPage : Page
         {
             if (!_syncing) Push(set(Current, Math.Round(e.NewValue, 1)), key);
         };
+        // Touch and pen raise no PointerCaptureLost at the end of a drag.
         slider.AddHandler(PointerCaptureLostEvent, new PointerEventHandler((_, _) => _step++), handledEventsToo: true);
+        slider.AddHandler(PointerReleasedEvent, new PointerEventHandler((_, _) => _step++), handledEventsToo: true);
         _sliders.Add((slider, get));
     }
 
@@ -439,6 +442,7 @@ public sealed partial class EditorPage : Page
         e.Handled = true;
         RemoveLine();
         _points = [];
+        _pointer = e.Pointer.PointerId;
         var retouch = Tool < 2;
         _line = new Shapes.Polyline
         {
@@ -463,7 +467,7 @@ public sealed partial class EditorPage : Page
         Canvas.SetLeft(Ring, at.X - size / 2);
         Canvas.SetTop(Ring, at.Y - size / 2);
         Ring.Visibility = Visibility.Visible;
-        if (_points is null) return;
+        if (_points is null || e.Pointer.PointerId != _pointer) return;
         e.Handled = true;
         // Windows reports the newest point first.
         foreach (var point in e.GetIntermediatePoints(DrawLayer).Reverse()) AddPoint(point.Position);
@@ -471,12 +475,12 @@ public sealed partial class EditorPage : Page
 
     private void Draw_PointerExited(object sender, PointerRoutedEventArgs e) => Ring.Visibility = Visibility.Collapsed;
 
-    private void Draw_PointerReleased(object sender, PointerRoutedEventArgs e) => DrawLayer.ReleasePointerCapture(e.Pointer);
-
-    private void Draw_PointerCaptureLost(object sender, PointerRoutedEventArgs e)
+    // Touch and pen raise no PointerCaptureLost after PointerReleased, so the first of the end events finishes the stroke.
+    private void Draw_PointerEnded(object sender, PointerRoutedEventArgs e)
     {
-        if (_points is not { } points) return;
+        if (_points is not { } points || e.Pointer.PointerId != _pointer) return;
         _points = null;
+        DrawLayer.ReleasePointerCapture(e.Pointer);
         var width = (float)BrushWidth;
         Push(Tool < 2
             ? Current with { Retouches = [.. Current.Retouches, new Retouch(Tool == 0 ? RetouchKind.Spot : RetouchKind.RedEye, points, width / 2)] }

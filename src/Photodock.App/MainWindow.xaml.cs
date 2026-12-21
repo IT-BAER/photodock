@@ -13,7 +13,8 @@ public sealed partial class MainWindow : Window
     private static readonly TimeSpan RequestTime = TimeSpan.FromSeconds(30);
     private string? _requestedPhoneId;
     private DateTime _requestedAt;
-    private bool _stopping;
+    private static readonly TimeSpan StopTime = TimeSpan.FromSeconds(10);
+    private DateTime? _stoppingSince;
     private bool _closed;
     private AppWindowPresenter? _windowed;
 
@@ -213,9 +214,10 @@ public sealed partial class MainWindow : Window
         _ = RefreshPhonesAsync();
     }
 
-    /// <summary>A phone request that waited for the import gets its time now.</summary>
-    public void ImportEnded()
+    /// <summary>A phone request that waited for the import gets its time now, unless it would hide the result of this import.</summary>
+    public void ImportEnded(string phoneId, bool showsProblem)
     {
+        if (showsProblem || _requestedPhoneId == phoneId) _requestedPhoneId = null;
         if (_requestedPhoneId is null) return;
         _requestedAt = DateTime.UtcNow;
         _ = RefreshPhonesAsync();
@@ -225,11 +227,11 @@ public sealed partial class MainWindow : Window
     {
         if (ContentFrame.Content is ImportPage { IsCopying: true } import)
         {
-            // Closing again while the import stops: Windows may need long for a large file, so do not hold the window.
-            if (_stopping) return;
-            args.Cancel = true;
+            // Windows may need long to stop at a large file, so closing again after a while does not wait for the record.
+            args.Cancel = _stoppingSince is not { } since || DateTime.UtcNow - since < StopTime;
+            if (_stoppingSince is not null) return;
             if (PhotoActions.IsDialogOpen || !await import.ConfirmStopAsync()) return;
-            _stopping = true;
+            _stoppingSince = DateTime.UtcNow;
             await import.StopAsync();
             if (_closed) return;
             AppWindow.Closing -= AppWindow_Closing;

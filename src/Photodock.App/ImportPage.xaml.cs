@@ -169,7 +169,7 @@ public sealed partial class ImportPage : Page
         finally
         {
             IsImporting = false;
-            App.Window!.ImportEnded();
+            App.Window!.ImportEnded(scan.Phone.Id, ShowsProblem);
         }
     }
 

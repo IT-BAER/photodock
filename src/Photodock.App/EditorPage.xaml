@@ -103,11 +103,12 @@
                             x:Name="DrawLayer"
                             Background="Transparent"
                             ManipulationMode="None"
-                            PointerCaptureLost="Draw_PointerCaptureLost"
+                            PointerCanceled="Draw_PointerEnded"
+                            PointerCaptureLost="Draw_PointerEnded"
                             PointerExited="Draw_PointerExited"
                             PointerMoved="Draw_PointerMoved"
                             PointerPressed="Draw_PointerPressed"
-                            PointerReleased="Draw_PointerReleased"
+                            PointerReleased="Draw_PointerEnded"
                             Visibility="Collapsed">
                             <Grid
                                 x:Name="Ring"
