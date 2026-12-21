@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <!-- Package.appxmanifest carries the same version with a trailing .0; tools/Build-Store.ps1 checks it. -->
+    <Version>1.0.0</Version>
+    <Company>IT-BAER</Company>
+    <Product>Photodock</Product>
+    <Copyright>Copyright (c) 2026 IT-BAER</Copyright>
+  </PropertyGroup>
+</Project>

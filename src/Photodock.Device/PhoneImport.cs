@@ -74,7 +74,7 @@ public sealed class PhoneScan : IDisposable
         if (deleteFromPhone && importedKeys.Count > 0)
         {
             // Delete nothing unless every copy is on disk in full.
-            var copies = result.ImportedItems.Select(i => (ImportVerifier.CopyPath(destinationFolder, i.Name), i.SizeInBytes));
+            var copies = result.ImportedItems.SelectMany(FilesOf).Select(f => (ImportVerifier.CopyPath(destinationFolder, f.Name), f.Size));
             if (ImportVerifier.AllCopied(copies))
                 deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
             else
@@ -84,6 +84,19 @@ public sealed class PhoneScan : IDisposable
         return new ImportOutcome(importedKeys.Count, deleted, deleteSkipped, destinationFolder);
     }
 
+    /// <summary>An item with its side files (RAW partner, XMP, video parts): Windows copies them along and also deletes them along.</summary>
+    private static IEnumerable<(string Name, ulong Size)> FilesOf(PhotoImportItem item)
+    {
+        yield return (item.Name, item.SizeInBytes);
+        if (item.Sibling is { } sibling) yield return (sibling.Name, sibling.SizeInBytes);
+        foreach (var sidecar in item.Sidecars) yield return (sidecar.Name, sidecar.SizeInBytes);
+        foreach (var segment in item.VideoSegments)
+        {
+            yield return (segment.Name, segment.SizeInBytes);
+            if (segment.Sibling is { } partner) yield return (partner.Name, partner.SizeInBytes);
+            foreach (var sidecar in segment.Sidecars) yield return (sidecar.Name, sidecar.SizeInBytes);
+        }
+    }
     public void Dispose() => _session.Dispose();
 }
 

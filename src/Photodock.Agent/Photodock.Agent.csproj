@@ -9,15 +9,20 @@
     <UseWindowsForms>true</UseWindowsForms>
     <Platforms>x64;ARM64</Platforms>
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
-    <!-- Unpackaged during development; the MSIX startup task comes with the Store milestone. -->
+    <!-- Never a package of its own: in the MSIX it runs with the package of the app, which also brings the Windows App SDK. -->
     <WindowsPackageType>None</WindowsPackageType>
+    <WindowsAppSdkBootstrapInitialize Condition="'$(PhotodockPackage)' == 'true'">false</WindowsAppSdkBootstrapInitialize>
     <ApplicationIcon>..\Photodock.App\Assets\Photodock.ico</ApplicationIcon>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Components instead of the Microsoft.WindowsAppSDK metapackage: its AI and ML parts add about 40 MB that Photodock does not use. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
   </ItemGroup>
 

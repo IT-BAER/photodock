@@ -15,15 +15,21 @@
     <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
-    <!-- Unpackaged during development; MSIX packaging comes with the Store milestone. -->
-    <WindowsPackageType>None</WindowsPackageType>
+    <!-- Unpackaged during development; tools/Build-Store.ps1 sets PhotodockPackage for the MSIX. -->
+    <WindowsPackageType Condition="'$(PhotodockPackage)' != 'true'">None</WindowsPackageType>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <DefaultLanguage>en-US</DefaultLanguage>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.2" />
+    <!-- Components instead of the Microsoft.WindowsAppSDK metapackage: its AI and ML parts add about 40 MB that Photodock does not use. -->
+    <PackageReference Include="Microsoft.WindowsAppSDK.Base" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Foundation" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.WinUI" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.DWrite" Version="2.7.2" />
+    <PackageReference Include="Microsoft.WindowsAppSDK.Runtime" Version="2.7.2" />
     <PackageReference Include="Microsoft.Windows.SDK.BuildTools" Version="10.0.28000.3231" />
   </ItemGroup>
 
@@ -38,6 +44,18 @@
     <Content Include="Assets\Photodock.ico" CopyToOutputDirectory="PreserveNewest" />
     <Content Include="Assets\Photodock-256.png" CopyToOutputDirectory="PreserveNewest" />
     <None Remove="Assets\Photodock.svg" />
+    <Content Include="..\..\THIRD-PARTY-NOTICES.txt" Link="THIRD-PARTY-NOTICES.txt" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- MSIX: both languages stay in the main package instead of resource packs. -->
+  <PropertyGroup Condition="'$(PhotodockPackage)' == 'true'">
+    <AppxBundleAutoResourcePackageQualifiers>Scale|DXFeatureLevel</AppxBundleAutoResourcePackageQualifiers>
+    <AppxDefaultResourceQualifiers>Language=en-US;de-DE</AppxDefaultResourceQualifiers>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(PhotodockPackage)' == 'true'">
+    <Content Include="Assets\Tiles\*.png" />
+    <!-- App and agent share one folder and one self-contained .NET; the agent needs Windows Forms from it. -->
+    <FrameworkReference Include="Microsoft.WindowsDesktop.App.WindowsForms" />
   </ItemGroup>
 
 </Project>

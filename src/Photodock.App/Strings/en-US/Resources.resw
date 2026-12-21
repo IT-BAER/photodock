@@ -540,4 +540,7 @@
   <data name="LicensesLink.Content" xml:space="preserve">
     <value>Open-source licenses</value>
   </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>View, edit and import photos and videos from your phone.</value>
+  </data>
 </root>

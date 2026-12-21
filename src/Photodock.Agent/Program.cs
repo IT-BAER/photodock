@@ -16,7 +16,9 @@ internal static class Program
         if (!first) return;
 
         AppNotificationManager.Default.NotificationInvoked += (_, args) => Toasts.OnInvoked(args.Arguments);
-        AppNotificationManager.Default.Register(Strings.Get("AppName"), new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock-256.png")));
+        // The package brings its own name and icon.
+        if (AppPaths.PackageFamily is not null) AppNotificationManager.Default.Register();
+        else AppNotificationManager.Default.Register(Strings.Get("AppName"), new Uri(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock-256.png")));
 
         // Started by a click on a toast that outlived the previous agent.
         if (AppInstance.GetCurrent().GetActivatedEventArgs() is { Kind: ExtendedActivationKind.AppNotification } activation)
