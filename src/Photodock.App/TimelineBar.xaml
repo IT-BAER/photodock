@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="Photodock.App.TimelineBar"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!--  A scrollbar has no filled part.  -->
+        <SolidColorBrush x:Key="SliderTrackValueFill" Color="Transparent" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPointerOver" Color="Transparent" />
+        <SolidColorBrush x:Key="SliderTrackValueFillPressed" Color="Transparent" />
+    </UserControl.Resources>
+    <Grid Width="76" SizeChanged="Root_SizeChanged">
+        <Canvas x:Name="Years" Margin="0,0,32,0" />
+        <Slider
+            x:Name="Bar"
+            HorizontalAlignment="Right"
+            IsDirectionReversed="True"
+            LargeChange="50"
+            Orientation="Vertical"
+            StepFrequency="1"
+            ValueChanged="Bar_ValueChanged" />
+    </Grid>
+</UserControl>

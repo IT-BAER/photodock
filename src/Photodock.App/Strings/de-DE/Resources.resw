@@ -462,4 +462,82 @@
   <data name="ColorWhite" xml:space="preserve">
     <value>Weiß</value>
   </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>Dieser PC</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>Dieser PC</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>Hier sind keine Fotos oder Ordner.</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>Dieser Ordner kann nicht geöffnet werden.</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>Ordner: {0}, Fotos und Videos: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Zeitachse</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>Import von Telefonen</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>Importordner</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>Unterordner in jedem Import</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>Sortiert die Fotos eines Imports nach ihrem Datum.</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>Jahr (2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>Monat (2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>Tag (2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>Hintergrund</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>Auf Telefone achten</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock startet bei der Anmeldung, bleibt im Infobereich und meldet neue Fotos auf einem Telefon.</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>Windows hat den Start von Photodock ausgeschaltet. In den Windows-Einstellungen für den Autostart wieder einschalten.</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>Autostart-Einstellungen öffnen</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>Info</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>Protokolle bleiben auf diesem PC. Photodock sendet keine Daten.</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>Protokollordner öffnen</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>Datenschutzerklärung</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>Quellcode</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>Open-Source-Lizenzen</value>
+  </data>
 </root>

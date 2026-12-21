@@ -19,16 +19,15 @@ public sealed record FavoritesView;
 public sealed record AlbumView(long Id);
 
 /// <summary>Photos of one month, under a "Dezember 2026" header.</summary>
-public sealed class PhotoGroup(string header, string shortLabel, IEnumerable<PhotoItem> items) : List<PhotoItem>(items)
+public sealed class PhotoGroup(string header, IEnumerable<PhotoItem> items) : List<PhotoItem>(items)
 {
     public string Header { get; } = header;
-    public string Short { get; } = shortLabel;
 
     public override string ToString() => Header;
 
     public static List<PhotoGroup> ByMonth(IEnumerable<PhotoItem> newestFirst, CultureInfo culture) =>
         newestFirst.GroupBy(i => new DateTime(i.Taken.Year, i.Taken.Month, 1))
-            .Select(g => new PhotoGroup(g.Key.ToString("MMMM yyyy", culture), g.Key.ToString("MMM yyyy", culture), g))
+            .Select(g => new PhotoGroup(g.Key.ToString("MMMM yyyy", culture), g))
             .ToList();
 }
 
@@ -124,13 +123,12 @@ public sealed partial class CatalogPage : Page
         _items = items;
         Groups.Source = groups;
         Gallery.ItemsSource = Groups.View;
-        Timeline.ItemsSource = groups;
-        Timeline.Visibility = groups.Count > 1 ? Visibility.Visible : Visibility.Collapsed;
         CountText.Text = Strings.Format("ItemCount", items.Count);
         EmptyPanel.Visibility = items.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
         ShowSelection();
-        if (position is null || items.Count == 0) return;
         Gallery.UpdateLayout();
+        Timeline.Attach(Gallery, items);
+        if (position is null || items.Count == 0) return;
         await ListViewPersistenceHelper.SetRelativeScrollPositionAsync(Gallery, position,
             path => Task.FromResult<object>(Successor(path, before, items)).AsAsyncOperation());
     }
@@ -219,11 +217,5 @@ public sealed partial class CatalogPage : Page
         for (var i = 0; i < _items.Count; i++)
             if (ReferenceEquals(_items[i], item)) return i;
         return -1;
-    }
-
-    private void Timeline_ItemClick(object sender, ItemClickEventArgs e)
-    {
-        if (e.ClickedItem is PhotoGroup { Count: > 0 } group)
-            Gallery.ScrollIntoView(group[0], ScrollIntoViewAlignment.Leading);
     }
 }

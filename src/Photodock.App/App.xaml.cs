@@ -22,14 +22,36 @@ public partial class App : Application
         new(Catalog, new CatalogIndexer(Catalog, new ShellMetadataReader()), m => Debug.WriteLine(m));
 
     /// <summary>Import root; default is the Pictures folder, like Windows Photos. PHOTODOCK_IMPORT_ROOT overrides it for development test runs.</summary>
-    public static string ImportRoot { get; set; } =
+    public static string ImportRoot { get; private set; } =
         Environment.GetEnvironmentVariable("PHOTODOCK_IMPORT_ROOT") is { Length: > 0 } dev
             ? dev
-            : Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+            : Catalog.GetSetting("import_root") ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures);
+
+    /// <summary>Date subfolders inside each import folder.</summary>
+    public static DateFolders DateFolders
+    {
+        get => Enum.TryParse<DateFolders>(Catalog.GetSetting("date_folders"), out var value) ? value : DateFolders.None;
+        set => Catalog.SetSetting("date_folders", value.ToString());
+    }
 
     public static MainWindow? Window { get; private set; }
 
-    public App() => InitializeComponent();
+    public App()
+    {
+        InitializeComponent();
+        UnhandledException += (_, e) => CrashLog.Write(e.Exception);
+    }
+
+    /// <summary>Remembers the folder and indexes it, so imported photos show up in the catalog.</summary>
+    public static void SetImportRoot(string folder)
+    {
+        if (folder == ImportRoot) return;
+        ImportRoot = folder;
+        Catalog.SetSetting("import_root", folder);
+        if (!Catalog.AddRoot(folder)) return;
+        CatalogWatcher.Sync();
+        Window?.RefreshFolders();
+    }
 
     protected override void OnLaunched(Microsoft.UI.Xaml.LaunchActivatedEventArgs args)
     {
@@ -40,7 +62,7 @@ public partial class App : Application
         Window = new MainWindow();
         Window.Activate();
         if (ImportLaunch.PhoneId(Environment.CommandLine) is { } phoneId) Window.RequestPhone(phoneId);
-        StartAgent();
+        _ = AgentControl.StartIfEnabledAsync();
     }
 
     /// <summary>A second start was redirected here; raised on a background thread.</summary>
@@ -52,17 +74,5 @@ public partial class App : Application
             Window.BringToFront();
             if (phoneId is not null) Window.RequestPhone(phoneId);
         });
-    }
-
-    /// <summary>The agent watches for phones while the app is closed. The MSIX startup task starts it at sign-in; until then the app does.</summary>
-    private static void StartAgent()
-    {
-        if (Mutex.TryOpenExisting(AppPaths.AgentMutex, out var running))
-        {
-            running.Dispose();
-            return;
-        }
-        var exe = Path.Combine(AppContext.BaseDirectory, AppPaths.AgentExe);
-        if (File.Exists(exe)) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
     }
 }

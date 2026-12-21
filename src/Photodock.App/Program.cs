@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.Windows.AppLifecycle;
@@ -12,7 +13,9 @@ public static partial class Program
     [STAThread]
     private static int Main()
     {
+        AppDomain.CurrentDomain.UnhandledException += (_, e) => CrashLog.Write(e.ExceptionObject);
         WinRT.ComWrappersSupport.InitializeComWrappers();
+        UseTestLanguage();
         var main = AppInstance.FindOrRegisterForKey(InstanceKey);
         if (!main.IsCurrent)
         {
@@ -30,6 +33,15 @@ public static partial class Program
             new App();
         });
         return 0;
+    }
+
+    /// <summary>PHOTODOCK_LANG (for example "en-US") replaces the Windows display language in development test runs.</summary>
+    private static void UseTestLanguage()
+    {
+        if (Environment.GetEnvironmentVariable("PHOTODOCK_LANG") is not { Length: > 0 } language) return;
+        Microsoft.Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = language;
+        CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture =
+            CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo(language);
     }
 
     [LibraryImport("user32.dll")]

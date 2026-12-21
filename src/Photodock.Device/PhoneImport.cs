@@ -22,6 +22,9 @@ public sealed class PhoneItem(PhotoImportItem item, bool isNew)
     internal static ImportItemKey KeyOf(PhotoImportItem i) => new(i.Name, i.SizeInBytes, i.Date);
 }
 
+/// <summary>Subfolders inside an import folder, by the date of each file.</summary>
+public enum DateFolders { None, Year, YearMonth, YearMonthDay }
+
 /// <param name="DeleteSkipped">Delete was requested but not every copy could be verified, so nothing was deleted.</param>
 public sealed record ImportOutcome(int Imported, int Deleted, bool DeleteSkipped, string DestinationFolder);
 
@@ -40,13 +43,20 @@ public sealed class PhoneScan : IDisposable
     public IReadOnlyList<PhoneItem> Items { get; }
 
     /// <summary>Copies <paramref name="selected"/> into <paramref name="destinationFolder"/> (created if missing), records them, optionally deletes them from the phone.</summary>
-    public async Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, bool deleteFromPhone,
-        ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default)
+    public async Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default)
     {
         Directory.CreateDirectory(destinationFolder);
         // Set before anything reads DestinationFolder: the getter creates an empty dated folder in Pictures.
         _session.DestinationFolder = await StorageFolder.GetFolderFromPathAsync(destinationFolder);
-        _session.SubfolderCreationMode = PhotoImportSubfolderCreationMode.DoNotCreateSubfolders;
+        _session.SubfolderCreationMode = dateFolders == DateFolders.None
+            ? PhotoImportSubfolderCreationMode.DoNotCreateSubfolders : PhotoImportSubfolderCreationMode.CreateSubfoldersFromFileDate;
+        if (dateFolders != DateFolders.None) _session.SubfolderDateFormat = dateFolders switch
+        {
+            DateFolders.Year => PhotoImportSubfolderDateFormat.Year,
+            DateFolders.YearMonth => PhotoImportSubfolderDateFormat.YearMonth,
+            _ => PhotoImportSubfolderDateFormat.YearMonthDay,
+        };
         _session.AppendSessionDateToDestinationFolder = false;
 
         var wanted = selected.Select(s => s.Raw).ToHashSet();
@@ -63,9 +73,8 @@ public sealed class PhoneScan : IDisposable
         var deleteSkipped = false;
         if (deleteFromPhone && importedKeys.Count > 0)
         {
-            // Delete nothing unless every copy is on disk in full. Only the file name of the reported item is trusted,
-            // so a device-supplied rooted or UNC name cannot point the check outside the destination folder.
-            var copies = result.ImportedItems.Select(i => (Path.Combine(destinationFolder, Path.GetFileName(i.Name)), i.SizeInBytes));
+            // Delete nothing unless every copy is on disk in full.
+            var copies = result.ImportedItems.Select(i => (ImportVerifier.CopyPath(destinationFolder, i.Name), i.SizeInBytes));
             if (ImportVerifier.AllCopied(copies))
                 deleted = (int)(await result.DeleteImportedItemsFromSourceAsync().AsTask(ct)).TotalCount;
             else

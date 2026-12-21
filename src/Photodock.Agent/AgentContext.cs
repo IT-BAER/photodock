@@ -18,6 +18,8 @@ internal sealed class AgentContext : ApplicationContext
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly PhoneSightings _sightings = new();
     private readonly ImportedRecord _record = new(AppPaths.RecordDatabase);
+    private readonly EventWaitHandle _stop = new(false, EventResetMode.AutoReset, AppPaths.AgentStopEvent);
+    private readonly RegisteredWaitHandle _stopWait;
 
     public AgentContext()
     {
@@ -33,6 +35,9 @@ internal sealed class AgentContext : ApplicationContext
         };
         _tray.DoubleClick += (_, _) => Toasts.LaunchApp();
 
+        // The app sets the event when the user turns the agent off in its settings.
+        var ui = SynchronizationContext.Current!;
+        _stopWait = ThreadPool.RegisterWaitForSingleObject(_stop, (_, _) => ui.Post(_ => ExitThread(), null), null, Timeout.Infinite, executeOnlyOnce: true);
         _phoneWatch = PhoneImport.WatchPhones(() => _ = CheckPhonesAsync());
         _retry.Tick += (_, _) => _ = CheckPhonesAsync();
         _retry.Start();
@@ -91,6 +96,8 @@ internal sealed class AgentContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
+        _stopWait.Unregister(null);
+        _stop.Dispose();
         _retry.Stop();
         _phoneWatch.Dispose();
         _tray.Visible = false;

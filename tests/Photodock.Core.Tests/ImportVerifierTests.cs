@@ -28,5 +28,18 @@ public sealed class ImportVerifierTests : IDisposable
         Assert.False(ImportVerifier.AllCopied([(File("c.jpg", 7), 10UL)]));
     }
 
+    [Theory]
+    [InlineData(@"C:\in\2026\a.jpg", @"C:\in\2026\a.jpg")] // date subfolder
+    [InlineData(@"c:\IN\a.jpg", @"c:\IN\a.jpg")]
+    [InlineData(@"a.jpg", @"C:\in\a.jpg")]
+    [InlineData(@"D:\other\a.jpg", @"C:\in\a.jpg")]
+    [InlineData(@"\\evil\share\a.jpg", @"C:\in\a.jpg")]
+    [InlineData(@"C:\in\..\other\a.jpg", @"C:\in\a.jpg")]
+    [InlineData(@"C:\in2\a.jpg", @"C:\in\a.jpg")]
+    public void A_reported_name_never_points_outside_the_destination(string reported, string expected)
+    {
+        Assert.Equal(expected, ImportVerifier.CopyPath(@"C:\in", reported));
+    }
+
     public void Dispose() => Directory.Delete(_dir, recursive: true);
 }

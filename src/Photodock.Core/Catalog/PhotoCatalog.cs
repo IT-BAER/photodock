@@ -91,6 +91,29 @@ public sealed class PhotoCatalog : IDisposable
         return true;
     }
 
+    public string? GetSetting(string key)
+    {
+        lock (_gate)
+        {
+            using var cmd = Command("SELECT value FROM settings WHERE key = $k");
+            cmd.Parameters.AddWithValue("$k", key);
+            return cmd.ExecuteScalar() as string;
+        }
+    }
+
+    public void SetSetting(string key, string value)
+    {
+        lock (_gate)
+        {
+            using var cmd = Command("INSERT OR REPLACE INTO settings VALUES ($k, $v)");
+            cmd.Parameters.AddWithValue("$k", key);
+            cmd.Parameters.AddWithValue("$v", value);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    /// <summary>True when the file lies in an indexed folder, so favorites and albums can show it.</summary>
+    public bool Covers(string path) => Roots.Any(r => IsUnder(path, r));
     /// <summary>False when the folder is already indexed (itself or a parent). A new parent replaces its indexed subfolders.</summary>
     public bool AddRoot(string folder)
     {

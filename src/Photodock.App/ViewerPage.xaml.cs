@@ -87,6 +87,7 @@ public sealed partial class ViewerPage : Page
         NameText.Text = item.Name;
         PositionText.Text = $"{index + 1} / {_items.Count}";
         EditButton.Visibility = item.IsVideo ? Visibility.Collapsed : Visibility.Visible;
+        FavoriteButton.Visibility = App.Catalog.Covers(item.Path) ? Visibility.Visible : Visibility.Collapsed;
         PreviousButton.IsEnabled = index > 0;
         NextButton.IsEnabled = index < _items.Count - 1;
         CannotShow.Visibility = Visibility.Collapsed;

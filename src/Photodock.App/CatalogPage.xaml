@@ -114,20 +114,10 @@
                 </GridView.ItemTemplate>
             </GridView>
 
-            <!--  Timeline: one entry per month, newest first; a click scrolls the grid to that month.  -->
-            <ListView
+            <local:TimelineBar
                 x:Name="Timeline"
                 Grid.Column="1"
-                Width="104"
-                IsItemClickEnabled="True"
-                ItemClick="Timeline_ItemClick"
-                SelectionMode="None">
-                <ListView.ItemTemplate>
-                    <DataTemplate x:DataType="local:PhotoGroup">
-                        <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Short}" />
-                    </DataTemplate>
-                </ListView.ItemTemplate>
-            </ListView>
+                Margin="0,0,0,12" />
 
             <StackPanel
                 x:Name="EmptyPanel"

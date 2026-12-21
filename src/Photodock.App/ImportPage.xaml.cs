@@ -141,7 +141,7 @@ public sealed partial class ImportPage : Page
         var selected = Gallery.SelectedItems.OfType<ImportTile>().Select(t => t.Item).ToList();
         var dialog = new ImportDialog(_phone.DisplayName, selected.Count, App.ImportRoot) { XamlRoot = XamlRoot };
         if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
-        App.ImportRoot = dialog.Root;
+        App.SetImportRoot(dialog.Root);
 
         SetBusy(true);
         Progress.IsIndeterminate = false;
@@ -156,7 +156,7 @@ public sealed partial class ImportPage : Page
         ImportOutcome outcome;
         try
         {
-            outcome = await _scan.ImportAsync(selected, dialog.Destination, dialog.DeleteFromPhone, App.ImportedRecord, progress, _cts.Token);
+            outcome = await _scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _cts.Token);
         }
         catch (OperationCanceledException)
         {

@@ -43,7 +43,7 @@ public sealed partial class MainWindow : Window
     private IEnumerable<NavigationViewItem> FolderItems => Nav.MenuItems.OfType<NavigationViewItem>().Where(i => i.Tag is CatalogFolder);
 
     /// <summary>One entry per indexed root, above "Ordner hinzufügen"; right-click removes it from the catalog.</summary>
-    private void RefreshFolders()
+    public void RefreshFolders()
     {
         foreach (var old in FolderItems.ToList()) Nav.MenuItems.Remove(old);
         var at = Nav.MenuItems.IndexOf(AddFolderItem);
@@ -171,6 +171,11 @@ public sealed partial class MainWindow : Window
 
     private void Nav_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
+        if (args.IsSettingsSelected)
+        {
+            ContentFrame.Navigate(typeof(SettingsPage));
+            return;
+        }
         switch ((args.SelectedItem as NavigationViewItem)?.Tag)
         {
             case Phone phone: Navigate(phone); break;
@@ -178,6 +183,7 @@ public sealed partial class MainWindow : Window
                 ContentFrame.Navigate(typeof(CatalogPage), ((NavigationViewItem)args.SelectedItem).Tag);
                 break;
             case "catalog": ContentFrame.Navigate(typeof(CatalogPage), null); break;
+            case "computer": ContentFrame.Navigate(typeof(ComputerPage)); break;
         }
     }
 

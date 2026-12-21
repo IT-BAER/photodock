@@ -23,7 +23,6 @@
             x:Name="Nav"
             Grid.Row="1"
             IsBackButtonVisible="Collapsed"
-            IsSettingsVisible="False"
             ItemInvoked="Nav_ItemInvoked"
             PaneDisplayMode="Left"
             SelectionChanged="Nav_SelectionChanged">
@@ -61,6 +60,11 @@
                     SelectsOnInvoked="False">
                     <NavigationViewItem.Icon>
                         <FontIcon Glyph="&#xE710;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem x:Uid="ThisPcNav" Tag="computer">
+                    <NavigationViewItem.Icon>
+                        <FontIcon Glyph="&#xE977;" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItemHeader x:Uid="PhonesHeader" />

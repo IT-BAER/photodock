@@ -462,4 +462,82 @@
   <data name="ColorWhite" xml:space="preserve">
     <value>White</value>
   </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>This PC</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>There are no photos or folders here.</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>This folder cannot be opened.</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>Folders: {0}, photos and videos: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Timeline</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>Import from phones</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>Import folder</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>Subfolders in each import</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>Sorts the photos of an import by their date.</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>None</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>Year (2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>Month (2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>Day (2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>Background</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>Watch for phones</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock starts when you sign in, stays in the notification area and tells you when a phone has new photos.</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>Windows has turned off the start of Photodock. Turn it on in the Windows startup settings.</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>Open startup settings</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>About</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>Logs stay on this PC. Photodock sends no data.</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>Open log folder</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>Privacy policy</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>Source code</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>Open-source licenses</value>
+  </data>
 </root>

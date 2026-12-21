@@ -19,6 +19,9 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
 
     public event PropertyChangedEventHandler? PropertyChanged;
 
+    /// <summary>Screen readers read this for the grid item.</summary>
+    public override string ToString() => Name;
+
     /// <summary>Loads the thumbnail once. MTP serves one request at a time, so loads share one gate.</summary>
     public async Task LoadThumbnailAsync()
     {
@@ -48,4 +51,6 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
 public sealed class TileGroup(string header, IEnumerable<ImportTile> tiles) : List<ImportTile>(tiles)
 {
     public string Header { get; } = header;
+
+    public override string ToString() => Header;
 }

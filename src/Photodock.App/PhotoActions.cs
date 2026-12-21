@@ -29,7 +29,9 @@ internal static class PhotoActions
             menu.Items.Add(entry);
         }
 
-        if (favorite)
+        // Favorites and albums list only photos in the catalog; a photo opened from "Dieser PC" may not be in it.
+        var indexed = paths.All(App.Catalog.Covers);
+        if (favorite && indexed)
         {
             var all = items.All(i => i.IsFavorite);
             Add(all ? "RemoveFavorite" : "AddFavorite", all ? "\uEB52" : "\uEB51", () => App.Catalog.SetFavorite(paths, !all));
@@ -48,10 +50,10 @@ internal static class PhotoActions
             if (await CreateAlbumAsync(root) is { } created) App.Catalog.AddToAlbum(created.Id, paths);
         };
         albums.Items.Add(create);
-        menu.Items.Add(albums);
+        if (indexed) menu.Items.Add(albums);
         if (album is not null) Add("RemoveFromAlbum", "\uE738", () => App.Catalog.RemoveFromAlbum(album.Id, paths));
 
-        menu.Items.Add(new MenuFlyoutSeparator());
+        if (menu.Items.Count > 0) menu.Items.Add(new MenuFlyoutSeparator());
         Add("Copy", "\uE8C8", () => _ = CopyAsync(items, root));
         Add("Share", "\uE72D", () => _ = ShareAsync(items, root));
         if (items.Count == 1)
