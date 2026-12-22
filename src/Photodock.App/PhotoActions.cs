@@ -131,6 +131,33 @@ internal static class PhotoActions
         return gone;
     }
 
+    /// <summary>After an interrupted import: names the copies that Windows left incomplete and offers to remove them.</summary>
+    public static async Task OfferUnfinishedAsync(XamlRoot root, long? id = null)
+    {
+        IReadOnlyList<(long Id, IReadOnlyList<string> Files)> imports;
+        try
+        {
+            imports = await Task.Run(() => App.ImportedRecord.FindUnfinished(id));
+        }
+        catch (Exception)
+        {
+            return; // Asked again at the next start.
+        }
+        var files = imports.SelectMany(i => i.Files).ToList();
+        if (files.Count > 0)
+        {
+            while (IsDialogOpen) await Task.Delay(100);
+            var names = string.Join('\n', files.Take(5).Select(Path.GetFileName)) + (files.Count > 5 ? "\n…" : "");
+            if (await ConfirmAsync(root, Strings.Get("UnfinishedTitle"), Strings.Format("UnfinishedText", files.Count, names), Strings.Get("MoveToRecycleBin")))
+            {
+                IReadOnlyList<string> gone = [];
+                await TryAsync(root, async () => gone = await ShellFiles.RecycleAsync(files, App.Window!.Handle));
+                if (gone.Count > 0) App.Save(() => App.Catalog.FilesDeleted(gone));
+            }
+        }
+        foreach (var import in imports) App.Save(() => App.ImportedRecord.EndImport(import.Id));
+    }
+
     public static async Task<Album?> CreateAlbumAsync(XamlRoot root)
     {
         Album? album = null;

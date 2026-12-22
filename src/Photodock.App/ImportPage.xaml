@@ -52,7 +52,7 @@
                 <TextBlock x:Name="ProgressText" Style="{StaticResource CaptionTextBlockStyle}" />
                 <Button x:Name="StopButton" Click="Stop_Click" Visibility="Collapsed" />
             </StackPanel>
-            <InfoBar x:Name="Status" IsClosable="True" />
+            <InfoBar x:Name="Status" CloseButtonClick="Status_CloseButtonClick" IsClosable="True" />
             <InfoBar x:Name="NextPhone" CloseButtonClick="NextPhone_CloseButtonClick" IsClosable="True" Severity="Informational" />
         </StackPanel>
 

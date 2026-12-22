@@ -17,7 +17,12 @@ public sealed class ImportedRecord : IDisposable
                 name      TEXT NOT NULL,
                 size      INTEGER NOT NULL,
                 date_utc  INTEGER NOT NULL,
-                PRIMARY KEY (device_id, name, size, date_utc))
+                PRIMARY KEY (device_id, name, size, date_utc));
+            CREATE TABLE IF NOT EXISTS running_import (
+                folder      TEXT NOT NULL,
+                started_utc INTEGER NOT NULL,
+                name        TEXT NOT NULL,
+                size        INTEGER NOT NULL)
             """);
     }
 
@@ -64,6 +69,96 @@ public sealed class ImportedRecord : IDisposable
         cmd.Parameters.AddWithValue("$limit", TimeSpan.FromHours(26).Ticks);
         return cmd.ExecuteScalar() is not null;
     }
+
+    /// <summary>Notes the files of an import before it starts, so <see cref="FindUnfinished"/> can name a broken copy after a crash or power loss.</summary>
+    /// <returns>The number to end the import with.</returns>
+    public long BeginImport(string folder, IEnumerable<(string Name, ulong Size)> files)
+    {
+        lock (_db)
+        {
+            using var tx = _db.BeginTransaction();
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "SELECT IFNULL(MAX(started_utc), 0) FROM running_import";
+            var id = Math.Max(DateTime.UtcNow.Ticks, (long)cmd.ExecuteScalar()! + 1);
+            cmd.CommandText = "INSERT INTO running_import VALUES ($f, $u, $n, $s)";
+            cmd.Parameters.AddWithValue("$f", folder);
+            cmd.Parameters.AddWithValue("$u", id);
+            var n = cmd.Parameters.Add("$n", SqliteType.Text);
+            var s = cmd.Parameters.Add("$s", SqliteType.Integer);
+            foreach (var (name, size) in files)
+            {
+                n.Value = name; s.Value = (long)size;
+                cmd.ExecuteNonQuery();
+            }
+            tx.Commit();
+            return id;
+        }
+    }
+
+    public void EndImport(long id)
+    {
+        lock (_db)
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "DELETE FROM running_import WHERE started_utc = $u";
+            cmd.Parameters.AddWithValue("$u", id);
+            cmd.ExecuteNonQuery();
+        }
+    }
+
+    /// <summary>The imports that never reached <see cref="EndImport"/>, each with the copies it left incomplete. Imports to a drive that is not connected are left out.</summary>
+    /// <param name="id">Only this import; others may lie on a network share that answers slowly.</param>
+    /// <remarks>Windows creates a copy with its size rounded up to whole blocks and today's date, and corrects both when it is complete.
+    /// A file whose size is a multiple of a block cannot be told apart this way and is not reported.</remarks>
+    public IReadOnlyList<(long Id, IReadOnlyList<string> Files)> FindUnfinished(long? id = null)
+    {
+        var files = new List<(long Id, string Folder, NotedFile File)>();
+        lock (_db)
+        {
+            using var cmd = _db.CreateCommand();
+            cmd.CommandText = "SELECT folder, started_utc, name, size FROM running_import";
+            using var row = cmd.ExecuteReader();
+            while (row.Read()) files.Add((row.GetInt64(1), row.GetString(0), new NotedFile(row.GetString(2), row.GetInt64(3))));
+        }
+        return files.Where(f => id is null || f.Id == id).GroupBy(f => (f.Id, f.Folder))
+            .Where(g => Directory.Exists(Path.GetPathRoot(g.Key.Folder)))
+            .Select(g => (g.Key.Id, Incomplete(g.Key.Folder, g.Key.Id, g.Select(f => f.File).ToList()))).ToList();
+    }
+
+    private sealed record NotedFile(string Name, long Size)
+    {
+        /// <summary>Windows adds a number to a name that is already taken.</summary>
+        public bool MayBe(FileInfo copy)
+        {
+            if (!copy.Extension.Equals(Path.GetExtension(Name), StringComparison.OrdinalIgnoreCase)) return false;
+            var stem = Path.GetFileNameWithoutExtension(Name);
+            var name = Path.GetFileNameWithoutExtension(copy.Name);
+            if (!name.StartsWith(stem, StringComparison.OrdinalIgnoreCase)) return false;
+            return name.Length == stem.Length || (name[stem.Length..].StartsWith(" (") && name.EndsWith(')'));
+        }
+    }
+
+    private static IReadOnlyList<string> Incomplete(string folder, long started, IReadOnlyList<NotedFile> noted)
+    {
+        if (!Directory.Exists(folder)) return [];
+        // The clock of a network drive may be slightly behind.
+        var earliest = new DateTime(started, DateTimeKind.Utc).AddMinutes(-1);
+        bool IsBroken(FileInfo copy)
+        {
+            if (copy.CreationTimeUtc < earliest) return false;
+            var sizes = noted.Where(n => n.MayBe(copy)).Select(n => n.Size).ToList();
+            return !sizes.Contains(copy.Length) && sizes.Any(s => copy.Length > s && copy.Length - s < MaxBlock);
+        }
+        return new DirectoryInfo(folder)
+            .EnumerateFiles("*", new EnumerationOptions { RecurseSubdirectories = true, IgnoreInaccessible = true })
+            .Where(f => (f.Name.StartsWith('~') && f.Extension == TemporaryExtension) || IsBroken(f))
+            .Select(f => f.FullName).ToList();
+    }
+
+    private const long MaxBlock = 1 << 16;
+
+    /// <summary>Extension of a copy that has not got its real name yet.</summary>
+    public const string TemporaryExtension = ".photodock";
 
     public void Dispose() => _db.Dispose();
 

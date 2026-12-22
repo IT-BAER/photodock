@@ -47,9 +47,13 @@ internal static class Thumbnails
     /// </summary>
     public static async Task<SoftwareBitmapSource> DecodeAsync(IRandomAccessStream stream)
     {
-        var decoder = await BitmapDecoder.CreateAsync(stream);
-        var pixels = await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
-            new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+        // Off the UI thread for the same reason as ShellThumbnails.GetAsync.
+        var pixels = await Task.Run(async () =>
+        {
+            var decoder = await BitmapDecoder.CreateAsync(stream);
+            return await decoder.GetSoftwareBitmapAsync(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Premultiplied,
+                new BitmapTransform(), ExifOrientationMode.RespectExifOrientation, ColorManagementMode.ColorManageToSRgb);
+        });
         var source = new SoftwareBitmapSource();
         await source.SetBitmapAsync(pixels);
         return source;

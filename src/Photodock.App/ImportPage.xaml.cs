@@ -20,11 +20,15 @@ public sealed partial class ImportPage : Page
 
     private ImportDialog? _dialog;
     private CancellationTokenSource? _import;
+    private CancellationTokenSource? _longScan;
+    private static readonly TimeSpan ScanPatience = TimeSpan.FromSeconds(20);
 
     /// <summary>True until the result of an import is on screen; the window does not leave the page meanwhile.</summary>
     public bool IsImporting { get; private set; }
 
     private bool _showsProblem;
+
+    public string? PhoneId => _phone?.Id;
 
     /// <summary>The page shows why an import is incomplete, or offers another phone. That stays readable when the phone goes away.</summary>
     public bool StaysOpen => _showsProblem || NextPhone.IsOpen;
@@ -36,7 +40,6 @@ public sealed partial class ImportPage : Page
     {
         InitializeComponent();
         RefreshText.Text = Strings.Get("Refresh");
-        StopButton.Content = Strings.Get("StopImport");
         Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(RefreshButton, RefreshText.Text);
         // MainWindow clears the frame without navigating when the phone goes away.
         Unloaded += (_, _) => Close();
@@ -70,18 +73,34 @@ public sealed partial class ImportPage : Page
         UpdateCounts();
         Progress.IsIndeterminate = true;
         ProgressText.Text = Strings.Format("Scanning", 0);
-        var progress = new Progress<uint>(n => ProgressText.Text = Strings.Format("Scanning", n));
         var ct = _cts.Token;
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var patience = new DispatcherTimer { Interval = ScanPatience };
+        patience.Tick += (_, _) =>
+        {
+            patience.Stop();
+            _longScan = stop;
+            ShowStopButton("StopScan");
+        };
+        var progress = new Progress<uint>(n => ProgressText.Text = Strings.Format("Scanning", n));
+        patience.Start();
         try
         {
             // A replugged phone gets a new import source; a stale one fails to open a session.
             _phone = (await PhoneImport.FindPhonesAsync()).FirstOrDefault(p => p.Id == _phone!.Id) ?? _phone!;
-            var scan = await PhoneImport.ScanAsync(_phone, App.ImportedRecord, progress, ct);
+            var scan = await PhoneImport.ScanAsync(_phone, App.ImportedRecord, progress, stop.Token);
             if (ct.IsCancellationRequested) { scan.Dispose(); return; }
             _scan = scan;
         }
         catch (OperationCanceledException)
         {
+            if (ct.IsCancellationRequested) return;
+            SetBusy(false);
+            Status.Severity = InfoBarSeverity.Informational;
+            Status.Title = Strings.Get("ScanStopped");
+            Status.Message = "";
+            Status.ActionButton = ActionButton(Strings.Get("Retry"), () => _ = ScanAsync());
+            Status.IsOpen = true;
             return;
         }
         catch (Exception ex)
@@ -89,6 +108,12 @@ public sealed partial class ImportPage : Page
             SetBusy(false);
             ShowError(Strings.Get("ScanFailed"), ex, retry: true);
             return;
+        }
+        finally
+        {
+            patience.Stop();
+            _longScan = null;
+            StopButton.Visibility = Visibility.Collapsed;
         }
 
         var groups = _scan.Items.Select(i => new ImportTile(i, _thumbnailGate))
@@ -102,6 +127,12 @@ public sealed partial class ImportPage : Page
         Gallery.ItemsSource = Groups.View;
         SetBusy(false);
         SelectNew();
+        if (_scan.Unreadable == 0) return;
+        Status.Severity = InfoBarSeverity.Warning;
+        Status.Title = Strings.Format("ScanUnreadable", _scan.Unreadable);
+        Status.Message = "";
+        Status.ActionButton = ActionButton(Strings.Get("Retry"), () => _ = ScanAsync());
+        Status.IsOpen = true;
     }
 
     /// <summary>Offers a phone whose toast was clicked during this import; null takes the offer away.</summary>
@@ -113,6 +144,12 @@ public sealed partial class ImportPage : Page
         if (phone is null) return;
         NextPhone.Title = Strings.Format("NextPhone", phone.DisplayName);
         NextPhone.ActionButton = ActionButton(Strings.Get("ShowPhotos"), () => App.Window!.RequestPhone(phone.Id));
+    }
+
+    private void Status_CloseButtonClick(InfoBar sender, object args)
+    {
+        _showsProblem = false;
+        _ = App.Window!.RefreshPhonesAsync();
     }
 
     private void NextPhone_CloseButtonClick(InfoBar sender, object args) => App.Window!.ForgetOffer();
@@ -160,6 +197,13 @@ public sealed partial class ImportPage : Page
         Status.IsOpen = true;
     }
 
+    private void ShowStopButton(string textKey)
+    {
+        StopButton.Content = Strings.Get(textKey);
+        StopButton.IsEnabled = true;
+        StopButton.Visibility = Visibility.Visible;
+    }
+
     private static Button ActionButton(string text, Action onClick)
     {
         var button = new Button { Content = text };
@@ -172,7 +216,7 @@ public sealed partial class ImportPage : Page
         if (_scan is not { } scan || _phone is null) return;
         var selected = Gallery.SelectedItems.OfType<ImportTile>().Select(t => t.Item).ToList();
         var dialog = _dialog = new ImportDialog(_phone.DisplayName, selected.Count, App.ImportRoot) { XamlRoot = XamlRoot };
-        var answer = await dialog.ShowAsync();
+        var answer = await PhotoActions.ShowAsync(dialog);
         _dialog = null;
         // The phone may have left while the dialog was open.
         if (answer != ContentDialogResult.Primary || !ReferenceEquals(_scan, scan)) return;
@@ -207,8 +251,7 @@ public sealed partial class ImportPage : Page
 
         ImportOutcome outcome;
         _import = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
-        StopButton.IsEnabled = true;
-        StopButton.Visibility = Visibility.Visible;
+        ShowStopButton("StopImport");
         App.Window!.SetPaneVisible(false);
         try
         {
@@ -229,8 +272,11 @@ public sealed partial class ImportPage : Page
             App.Window!.SetPaneVisible(true);
         }
 
+        // Before the scan, so that no other import can start meanwhile.
+        if (!_cts.IsCancellationRequested && outcome.OpenNote is { } note) await PhotoActions.OfferUnfinishedAsync(XamlRoot, note);
         await ScanAsync();
-        if (!_cts.IsCancellationRequested) ShowOutcome(outcome);
+        if (_cts.IsCancellationRequested) return;
+        ShowOutcome(outcome);
     }
 
     private void ShowOutcome(ImportOutcome outcome)
@@ -241,6 +287,7 @@ public sealed partial class ImportPage : Page
         if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportRest"));
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
+        if (_scan is { Unreadable: > 0 } scan) notes.Add(Strings.Format("ScanUnreadable", scan.Unreadable));
         var complete = notes.Count == 0;
         _showsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
@@ -255,7 +302,11 @@ public sealed partial class ImportPage : Page
         Status.IsOpen = true;
     }
 
-    private void Stop_Click(object sender, RoutedEventArgs e) => Stop();
+    private void Stop_Click(object sender, RoutedEventArgs e)
+    {
+        if (_longScan is { } scan) scan.Cancel();
+        else Stop();
+    }
 
     private void Stop()
     {

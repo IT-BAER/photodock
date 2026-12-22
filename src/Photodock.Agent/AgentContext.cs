@@ -16,6 +16,7 @@ internal sealed class AgentContext : ApplicationContext
     // A locked phone or one in charging mode lists nothing and sends no event when that changes: retry on a timer.
     private readonly System.Windows.Forms.Timer _retry = new() { Interval = 30_000 };
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private static readonly TimeSpan ScanLimit = TimeSpan.FromMinutes(15);
     private readonly PhoneSightings _sightings = new();
     private readonly ImportedRecord _record = new(AppPaths.RecordDatabase);
     private readonly EventWaitHandle _stop = new(false, EventResetMode.AutoReset, AppPaths.AgentStopEvent);
@@ -71,7 +72,8 @@ internal sealed class AgentContext : ApplicationContext
                 var phone = phones.First(p => p.Id == id);
                 try
                 {
-                    using var scan = await PhoneImport.ScanAsync(phone, _record);
+                    using var patience = new CancellationTokenSource(ScanLimit);
+                    using var scan = await PhoneImport.ScanAsync(phone, _record, ct: patience.Token);
                     if (scan.Items.Count == 0)
                     {
                         _sightings.Forget(id);
@@ -80,6 +82,11 @@ internal sealed class AgentContext : ApplicationContext
                     var fresh = scan.Items.Count(i => i.IsNew);
                     Log.Write($"scan: {phone.DisplayName}, {scan.Items.Count} items, {fresh} new");
                     if (fresh > 0) Toasts.ShowNewPhotos(phone, fresh);
+                }
+                catch (OperationCanceledException)
+                {
+                    // Not tried again until the phone is reconnected; the other phones must not wait for it.
+                    Log.Write($"scan gave up: {phone.DisplayName}");
                 }
                 catch (Exception ex)
                 {

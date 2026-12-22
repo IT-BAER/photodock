@@ -2,9 +2,10 @@ namespace Photodock.Core.Import;
 
 public static class ImportSelector
 {
-    /// <summary>Items on the device that Photodock has not imported from that device before, in device order.</summary>
-    public static IReadOnlyList<ImportItemKey> SelectNew(IEnumerable<ImportItemKey> onDevice, ImportedRecord record, string deviceId) =>
-        onDevice.Where(item => !record.Contains(deviceId, item)).ToList();
+    /// <summary>True when the photo, or a RAW file or video that belongs to it, was not imported from this device before.</summary>
+    /// <param name="parts">All files of one photo, the shown one first.</param>
+    public static bool IsNew(IReadOnlyList<ImportItemKey> parts, ImportedRecord record, string deviceId) =>
+        parts.Where((p, i) => i == 0 || PhoneFiles.IsMedia(p.Name)).Any(p => !record.Contains(deviceId, p));
 
     /// <summary>Phone keys of the <paramref name="selected"/> items that Windows reports as <paramref name="imported"/>, in selection order.</summary>
     /// <remarks>Windows names imported items by their destination path and may rename a copy, so a name that fits nowhere is matched by

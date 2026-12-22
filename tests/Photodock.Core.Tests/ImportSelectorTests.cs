@@ -25,10 +25,23 @@ public sealed class ImportSelectorTests : IDisposable
             Item("IMG_0001.jpg", 150, 1),
         };
 
-        var fresh = ImportSelector.SelectNew(onPhone, record, "phone-A");
+        var fresh = onPhone.Where(i => ImportSelector.IsNew([i], record, "phone-A")).ToList();
 
         Assert.Equal(["IMG_0002.jpg", "IMG_0003.jpg", "IMG_0001.jpg"], fresh.Select(i => i.Name));
         Assert.Equal(150UL, fresh[2].SizeInBytes);
+    }
+
+    [Fact]
+    public void A_known_photo_is_new_again_when_a_raw_file_or_video_was_added_to_it()
+    {
+        using var record = new ImportedRecord(Path.Combine(_dir, "imported.db"));
+        record.Add("phone-A", [Item("IMG_0001.jpg", 100, 1), Item("IMG_0002.xyz", 100, 1)]);
+
+        Assert.True(ImportSelector.IsNew([Item("IMG_0001.jpg", 100, 1), Item("IMG_0001.dng", 900, 1)], record, "phone-A"));
+        // An edit file alone is no reason to copy the photo again.
+        Assert.False(ImportSelector.IsNew([Item("IMG_0001.jpg", 100, 1), Item("IMG_0001.xmp", 5, 1)], record, "phone-A"));
+        Assert.False(ImportSelector.IsNew([Item("IMG_0002.xyz", 100, 1)], record, "phone-A"));
+        Assert.True(ImportSelector.IsNew([Item("IMG_0003.xyz", 100, 1)], record, "phone-A"));
     }
 
     [Fact]

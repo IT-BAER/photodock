@@ -59,6 +59,66 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.False(record.Contains("phone-B", Photo1));
     }
 
+    /// <summary>Windows creates a copy with its size rounded up to whole blocks and today's date; both are corrected when it is complete.</summary>
+    [Fact]
+    public void Only_the_incomplete_copy_of_an_interrupted_import_is_found_after_a_restart()
+    {
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "import", "2026-12")).FullName;
+        string Copy(string name, int size, DateTime? created = null)
+        {
+            var path = Path.Combine(folder, name);
+            File.WriteAllBytes(path, new byte[size]);
+            if (created is { } date) File.SetCreationTimeUtc(path, date);
+            return path;
+        }
+        var lastYear = DateTime.UtcNow.AddYears(-1);
+        Copy("old.mp4", 8192, lastYear);
+        long id;
+        using (var record = new ImportedRecord(DbPath))
+            id = record.BeginImport(Path.Combine(_dir, "import"), [("done.jpg", 5000), ("done(0).jpg", 6000), ("done.jpg", 7000), ("video.mp4", 5000), ("old.mp4", 5000)]);
+        Copy("done.jpg", 5000, lastYear);
+        // Complete, although its name starts like that of a smaller photo and the phone's clock is ahead.
+        Copy("done(0).jpg", 6000);
+        Copy("done (1).jpg", 7000);
+        Copy("other.mp4", 8192);
+        var broken = Copy("video (1).mp4", 8192);
+        var temporary = Copy("~0123.photodock", 100);
+
+        using var reopened = new ImportedRecord(DbPath);
+        var unfinished = Assert.Single(reopened.FindUnfinished());
+        Assert.Equal(id, unfinished.Id);
+        Assert.Equal([broken, temporary], unfinished.Files.Order(StringComparer.Ordinal));
+
+        reopened.EndImport(id);
+        Assert.Empty(reopened.FindUnfinished());
+    }
+
+    [Fact]
+    public void A_deleted_import_folder_has_no_incomplete_copies()
+    {
+        using var record = new ImportedRecord(DbPath);
+        var id = record.BeginImport(Path.Combine(_dir, "gone"), [("video.mp4", 5000)]);
+
+        var unfinished = Assert.Single(record.FindUnfinished());
+        Assert.Equal(id, unfinished.Id);
+        Assert.Empty(unfinished.Files);
+    }
+
+    [Fact]
+    public void Notes_wait_for_a_disconnected_drive_and_survive_the_next_import()
+    {
+        var free = Enumerable.Range('D', 23).Select(c => $"{(char)c}:\\").First(d => !Directory.Exists(d));
+        using var record = new ImportedRecord(DbPath);
+        record.BeginImport(free + "Photos", [("video.mp4", 5000)]);
+        Assert.Empty(record.FindUnfinished());
+
+        var folder = Directory.CreateDirectory(Path.Combine(_dir, "import")).FullName;
+        var first = record.BeginImport(folder, [("a.jpg", 5000)]);
+        var second = record.BeginImport(folder, [("b.jpg", 5000)]);
+        Assert.Equal([first, second], record.FindUnfinished().Select(u => u.Id).Order());
+        Assert.Equal(second, Assert.Single(record.FindUnfinished(second)).Id);
+    }
+
     public void Dispose()
     {
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();

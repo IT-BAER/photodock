@@ -29,7 +29,7 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
     public async Task ShowThumbnailAsync()
     {
         _inView = true;
-        if (_loading || _failed || Thumbnail is not null || Item.Thumbnail is null) return;
+        if (_loading || _failed || Thumbnail is not null) return;
         _loading = true;
         await thumbnailGate.WaitAsync();
         try
@@ -40,11 +40,17 @@ public sealed partial class ImportTile(PhoneItem item, SemaphoreSlim thumbnailGa
                 // Off the UI thread for the same reason as ShellThumbnails.GetAsync.
                 _encoded = await Task.Run(async () =>
                 {
-                    using var stream = await Item.Thumbnail.OpenReadAsync();
+                    using var stream = await Item.OpenThumbnailAsync();
+                    if (stream is null) return null;
                     var copy = new InMemoryRandomAccessStream();
                     await RandomAccessStream.CopyAsync(stream, copy);
                     return copy;
                 });
+            }
+            if (_encoded is null)
+            {
+                _failed = true;
+                return;
             }
             _encoded.Seek(0);
             var bitmap = await Thumbnails.DecodeAsync(_encoded);

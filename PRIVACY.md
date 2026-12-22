@@ -1,6 +1,6 @@
 # Photodock Privacy Policy
 
-Last updated: 21 December 2026
+Last updated: 22 December 2026
 
 Photodock is a photo app for Windows 11, made by IT-BAER. Short version: Photodock works on your PC only. It has no account, sends no data to IT-BAER or anyone else, and contains no analytics, advertising or crash reporting.
 
@@ -17,7 +17,7 @@ Photodock itself makes no network connections. Everything below stays on your PC
 - **Photos and videos.** Photodock reads the photos and videos in the folders you add (at first your Pictures folder) and in folders you open under "This PC". It changes, renames or deletes a file only when you ask for it. Deleted files go to the Windows recycle bin where the drive has one.
 - **Catalog.** To search and sort, Photodock keeps a list in its local app storage: file path, size, date taken, camera model, your favorites and your albums.
 - **Phone import.** Photodock reads photos and videos from a phone that you connect with USB and unlock. It copies the items you select into your import folder. It deletes them from the phone only if you turn that on for the import, and only after the copies were checked.
-- **Import record.** To show which photos are new, Photodock stores for each phone its manufacturer, model and serial number and the name, size and date of the imported items, in its local app storage.
+- **Import record.** To show which photos are new, Photodock stores for each phone its manufacturer, model and serial number and the name, size and date of the imported items, in its local app storage. While an import runs, it also notes the import folder and the names and sizes of the selected files, to find incomplete copies after a crash.
 - **Background agent.** If "Watch for phones" is on, a small program starts when you sign in to Windows. It notices a connected phone and counts new photos on it. You can turn it off in the settings of Photodock or in the Windows startup settings.
 - **Logs.** Photodock writes a small log and, after a crash, an error report to its local app storage. They can contain file paths and the name of a phone. Photodock never sends them; you can open the folder in the settings.
 

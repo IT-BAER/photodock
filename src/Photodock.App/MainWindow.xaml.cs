@@ -53,6 +53,8 @@ public sealed partial class MainWindow : Window
         RefreshFolders();
         ShowCatalog();
         _ = RefreshPhonesAsync();
+        // A dialog needs the loaded window.
+        Nav.Loaded += (_, _) => _ = PhotoActions.OfferUnfinishedAsync(Nav.XamlRoot);
     }
 
     private IEnumerable<NavigationViewItem> FolderItems => Nav.MenuItems.OfType<NavigationViewItem>().Where(i => i.Tag is CatalogFolder);
@@ -155,14 +157,13 @@ public sealed partial class MainWindow : Window
 
     private IEnumerable<NavigationViewItem> PhoneItems => Nav.MenuItems.OfType<NavigationViewItem>().Where(i => i.Tag is Phone);
 
-    private async Task RefreshPhonesAsync()
+    public async Task RefreshPhonesAsync()
     {
         // Device events arrive in bursts; one refresh at a time keeps the list free of duplicates.
         await _refreshGate.WaitAsync();
         try
         {
             var phones = await PhoneImport.FindPhonesAsync();
-            var selectedId = (Nav.SelectedItem as NavigationViewItem)?.Tag is Phone sel ? sel.Id : null;
 
             foreach (var gone in PhoneItems.Where(i => phones.All(p => p.Id != ((Phone)i.Tag).Id)).ToList())
                 Nav.MenuItems.Remove(gone);
@@ -172,7 +173,8 @@ public sealed partial class MainWindow : Window
             // A running import ends by itself without the phone and shows on its page what was copied.
             var importing = ContentFrame.Content is ImportPage { IsImporting: true };
             (ContentFrame.Content as ImportPage)?.OfferPhone(importing ? null : phones.FirstOrDefault(p => p.Id == _offeredPhoneId));
-            if (selectedId is not null && !importing && ContentFrame.Content is not ImportPage { StaysOpen: true } && PhoneItems.All(i => ((Phone)i.Tag).Id != selectedId)) ShowCatalog();
+            // Not by the selected entry: that is gone when the page stayed open for a message before.
+            if (!importing && ContentFrame.Content is ImportPage { StaysOpen: false } page && phones.All(p => p.Id != page.PhoneId)) ShowCatalog();
             // A toast asked for this phone; it may show up here a moment after the agent saw it.
             // During an import or while a photo is being edited the request waits. An old one must not move the user away when the phone comes back later.
             _requestWaits = _requestedPhoneId is not null && (importing || ContentFrame.Content is EditorPage);
@@ -228,7 +230,11 @@ public sealed partial class MainWindow : Window
         _ = RefreshPhonesAsync();
     }
 
-    public void ForgetOffer() => _offeredPhoneId = null;
+    public void ForgetOffer()
+    {
+        _offeredPhoneId = null;
+        _ = RefreshPhonesAsync();
+    }
 
     private async void AppWindow_Closing(AppWindow sender, AppWindowClosingEventArgs args)
     {

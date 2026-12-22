@@ -51,7 +51,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 - Store name "Photodock" may be taken; check in Partner Center before the listing.
 - One-release scope is large (import + catalog + viewer + editor + agent + Store); internal milestones keep it testable but nothing reaches users until v1.0.
 - Only Galaxy A56 is release-tested; iPhone (Apple driver, HEIC, Live Photos) stays untested.
-- Windows.Media.Import is an old WinRT API; if Microsoft removes it, fallback is WPD via Shell/IPortableDevice.
+- Windows.Media.Import is an old WinRT API and hangs on some file pairs (RAW saved before the JPEG of the same name). `FolderScan` reads the phone over Windows.Devices.Portable.StorageDevice then, and is the fallback if Microsoft removes the API.
 
 ## Internal build order (not releases)
 1. Repo, solution, CI, Core tests.

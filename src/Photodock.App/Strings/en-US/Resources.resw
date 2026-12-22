@@ -579,4 +579,26 @@
   <data name="AppDescription" xml:space="preserve">
     <value>View, edit and import photos and videos from your phone.</value>
   </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>Remove incomplete copies?</value>
+  </data>
+  <data name="UnfinishedText" xml:space="preserve">
+    <value>The last import was interrupted. Incomplete copies: {0}
+
+{1}
+
+Photodock has not deleted the originals from the device.</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>Move to recycle bin</value>
+  </data>
+  <data name="StopScan" xml:space="preserve">
+    <value>Stop search</value>
+  </data>
+  <data name="ScanUnreadable" xml:space="preserve">
+    <value>Files or folders on the device that could not be read: {0}. They are missing here.</value>
+  </data>
+  <data name="ScanStopped" xml:space="preserve">
+    <value>The search was stopped.</value>
+  </data>
 </root>
