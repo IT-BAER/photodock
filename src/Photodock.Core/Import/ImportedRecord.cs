@@ -126,8 +126,31 @@ public sealed class ImportedRecord : IDisposable
             while (row.Read()) files.Add((row.GetInt64(1), row.GetString(0), new NotedFile(row.GetString(2), row.GetInt64(3))));
         }
         return files.Where(f => id is null || f.Id == id).GroupBy(f => (f.Id, f.Folder))
-            .Where(g => Directory.Exists(Path.GetPathRoot(g.Key.Folder)))
+            .Where(g => IsConnected(g.Key.Folder))
             .Select(g => (g.Key.Id, Incomplete(g.Key.Folder, g.Key.Id, g.Select(f => f.File).ToList()))).ToList();
+    }
+
+    /// <summary>A drive that was mounted in a folder and is gone leaves that folder behind, but it cannot be read.</summary>
+    private static bool IsConnected(string folder)
+    {
+        for (var existing = folder; existing is not null; existing = Path.GetDirectoryName(existing))
+        {
+            if (!Directory.Exists(existing)) continue;
+            try
+            {
+                _ = Directory.EnumerateFileSystemEntries(existing).Any();
+                return true;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                return true;
+            }
+            catch (IOException)
+            {
+                return false;
+            }
+        }
+        return false;
     }
 
     private sealed record NotedFile(string Name, long Size)

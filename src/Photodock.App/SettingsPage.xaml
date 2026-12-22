@@ -70,6 +70,22 @@
                         VerticalAlignment="Center"
                         SelectionChanged="DateFolders_Changed" />
                 </Grid>
+                <Grid Style="{StaticResource Card}">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Uid="SettingsHeic" />
+                        <TextBlock x:Uid="SettingsHeicHint" Style="{StaticResource Hint}" />
+                    </StackPanel>
+                    <ToggleSwitch
+                        x:Name="HeicSwitch"
+                        Grid.Column="1"
+                        MinWidth="0"
+                        VerticalAlignment="Center"
+                        Toggled="Heic_Toggled" />
+                </Grid>
 
                 <TextBlock x:Uid="SettingsBackground" Style="{StaticResource Section}" />
                 <Grid Style="{StaticResource Card}">

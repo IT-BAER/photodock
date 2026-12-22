@@ -605,4 +605,16 @@ O Photodock não excluiu os originais do dispositivo.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>A busca foi interrompida.</value>
   </data>
+  <data name="SettingsHeic.Text" xml:space="preserve">
+    <value>Converter fotos HEIC em JPEG</value>
+  </data>
+  <data name="SettingsHeicHint.Text" xml:space="preserve">
+    <value>Qualquer programa abre JPEG. O arquivo HEIC é excluído após a conversão. Fotos com movimento perdem o vídeo curto.</value>
+  </data>
+  <data name="Converting" xml:space="preserve">
+    <value>Convertendo a foto {0} de {1} …</value>
+  </data>
+  <data name="HeicKept" xml:space="preserve">
+    <value>Fotos que continuam no formato HEIC: {0}.</value>
+  </data>
 </root>

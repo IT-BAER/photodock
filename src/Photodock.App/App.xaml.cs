@@ -35,6 +35,13 @@ public partial class App : Application
         set => Save(() => Catalog.SetSetting("date_folders", value.ToString()));
     }
 
+    /// <summary>Replace imported HEIC photos with JPEG files.</summary>
+    public static bool ConvertHeic
+    {
+        get => Catalog.GetSetting("convert_heic") != "off";
+        set => Save(() => Catalog.SetSetting("convert_heic", value ? "on" : "off"));
+    }
+
     public static MainWindow? Window { get; private set; }
 
     public App()

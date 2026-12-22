@@ -44,16 +44,36 @@
         <desktop:Extension Category="windows.toastNotificationActivation">
           <desktop:ToastNotificationActivation ToastActivatorCLSID="A0B1BA76-140D-4020-B440-2AE54AE2780E" />
         </desktop:Extension>
+        <!-- Starts the agent right after sign-in, before the startup task has its turn (SignInStart.cs): this SDK class calls the class with the argument sign-in below. -->
+        <Extension Category="windows.backgroundTasks" EntryPoint="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task">
+          <BackgroundTasks>
+            <Task Type="systemEvent" />
+          </BackgroundTasks>
+        </Extension>
         <com:Extension Category="windows.comServer">
           <com:ComServer>
             <com:ExeServer Executable="Photodock.Agent.exe" DisplayName="Photodock" Arguments="----AppNotificationActivated:">
               <com:Class Id="A0B1BA76-140D-4020-B440-2AE54AE2780E" />
+            </com:ExeServer>
+            <!-- The task host of Windows runs in the app container of this package (the last SID) and may not start the agent without this. -->
+            <com:ExeServer Executable="Photodock.Agent.exe" DisplayName="Photodock" Arguments="--sign-in"
+                           LaunchAndActivationPermission="O:PSG:BUD:(A;;11;;;IU)(A;;11;;;S-1-15-2-506891689-701857402-3882745475-3522776665-2058911606-397724124-3005999654)S:(ML;;NX;;;LW)">
+              <com:Class Id="D10B4879-F29D-4BE1-B5CE-1C16886C4C6D" />
             </com:ExeServer>
           </com:ComServer>
         </com:Extension>
       </Extensions>
     </Application>
   </Applications>
+
+  <Extensions>
+    <Extension Category="windows.activatableClass.inProcessServer">
+      <InProcessServer>
+        <Path>Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.dll</Path>
+        <ActivatableClass ActivatableClassId="Microsoft.Windows.ApplicationModel.Background.UniversalBGTask.Task" ThreadingModel="both" />
+      </InProcessServer>
+    </Extension>
+  </Extensions>
 
   <Capabilities>
     <rescap:Capability Name="runFullTrust" />

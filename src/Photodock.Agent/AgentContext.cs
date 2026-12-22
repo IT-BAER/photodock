@@ -26,7 +26,7 @@ internal sealed class AgentContext : ApplicationContext
     {
         var menu = new ContextMenuStrip();
         menu.Items.Add(Strings.Get("OpenApp"), null, (_, _) => Toasts.LaunchApp());
-        menu.Items.Add(Strings.Get("Exit"), null, (_, _) => ExitThread());
+        menu.Items.Add(Strings.Get("Exit"), null, (_, _) => Close());
         _tray = new NotifyIcon
         {
             Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock.ico"), SystemInformation.SmallIconSize),
@@ -38,12 +38,23 @@ internal sealed class AgentContext : ApplicationContext
 
         // The app sets the event when the user turns the agent off in its settings.
         var ui = SynchronizationContext.Current!;
-        _stopWait = ThreadPool.RegisterWaitForSingleObject(_stop, (_, _) => ui.Post(_ => ExitThread(), null), null, Timeout.Infinite, executeOnlyOnce: true);
+        _stopWait = ThreadPool.RegisterWaitForSingleObject(_stop, (_, _) => ui.Post(_ => TurnOff(), null), null, Timeout.Infinite, executeOnlyOnce: true);
         _phoneWatch = PhoneImport.WatchPhones(() => _ = CheckPhonesAsync());
         _retry.Tick += (_, _) => _ = CheckPhonesAsync();
         _retry.Start();
         _ = CheckPhonesAsync();
-        Log.Write("agent started");
+    }
+
+    private void Close()
+    {
+        if (AppPaths.PackageFamily is not null) SignInStart.NoteClosed();
+        ExitThread();
+    }
+
+    private void TurnOff()
+    {
+        if (AppPaths.PackageFamily is not null) SignInStart.Unregister();
+        ExitThread();
     }
 
     private static bool AppIsRunning => Mutex.TryOpenExisting(AppPaths.AppMutex, out var m) && Dispose(m);

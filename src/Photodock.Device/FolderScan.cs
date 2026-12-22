@@ -148,7 +148,7 @@ internal sealed class FolderScan : PhoneScan
                 }
             }
         }
-        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note);
+        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note) { Copies = [.. copied.SelectMany(c => c.Paths)] };
     });
 
     /// <summary>Copies all parts of a photo under temporary names first, so an incomplete copy never looks like a photo.</summary>
@@ -189,7 +189,8 @@ internal sealed class FolderScan : PhoneScan
                 foreach (var path in paths) ImportVerifier.FlushToDisk(path);
                 return (paths, true);
             }
-            catch (Exception)
+            // Without the final names, for example because the drive is gone, the photo is not copied.
+            catch (Exception) when (paths.All(File.Exists))
             {
                 return (paths, false);
             }

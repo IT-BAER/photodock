@@ -605,4 +605,16 @@ Photodock 未从设备中删除原件。</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>查找已停止。</value>
   </data>
+  <data name="SettingsHeic.Text" xml:space="preserve">
+    <value>将 HEIC 照片转换为 JPEG</value>
+  </data>
+  <data name="SettingsHeicHint.Text" xml:space="preserve">
+    <value>所有程序都能打开 JPEG。转换后会删除 HEIC 文件。动态照片会丢失其中的短视频。</value>
+  </data>
+  <data name="Converting" xml:space="preserve">
+    <value>正在转换第 {0} 张照片，共 {1} 张…</value>
+  </data>
+  <data name="HeicKept" xml:space="preserve">
+    <value>保留 HEIC 格式的照片：{0}。</value>
+  </data>
 </root>

@@ -31,7 +31,11 @@ public enum DateFolders { None, Year, YearMonth, YearMonthDay }
 /// <param name="DeleteFailed">The phone did not delete every imported item.</param>
 /// <param name="Error">Why the import ended early; null when it ran to the end. <see cref="DriveNotFoundException"/>: the target was not reachable.</param>
 /// <param name="OpenNote">Number of the import in the record when it may have left incomplete copies that can be removed now.</param>
-public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error, long? OpenNote);
+public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error, long? OpenNote)
+{
+    /// <summary>Paths of the complete copies.</summary>
+    public IReadOnlyList<string> Copies { get; init; } = [];
+}
 
 /// <summary>Scan result for one phone. Keep it alive until the import is done.</summary>
 public abstract class PhoneScan(Phone phone, IReadOnlyList<PhoneItem> items, int unreadable = 0) : IDisposable
@@ -231,12 +235,31 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
-        // The root of a network share can be closed to the user although the folder works, and the root of a drive
-        // mounted in a folder stays. After a stop Windows itself may remove the folder.
+        // The copies that Windows reported, and complete ones that it never reported.
+        IReadOnlyList<string> CopiesOf(IEnumerable<PhotoImportItem> reportedItems, HashSet<(ulong, long)> recorded)
+        {
+            bool IsRecorded(string path)
+            {
+                try
+                {
+                    var file = new FileInfo(path);
+                    return recorded.Contains(((ulong)file.Length, file.LastWriteTimeUtc.Ticks));
+                }
+                catch (Exception)
+                {
+                    return false;
+                }
+            }
+            return [.. reportedItems.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name))
+                .Union(flushed.Keys.Where(IsRecorded), StringComparer.OrdinalIgnoreCase)];
+        }
+
+        // After a stop Windows itself may remove the folder, so then only a missing volume counts.
+        var volume = await Task.Run(() => new TargetVolume(destinationFolder));
         var existed = false;
         bool TargetGone()
         {
-            if (!Directory.Exists(destinationFolder)) return !Directory.Exists(Path.GetPathRoot(destinationFolder)) || (existed && !ct.IsCancellationRequested);
+            if (!Directory.Exists(destinationFolder)) return volume.IsGone || (existed && !ct.IsCancellationRequested);
             existed = true;
             return false;
         }
@@ -351,7 +374,15 @@ internal sealed class WindowsScan : PhoneScan
         // A copy that cannot be flushed still counts as copied, but then nothing is deleted from the phone.
         await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !Copied([i])));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
-        var finished = targetLost ? photos.Where(p => p.All(seen.Contains)).ToList() : await Task.Run(FinishedOnDisk);
+        var finished = targetLost ? [] : await Task.Run(FinishedOnDisk);
+        // The target can also disappear while the copies are checked.
+        if (!targetLost && await Task.Run(TargetGone))
+        {
+            targetLost = true;
+            error = new DriveNotFoundException();
+            matched = [];
+        }
+        if (targetLost) finished = photos.Where(p => p.All(seen.Contains)).ToList();
         List<ImportItemKey> importedKeys = [.. matched, .. finished.Select(p => p[0]).Except(matched)];
         try
         {
@@ -392,7 +423,10 @@ internal sealed class WindowsScan : PhoneScan
         }
 
         // Windows may still have an incomplete copy open after an abandoned import; the next start offers to remove it.
-        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null);
+        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null)
+        {
+            Copies = targetLost ? [] : await Task.Run(() => CopiesOf(imported, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p).Select(f => (f.SizeInBytes, f.Date.UtcTicks)).ToHashSet())),
+        };
     }
 
     /// <summary>An item with its side files (RAW partner, XMP, video parts): Windows copies them along and also deletes them along.</summary>

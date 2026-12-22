@@ -31,6 +31,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 - Import gallery like the reference: Total N, "Alle auswählen (N)", "Neue auswählen (N)", "Keine neuen Fotos".
 - Import dialog: "N Elemente importieren", destination folder (confirm/change), checkbox "Elemente nach dem Import von <Gerät> löschen" (off by default; deletes only copied and verified items, with a permanent-delete warning).
 - Destination default like the reference: Pictures\YYYY-MM-DD NNN per import; user can change root and structure (none / year / year-month / year-month-day).
+- HEIC photos become JPEG files (setting, on by default): own decoder in Photodock.Core, quality 95, Exif data, XMP metadata and colour profile are kept, the HEIC on the PC is deleted after the JPEG was read back. HDR brightness and the video of a motion photo are lost. A photo that a JPEG cannot hold correctly (HDR only, transparent, several pictures, depth data, unknown colours) or that no test covers stays HEIC, and the result message counts it.
 - "Already imported" record: per device ID, key = file name + size + date taken (own SQLite table; Windows' SelectNew mode fails on this PC with E_INVALIDARG).
 
 ### Editor (save as copy by default; split button offers overwrite)

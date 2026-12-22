@@ -117,6 +117,26 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.Empty(unfinished.Files);
     }
 
+    /// <summary>A junction without its target behaves like the folder of a mounted drive that is gone.</summary>
+    [Fact]
+    public void Notes_wait_for_a_drive_that_is_mounted_in_a_folder()
+    {
+        var drive = Directory.CreateDirectory(Path.Combine(_dir, "drive")).FullName;
+        var mount = Path.Combine(_dir, "mount");
+        using (var mklink = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe", $"/c mklink /J \"{mount}\" \"{drive}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!)
+            mklink.WaitForExit();
+        var folder = Directory.CreateDirectory(Path.Combine(mount, "Photos", "2026-12-22")).FullName;
+        using var record = new ImportedRecord(DbPath);
+        var id = record.BeginImport(folder, [("VID_0001.mp4", 100_000)]);
+
+        Directory.Move(drive, drive + "-away");
+        Assert.Empty(record.FindUnfinished());
+
+        Directory.Move(drive + "-away", drive);
+        Assert.Equal(id, Assert.Single(record.FindUnfinished()).Id);
+        Directory.Delete(mount);
+    }
+
     [Fact]
     public void Notes_wait_for_a_disconnected_drive_and_survive_the_next_import()
     {

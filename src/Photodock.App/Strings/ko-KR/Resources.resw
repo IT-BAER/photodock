@@ -605,4 +605,16 @@ Photodock은 장치에서 원본을 삭제하지 않았습니다.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>찾기를 중지했습니다.</value>
   </data>
+  <data name="SettingsHeic.Text" xml:space="preserve">
+    <value>HEIC 사진을 JPEG로 변환</value>
+  </data>
+  <data name="SettingsHeicHint.Text" xml:space="preserve">
+    <value>JPEG는 모든 프로그램에서 열 수 있습니다. 변환 후 HEIC 파일은 삭제됩니다. 모션 포토의 짧은 동영상은 사라집니다.</value>
+  </data>
+  <data name="Converting" xml:space="preserve">
+    <value>사진 변환 중 ({0}/{1})…</value>
+  </data>
+  <data name="HeicKept" xml:space="preserve">
+    <value>HEIC 형식으로 남은 사진: {0}</value>
+  </data>
 </root>

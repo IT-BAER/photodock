@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Photodock.Core.Import;
 using Photodock.Device;
 
 namespace Photodock.App;
@@ -250,12 +251,14 @@ public sealed partial class ImportPage : Page
         });
 
         ImportOutcome outcome;
+        var keptHeic = 0;
         _import = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
         ShowStopButton("StopImport");
         App.Window!.SetPaneVisible(false);
         try
         {
             outcome = await scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _import.Token);
+            keptHeic = await ConvertAsync(outcome, _import.Token);
         }
         catch (Exception ex)
         {
@@ -276,10 +279,39 @@ public sealed partial class ImportPage : Page
         if (!_cts.IsCancellationRequested && outcome.OpenNote is { } note) await PhotoActions.OfferUnfinishedAsync(XamlRoot, note);
         await ScanAsync();
         if (_cts.IsCancellationRequested) return;
-        ShowOutcome(outcome);
+        ShowOutcome(outcome, keptHeic);
     }
 
-    private void ShowOutcome(ImportOutcome outcome)
+    /// <returns>Number of photos that stay HEIC although they should be converted.</returns>
+    private async Task<int> ConvertAsync(ImportOutcome outcome, CancellationToken ct)
+    {
+        var photos = outcome.Copies.Where(HeicImport.IsHeic).ToList();
+        if (photos.Count == 0 || !IsConversionOn()) return 0;
+        void Show(int done)
+        {
+            if (ct.IsCancellationRequested) return;
+            Progress.Value = 100.0 * done / photos.Count;
+            ProgressText.Text = Strings.Format("Converting", Math.Min(done + 1, photos.Count), photos.Count);
+        }
+        Show(0);
+        var progress = new Progress<int>(Show);
+        return await Task.Run(() => HeicImport.Replace(photos, outcome.DestinationFolder, App.ImportedRecord, progress, ct));
+    }
+
+    /// <summary>The photos are already copied: a setting that cannot be read must not look like a failed import.</summary>
+    private static bool IsConversionOn()
+    {
+        try
+        {
+            return App.ConvertHeic;
+        }
+        catch (Exception)
+        {
+            return false;
+        }
+    }
+
+    private void ShowOutcome(ImportOutcome outcome, int keptHeic)
     {
         var notes = new List<string>();
         if (outcome.Error is OperationCanceledException) notes.Add(Strings.Get("ImportStopped"));
@@ -291,6 +323,7 @@ public sealed partial class ImportPage : Page
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
         if (_scan is { Unreadable: > 0 } scan) notes.Add(Strings.Format("ScanUnreadable", scan.Unreadable));
+        if (keptHeic > 0) notes.Add(Strings.Format("HeicKept", keptHeic));
         var complete = notes.Count == 0 && outcome.Error is null;
         _showsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
