@@ -283,12 +283,12 @@ public sealed partial class ImportPage : Page
     {
         var notes = new List<string>();
         if (outcome.Error is OperationCanceledException) notes.Add(Strings.Get("ImportStopped"));
-        else if (outcome.Error is not null) notes.Add(outcome.Error.Message);
+        else if (outcome.Error?.Message.Trim() is { Length: > 0 } reason) notes.Add(reason);
         if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportRest"));
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
         if (_scan is { Unreadable: > 0 } scan) notes.Add(Strings.Format("ScanUnreadable", scan.Unreadable));
-        var complete = notes.Count == 0;
+        var complete = notes.Count == 0 && outcome.Error is null;
         _showsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));
 

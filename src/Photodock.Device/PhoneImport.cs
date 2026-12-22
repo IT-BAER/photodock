@@ -193,6 +193,59 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
+        // Windows reports a copy long after it is complete, for example only after a long video.
+        // All selected photos, also known ones: otherwise the copy of one photo could count for another with the same size and date.
+        var photos = selected.Select(s => ((Item)s).Parts).ToList();
+        var early = new HashSet<ImportItemKey>();
+        IReadOnlyList<IReadOnlyList<ImportItemKey>> FinishedOnDisk()
+        {
+            try
+            {
+                var wantedFiles = photos.SelectMany(p => p).Select(f => (f.SizeInBytes, f.Date.UtcTicks)).ToHashSet();
+                var copies = new List<ImportItemKey>();
+                foreach (var f in new DirectoryInfo(destinationFolder).EnumerateFiles("*", SearchOption.AllDirectories))
+                {
+                    var copy = new ImportItemKey(f.FullName, (ulong)f.Length, f.LastWriteTimeUtc);
+                    if (!wantedFiles.Contains((copy.SizeInBytes, copy.Date.UtcTicks))) continue;
+                    try
+                    {
+                        if (!flushed.ContainsKey(f.FullName)) ImportVerifier.FlushToDisk(f.FullName);
+                        flushed[f.FullName] = true;
+                        copies.Add(copy);
+                    }
+                    catch (Exception)
+                    {
+                        // In use by another program: looked at again in the next round.
+                    }
+                }
+                return ImportSelector.Finished(photos, copies);
+            }
+            catch (Exception)
+            {
+                return [];
+            }
+        }
+
+        async Task RecordFinishedAsync(CancellationToken ended)
+        {
+            var seen = new HashSet<ImportItemKey>();
+            while (!ended.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(2), ended).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                var finished = FinishedOnDisk();
+                try
+                {
+                    var files = finished.SelectMany(p => p).Where(f => seen.Add(f) && !record.Contains(Phone.Id, f)).ToList();
+                    record.Add(Phone.Id, files);
+                    early.UnionWith(files);
+                }
+                catch (Exception)
+                {
+                    // The end of the import records all copies again and reports a problem.
+                }
+            }
+        }
+
         // An import that fails halfway has no result, only these events.
         var reported = new List<PhotoImportItem>();
         void OnImported(PhotoImportFindItemsResult sender, PhotoImportItemImportedEventArgs e)
@@ -215,6 +268,8 @@ internal sealed class WindowsScan : PhoneScan
         PhotoImportImportItemsResult? result = null;
         Exception? error = null;
         _found.ItemImported += OnImported;
+        using var ended = new CancellationTokenSource();
+        var recording = Task.Run(() => RecordFinishedAsync(ended.Token));
         try
         {
             var op = _found.ImportItemsAsync();
@@ -230,15 +285,21 @@ internal sealed class WindowsScan : PhoneScan
         finally
         {
             _found.ItemImported -= OnImported;
+            ended.Cancel();
+            await recording;
         }
 
         List<PhotoImportItem> imported;
         lock (reported) imported = [.. result?.ImportedItems ?? reported];
         // A copy that cannot be flushed still counts as copied, but then nothing is deleted from the phone.
         await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !Copied([i])));
-        var importedKeys = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
+        var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
+        var finished = await Task.Run(FinishedOnDisk);
+        List<ImportItemKey> importedKeys = [.. matched, .. finished.Select(p => p[0]).Except(matched)];
         try
         {
+            // Windows may have removed a copy that was already recorded.
+            record.Remove(Phone.Id, early.Except(importedKeys.SelectMany(k => parts[k]).SelectMany(p => p)));
             // With all parts, so that a RAW file or video added later is noticed.
             record.Add(Phone.Id, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p));
         }

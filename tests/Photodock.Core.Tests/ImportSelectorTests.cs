@@ -45,6 +45,38 @@ public sealed class ImportSelectorTests : IDisposable
     }
 
     [Fact]
+    public void A_photo_is_finished_when_each_of_its_files_has_its_size_and_date()
+    {
+        IReadOnlyList<ImportItemKey> done = [Item("IMG_0001.jpg", 100, 1)];
+        IReadOnlyList<ImportItemKey> renamed = [Item("IMG_0002.jpg", 200, 2)];
+        IReadOnlyList<ImportItemKey> rawRunning = [Item("IMG_0003.jpg", 300, 3), Item("IMG_0003.dng", 900, 3)];
+        IReadOnlyList<ImportItemKey> videoRunning = [Item("VID_0004.mp4", 400, 4)];
+        IReadOnlyList<ImportItemKey> withRaw = [Item("IMG_0005.jpg", 500, 5), Item("IMG_0005.dng", 950, 5)];
+        var copies = new[]
+        {
+            Item(@"C:\in\IMG_0001.jpg", 100, 1),
+            Item(@"C:\in\IMG_0002 (1).jpg", 200, 2),
+            Item(@"C:\in\IMG_0003.jpg", 300, 3),
+            Item(@"C:\in\IMG_0003.dng", 900, 22), // full size, but still today's date
+            Item(@"C:\in\VID_0004.mp4", 4096, 22),
+            Item(@"C:\in\IMG_0005.jpg", 500, 5),
+            Item(@"C:\in\IMG_0005.dng", 950, 5),
+        };
+
+        Assert.Equal([done, renamed, withRaw], ImportSelector.Finished([done, renamed, rawRunning, videoRunning, withRaw], copies));
+    }
+
+    /// <summary>RAW files of a burst have the same size and often the same second.</summary>
+    [Fact]
+    public void A_copy_never_makes_another_photo_with_the_same_size_and_date_finished()
+    {
+        IReadOnlyList<ImportItemKey> copied = [Item("IMG_0001.dng", 900, 1)];
+        IReadOnlyList<ImportItemKey> waiting = [Item("IMG_0002.dng", 900, 1)];
+
+        Assert.Equal([copied], ImportSelector.Finished([copied, waiting], [Item(@"C:\in\IMG_0001.dng", 900, 1)]));
+    }
+
+    [Fact]
     public void Imported_items_map_back_to_phone_keys_by_size_and_date()
     {
         var selected = new[]

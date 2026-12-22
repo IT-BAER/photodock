@@ -7,6 +7,15 @@ public static class ImportSelector
     public static bool IsNew(IReadOnlyList<ImportItemKey> parts, ImportedRecord record, string deviceId) =>
         parts.Where((p, i) => i == 0 || PhoneFiles.IsMedia(p.Name)).Any(p => !record.Contains(deviceId, p));
 
+    /// <summary>The <paramref name="photos"/> of which every file is complete among <paramref name="copies"/>.</summary>
+    /// <param name="photos">All files of each photo.</param>
+    /// <param name="copies">Files on disk with their size and last change. Windows gives a copy the date of the photo only when it is complete.</param>
+    public static IReadOnlyList<IReadOnlyList<ImportItemKey>> Finished(IReadOnlyCollection<IReadOnlyList<ImportItemKey>> photos, IEnumerable<ImportItemKey> copies)
+    {
+        var done = MatchImported(photos.SelectMany(p => p), copies).ToHashSet();
+        return photos.Where(p => p.All(done.Contains)).ToList();
+    }
+
     /// <summary>Phone keys of the <paramref name="selected"/> items that Windows reports as <paramref name="imported"/>, in selection order.</summary>
     /// <remarks>Windows names imported items by their destination path and may rename a copy, so a name that fits nowhere is matched by
     /// size and date. A copy that then fits several items is not matched: none of them may count as imported by mistake.</remarks>

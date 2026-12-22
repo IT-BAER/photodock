@@ -20,6 +20,19 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.True(reopened.Contains("phone-A", Photo1));
     }
 
+    [Fact]
+    public void A_removed_item_is_new_again()
+    {
+        using var record = new ImportedRecord(DbPath);
+        var other = Photo1 with { Name = "IMG_0002.jpg" };
+        record.Add("phone-A", [Photo1, other]);
+
+        record.Remove("phone-A", [Photo1]);
+
+        Assert.False(record.Contains("phone-A", Photo1));
+        Assert.True(record.Contains("phone-A", other));
+    }
+
     /// <summary>Windows turns the phone's local time into UTC with today's offset, so the same photo moves by an hour between summer and winter.</summary>
     [Theory]
     [InlineData(-60)]

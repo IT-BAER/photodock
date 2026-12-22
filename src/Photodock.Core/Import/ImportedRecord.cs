@@ -28,14 +28,19 @@ public sealed class ImportedRecord : IDisposable
 
     public void Add(string deviceId, IEnumerable<ImportItemKey> items)
     {
-        lock (_db) AddAll(deviceId, items);
+        lock (_db) ForEach("INSERT OR IGNORE INTO imported VALUES ($d, $n, $s, $t)", deviceId, items);
     }
 
-    private void AddAll(string deviceId, IEnumerable<ImportItemKey> items)
+    public void Remove(string deviceId, IEnumerable<ImportItemKey> items)
+    {
+        lock (_db) ForEach("DELETE FROM imported WHERE device_id=$d AND name=$n AND size=$s AND date_utc=$t", deviceId, items);
+    }
+
+    private void ForEach(string sql, string deviceId, IEnumerable<ImportItemKey> items)
     {
         using var tx = _db.BeginTransaction();
         using var cmd = _db.CreateCommand();
-        cmd.CommandText = "INSERT OR IGNORE INTO imported VALUES ($d, $n, $s, $t)";
+        cmd.CommandText = sql;
         var d = cmd.Parameters.Add("$d", SqliteType.Text);
         var n = cmd.Parameters.Add("$n", SqliteType.Text);
         var s = cmd.Parameters.Add("$s", SqliteType.Integer);
