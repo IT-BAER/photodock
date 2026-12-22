@@ -12,7 +12,7 @@ Email: admin@it-baer.net
 
 ## What the app does on your PC
 
-Photodock itself makes no network connections. Everything below stays on your PC:
+Photodock itself makes no network connections and sends none of this data anywhere. If Windows Backup is turned on, Windows can include the local app storage of Photodock in the backup to your own OneDrive. Apart from that, everything below stays on your PC:
 
 - **Photos and videos.** Photodock reads the photos and videos in the folders you add (at first your Pictures folder) and in folders you open under "This PC". It changes, renames or deletes a file only when you ask for it. Deleted files go to the Windows recycle bin where the drive has one.
 - **Catalog.** To search and sort, Photodock keeps a list in its local app storage: file path, size, date taken, camera model, your favorites and your albums.
