@@ -101,6 +101,27 @@ public sealed class SearchParserTests
     }
 
     [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("zh-Hans")]
+    [InlineData("ru-RU")]
+    [InlineData("es-ES")]
+    [InlineData("pt-BR")]
+    [InlineData("fr-FR")]
+    [InlineData("ja-JP")]
+    [InlineData("pl-PL")]
+    [InlineData("ko-KR")]
+    public void The_month_header_works_next_to_other_words(string language)
+    {
+        var culture = new CultureInfo(language);
+
+        var q = SearchParser.Parse("Lisa " + new DateTime(2026, 12, 1).ToString("Y", culture) + " A56", culture);
+
+        Assert.Equal((new DateTime(2026, 12, 1), new DateTime(2027, 1, 1)), (q.From, q.To));
+        Assert.Equal(["Lisa", "A56"], q.Terms);
+    }
+
+    [Theory]
     [InlineData("zh-Hans", "5月")]
     [InlineData("ja-JP", "5月")]
     [InlineData("ko-KR", "5월")]

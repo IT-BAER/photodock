@@ -231,8 +231,15 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
-        // The root of a network share can be closed to the user although the folder works.
-        bool TargetGone() => !Directory.Exists(destinationFolder) && !Directory.Exists(Path.GetPathRoot(destinationFolder));
+        // The root of a network share can be closed to the user although the folder works, and the root of a drive
+        // mounted in a folder stays. After a stop Windows itself may remove the folder.
+        var existed = false;
+        bool TargetGone()
+        {
+            if (!Directory.Exists(destinationFolder)) return !Directory.Exists(Path.GetPathRoot(destinationFolder)) || (existed && !ct.IsCancellationRequested);
+            existed = true;
+            return false;
+        }
         // Once the target was gone, a copy with its full size can still miss data, so only copies flushed before count.
         var targetLost = false;
 
@@ -242,7 +249,8 @@ internal sealed class WindowsScan : PhoneScan
             while (!ended.IsCancellationRequested)
             {
                 await Task.Delay(TimeSpan.FromSeconds(2), ended).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
-                if (TargetGone())
+                // The last round runs after the import, when Windows may have removed an empty folder.
+                if (!ended.IsCancellationRequested && TargetGone())
                 {
                     targetLost = true;
                     _ = stop.CancelAsync();
@@ -326,6 +334,8 @@ internal sealed class WindowsScan : PhoneScan
             ended.Cancel();
             await recording;
         }
+        // Windows may also remove a folder without finished copies when the import fails for another reason.
+        existed &= seen.Count > 0;
         targetLost |= await Task.Run(TargetGone);
         if (targetLost) error = new DriveNotFoundException();
 

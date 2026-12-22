@@ -14,10 +14,6 @@ public static partial class SearchParser
 {
     public static SearchQuery Parse(string text, CultureInfo culture)
     {
-        // The header of a month in the catalog, for example "diciembre de 2026" or "2026年12月".
-        if (DateTime.TryParseExact(WithAsciiDigits(text), "Y", culture, DateTimeStyles.AllowWhiteSpaces, out var header) && header.Year <= 9998)
-            return new SearchQuery([], header, header.AddMonths(1));
-
         var tokens = text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
         var terms = new List<string>();
         DateTime? from = null, to = null;
@@ -26,7 +22,12 @@ public static partial class SearchParser
         for (var i = 0; i < tokens.Length; i++)
         {
             var t = WithAsciiDigits(tokens[i]);
-            if (Day().Match(t) is { Success: true } d && TryDate(d, 3, out var day))
+            if (Header(tokens, i, culture) is var (header, words))
+            {
+                (from, to) = (header, header.AddMonths(1));
+                i += words - 1;
+            }
+            else if (Day().Match(t) is { Success: true } d && TryDate(d, 3, out var day))
                 (from, to) = (day, day.AddDays(1));
             else if (YearMonth().Match(t) is { Success: true } ym && TryDate(ym, 2, out var month))
                 (from, to) = (month, month.AddMonths(1));
@@ -45,6 +46,18 @@ public static partial class SearchParser
             else terms.Add(tokens[i]);
         }
         return new SearchQuery(terms, from, to, monthOfYear);
+    }
+
+    /// <summary>The header of a month in the catalog, for example "diciembre de 2026" or "2026年12月", and its number of words.</summary>
+    private static (DateTime Month, int Words)? Header(string[] tokens, int start, CultureInfo culture)
+    {
+        for (var words = Math.Min(4, tokens.Length - start); words > 0; words--)
+        {
+            var text = WithAsciiDigits(string.Join(' ', tokens, start, words));
+            if (DateTime.TryParseExact(text, "Y", culture, DateTimeStyles.AllowWhiteSpaces, out var month) && month.Year <= 9998)
+                return (month, words);
+        }
+        return null;
     }
 
     /// <summary>Japanese and Chinese keyboards can write "２０２６".</summary>
