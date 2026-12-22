@@ -27,7 +27,7 @@ public sealed class PhotoGroup(string header, IEnumerable<PhotoItem> items) : Li
 
     public static List<PhotoGroup> ByMonth(IEnumerable<PhotoItem> newestFirst, CultureInfo culture) =>
         newestFirst.GroupBy(i => new DateTime(i.Taken.Year, i.Taken.Month, 1))
-            .Select(g => new PhotoGroup(g.Key.ToString("MMMM yyyy", culture), g))
+            .Select(g => new PhotoGroup(g.Key.ToString("Y", culture), g))
             .ToList();
 }
 

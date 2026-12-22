@@ -29,8 +29,8 @@ public enum DateFolders { None, Year, YearMonth, YearMonthDay }
 
 /// <param name="DeleteSkipped">Delete was requested but not every copy could be verified, so nothing was deleted.</param>
 /// <param name="DeleteFailed">The phone did not delete every imported item.</param>
-/// <param name="Error">Why the import ended early; null when it ran to the end.</param>
-/// <param name="OpenNote">Number of the import in the record when it may have left incomplete copies.</param>
+/// <param name="Error">Why the import ended early; null when it ran to the end. <see cref="DriveNotFoundException"/>: the target was not reachable.</param>
+/// <param name="OpenNote">Number of the import in the record when it may have left incomplete copies that can be removed now.</param>
 public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error, long? OpenNote);
 
 /// <summary>Scan result for one phone. Keep it alive until the import is done.</summary>
@@ -91,6 +91,9 @@ internal sealed class WindowsScan : PhoneScan
 
     private readonly PhotoImportSession _session;
     private readonly PhotoImportFindItemsResult _found;
+
+    /// <summary>An import that Windows did not end after a stop.</summary>
+    private Task? _abandoned;
 
     private WindowsScan(Phone phone, PhotoImportSession session, PhotoImportFindItemsResult found, IReadOnlyList<PhoneItem> items) : base(phone, items)
     {
@@ -182,7 +185,8 @@ internal sealed class WindowsScan : PhoneScan
                 foreach (var path in list.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name)))
                 {
                     if (flushed.ContainsKey(path)) continue;
-                    ImportVerifier.FlushToDisk(path);
+                    // A stopped import deletes nothing, so it need not wait for files that another program has open.
+                    ImportVerifier.FlushToDisk(path, ct.IsCancellationRequested ? 1 : 10);
                     flushed[path] = true;
                 }
                 return true;
@@ -197,6 +201,7 @@ internal sealed class WindowsScan : PhoneScan
         // All selected photos, also known ones: otherwise the copy of one photo could count for another with the same size and date.
         var photos = selected.Select(s => ((Item)s).Parts).ToList();
         var early = new HashSet<ImportItemKey>();
+        var seen = new HashSet<ImportItemKey>();
         IReadOnlyList<IReadOnlyList<ImportItemKey>> FinishedOnDisk()
         {
             try
@@ -209,7 +214,7 @@ internal sealed class WindowsScan : PhoneScan
                     if (!wantedFiles.Contains((copy.SizeInBytes, copy.Date.UtcTicks))) continue;
                     try
                     {
-                        if (!flushed.ContainsKey(f.FullName)) ImportVerifier.FlushToDisk(f.FullName);
+                        if (!flushed.ContainsKey(f.FullName)) ImportVerifier.FlushToDisk(f.FullName, attempts: 1);
                         flushed[f.FullName] = true;
                         copies.Add(copy);
                     }
@@ -226,12 +231,23 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
+        // The root of a network share can be closed to the user although the folder works.
+        bool TargetGone() => !Directory.Exists(destinationFolder) && !Directory.Exists(Path.GetPathRoot(destinationFolder));
+        // Once the target was gone, a copy with its full size can still miss data, so only copies flushed before count.
+        var targetLost = false;
+
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
         async Task RecordFinishedAsync(CancellationToken ended)
         {
-            var seen = new HashSet<ImportItemKey>();
             while (!ended.IsCancellationRequested)
             {
                 await Task.Delay(TimeSpan.FromSeconds(2), ended).ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing);
+                if (TargetGone())
+                {
+                    targetLost = true;
+                    _ = stop.CancelAsync();
+                    return;
+                }
                 var finished = FinishedOnDisk();
                 try
                 {
@@ -248,6 +264,8 @@ internal sealed class WindowsScan : PhoneScan
 
         // An import that fails halfway has no result, only these events.
         var reported = new List<PhotoImportItem>();
+        var recordedByEvent = new List<ImportItemKey>();
+        var counted = false;
         void OnImported(PhotoImportFindItemsResult sender, PhotoImportItemImportedEventArgs e)
         {
             lock (reported) reported.Add(e.ImportedItem);
@@ -257,7 +275,14 @@ internal sealed class WindowsScan : PhoneScan
                 // Side files may still be incomplete here with their full size, so such items wait for the end.
                 if (FilesOf(e.ImportedItem).Count() > 1) return;
                 var copy = KeyOf(e.ImportedItem);
-                if (Safe([e.ImportedItem])) record.Add(Phone.Id, ImportSelector.MatchImported(selected.Select(s => s.Key).Where(k => k.SizeInBytes == copy.SizeInBytes), [copy]));
+                if (!Safe([e.ImportedItem])) return;
+                lock (reported)
+                {
+                    if (counted) return;
+                    var files = ImportSelector.MatchImported(selected.Select(s => s.Key).Where(k => k.SizeInBytes == copy.SizeInBytes), [copy]).Where(k => !record.Contains(Phone.Id, k)).ToList();
+                    record.Add(Phone.Id, files);
+                    recordedByEvent.AddRange(files);
+                }
             }
             catch (Exception)
             {
@@ -273,8 +298,21 @@ internal sealed class WindowsScan : PhoneScan
         try
         {
             var op = _found.ImportItemsAsync();
-            if (progress is not null) op.Progress = (_, p) => progress.Report(p.ImportProgress);
-            result = await op.UntilEndAsync(ct);
+            var lastSign = Environment.TickCount64;
+            op.Progress = (_, p) =>
+            {
+                Volatile.Write(ref lastSign, Environment.TickCount64);
+                if (_abandoned is null) progress?.Report(p.ImportProgress);
+            };
+            var running = op.UntilEndAsync(stop.Token);
+            while (await Task.WhenAny(running, Task.Delay(1000)) != running)
+            {
+                if (!stop.IsCancellationRequested) Volatile.Write(ref lastSign, Environment.TickCount64);
+                else if (Environment.TickCount64 - Volatile.Read(ref lastSign) > StopPatienceMs) break;
+            }
+            if (running.IsCompleted) result = await running;
+            // Windows never ends an import when the phone does not answer.
+            else _abandoned = running;
             // Windows can answer a stopped import with a normal, partial result.
             if (ct.IsCancellationRequested) error = new OperationCanceledException(ct);
         }
@@ -288,18 +326,27 @@ internal sealed class WindowsScan : PhoneScan
             ended.Cancel();
             await recording;
         }
+        targetLost |= await Task.Run(TargetGone);
+        if (targetLost) error = new DriveNotFoundException();
 
         List<PhotoImportItem> imported;
-        lock (reported) imported = [.. result?.ImportedItems ?? reported];
+        lock (reported)
+        {
+            counted = true;
+            imported = [.. result?.ImportedItems ?? reported];
+        }
+        // Windows may still write the side files of these.
+        if (_abandoned is not null) imported.RemoveAll(i => FilesOf(i).Count() > 1);
+        if (targetLost) imported.Clear();
         // A copy that cannot be flushed still counts as copied, but then nothing is deleted from the phone.
         await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !Copied([i])));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
-        var finished = await Task.Run(FinishedOnDisk);
+        var finished = targetLost ? photos.Where(p => p.All(seen.Contains)).ToList() : await Task.Run(FinishedOnDisk);
         List<ImportItemKey> importedKeys = [.. matched, .. finished.Select(p => p[0]).Except(matched)];
         try
         {
-            // Windows may have removed a copy that was already recorded.
-            record.Remove(Phone.Id, early.Except(importedKeys.SelectMany(k => parts[k]).SelectMany(p => p)));
+            // Windows may have removed a copy that was already recorded, or its drive was gone.
+            record.Remove(Phone.Id, early.Union(recordedByEvent).Except(importedKeys.SelectMany(k => parts[k]).SelectMany(p => p)));
             // With all parts, so that a RAW file or video added later is noticed.
             record.Add(Phone.Id, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p));
         }
@@ -334,7 +381,8 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
-        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note);
+        // Windows may still have an incomplete copy open after an abandoned import; the next start offers to remove it.
+        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null);
     }
 
     /// <summary>An item with its side files (RAW partner, XMP, video parts): Windows copies them along and also deletes them along.</summary>
@@ -354,6 +402,12 @@ internal sealed class WindowsScan : PhoneScan
 
     public override void Dispose()
     {
+        if (_abandoned is { IsCompleted: false } running) _ = running.ContinueWith(_ => Close(), TaskScheduler.Default);
+        else Close();
+    }
+
+    private void Close()
+    {
         try
         {
             _session.Dispose();
@@ -363,6 +417,9 @@ internal sealed class WindowsScan : PhoneScan
             // Only when the window closes without waiting for a stopped import: the end of the process frees the session.
         }
     }
+
+    /// <summary>How long a stopped import may stay without progress.</summary>
+    private const int StopPatienceMs = 15_000;
 
     /// <summary>HRESULT of ERROR_BUSY: Windows still ends an operation of this session.</summary>
     private const int Busy = unchecked((int)0x800700AA);

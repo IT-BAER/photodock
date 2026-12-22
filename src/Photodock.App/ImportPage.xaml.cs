@@ -283,7 +283,10 @@ public sealed partial class ImportPage : Page
     {
         var notes = new List<string>();
         if (outcome.Error is OperationCanceledException) notes.Add(Strings.Get("ImportStopped"));
+        else if (outcome.Error is DriveNotFoundException) notes.Add(Strings.Get("ImportTargetGone"));
         else if (outcome.Error?.Message.Trim() is { Length: > 0 } reason) notes.Add(reason);
+        // Windows often names no reason, for example when the phone was unplugged.
+        else if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportIncomplete"));
         if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportRest"));
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));

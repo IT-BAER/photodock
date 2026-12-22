@@ -20,6 +20,24 @@ public sealed class SearchParserTests
         Assert.Empty(q.Terms);
     }
 
+    [Theory]
+    [InlineData("２０２６年１２月")]
+    [InlineData("１２月 ２０２６")]
+    [InlineData("２０２６-１２")]
+    public void Full_width_digits_give_that_month(string text)
+    {
+        var q = SearchParser.Parse(text, new CultureInfo("ja-JP"));
+
+        Assert.Equal((new DateTime(2026, 12, 1), new DateTime(2027, 1, 1)), (q.From, q.To));
+        Assert.Empty(q.Terms);
+    }
+
+    [Theory]
+    [InlineData("写真２")]
+    [InlineData("٢٠٢٦-١٢")]
+    public void Other_digits_stay_a_word(string text) =>
+        Assert.Equal([text], SearchParser.Parse(text, German).Terms);
+
     [Fact]
     public void Year_and_day_give_their_ranges()
     {
@@ -59,5 +77,36 @@ public sealed class SearchParserTests
 
         Assert.Equal(["Urlaub", "SM-A566B"], q.Terms);
         Assert.Equal(new DateTime(2026, 7, 1), q.From);
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("de-DE")]
+    [InlineData("zh-Hans")]
+    [InlineData("ru-RU")]
+    [InlineData("es-ES")]
+    [InlineData("pt-BR")]
+    [InlineData("fr-FR")]
+    [InlineData("ja-JP")]
+    [InlineData("pl-PL")]
+    [InlineData("ko-KR")]
+    public void The_month_header_of_the_catalog_finds_that_month(string language)
+    {
+        var culture = new CultureInfo(language);
+
+        var q = SearchParser.Parse(new DateTime(2026, 12, 1).ToString("Y", culture), culture);
+
+        Assert.Equal((new DateTime(2026, 12, 1), new DateTime(2027, 1, 1)), (q.From, q.To));
+        Assert.Empty(q.Terms);
+    }
+
+    [Theory]
+    [InlineData("zh-Hans", "5月")]
+    [InlineData("ja-JP", "5月")]
+    [InlineData("ko-KR", "5월")]
+    [InlineData("ru-RU", "май")]
+    public void A_month_is_found_as_it_is_written_in_that_language(string language, string text)
+    {
+        Assert.Equal(5, SearchParser.Parse(text, new CultureInfo(language)).MonthOfYear);
     }
 }

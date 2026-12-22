@@ -120,7 +120,7 @@ public sealed partial class TimelineBar : UserControl
     private sealed partial class MonthLabel(TimelineBar bar) : IValueConverter
     {
         public object Convert(object value, Type targetType, object parameter, string language) =>
-            bar.At((double)value)?.Taken.ToString("MMMM yyyy", CultureInfo.CurrentUICulture) ?? "";
+            bar.At((double)value)?.Taken.ToString("Y", CultureInfo.CurrentUICulture) ?? "";
 
         public object ConvertBack(object value, Type targetType, object parameter, string language) => throw new NotSupportedException();
     }

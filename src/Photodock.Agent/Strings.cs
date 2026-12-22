@@ -3,7 +3,7 @@ using System.Resources;
 
 namespace Photodock.Agent;
 
-/// <summary>Localized strings from Strings.resx / Strings.de.resx; the language follows the Windows display language.</summary>
+/// <summary>Localized strings from Strings.resx (English) and Strings.*.resx; the language follows the Windows display language.</summary>
 internal static class Strings
 {
     private static readonly ResourceManager Resources = new("Photodock.Agent.Strings", typeof(Strings).Assembly);

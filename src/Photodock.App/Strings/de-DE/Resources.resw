@@ -240,6 +240,8 @@
   <data name="InfoSize" xml:space="preserve">
     <value>Größe</value>
   </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} MB</value></data>
   <data name="InfoPosition" xml:space="preserve">
     <value>Standort</value>
   </data>
@@ -543,6 +545,8 @@
   <data name="ImportPartly" xml:space="preserve">
     <value>{0} von {1} Elementen nach {2} importiert</value>
   </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>Einige Elemente konnten nicht kopiert werden. Bitte die Verbindung zum Gerät prüfen.</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>Der Importordner war nicht erreichbar. Bitte das Laufwerk oder die Netzwerkverbindung prüfen.</value></data>
   <data name="ImportRest" xml:space="preserve">
     <value>Die übrigen Elemente sind noch auf dem Gerät und erscheinen als neu.</value>
   </data>

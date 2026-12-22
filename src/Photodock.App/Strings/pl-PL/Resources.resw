@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>Urządzenia</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>Brak nowych zdjęć</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>Nie znaleziono zdjęć. Odblokuj telefon i wybierz „Przesyłanie plików”.</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>Wyszukiwanie zdjęć i filmów… Znaleziono: {0}</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Razem: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Zaznacz wszystkie ({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>Zaznacz nowe ({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Importuj ({0})</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Odśwież</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Importowanie… {0}%</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Zaimportowano do {1}: {0}</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>Usunięto z urządzenia: {0}.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Otwórz folder</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Nie można odczytać telefonu</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Importowanie nie powiodło się</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Spróbuj ponownie</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Importuj</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>Folder docelowy</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>Zmień</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>Usuń elementy z „{0}” po zaimportowaniu</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>Usunięcie jest nieodwracalne</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>Zaimportowane elementy są usuwane z urządzenia i nie można ich tam przywrócić.</value>
+  </data>
+  <data name="DeleteSkipped" xml:space="preserve">
+    <value>Nic nie usunięto z urządzenia, ponieważ import nie został ukończony lub nie udało się sprawdzić wszystkich kopii.</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>Galeria</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>Galeria</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>Foldery</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>Dodaj folder</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>Usuń z galerii</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Szukaj: nazwa, folder, data, aparat</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Elementy: {0}</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>Indeksowanie folderów…</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>Nie znaleziono zdjęć</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>Dodaj folder po lewej stronie lub zmień wyszukiwanie.</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>Nie można wyświetlić tego pliku.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Wstecz</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Poprzednie</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Następne</value>
+  </data>
+  <data name="FavoritesNav.Content" xml:space="preserve">
+    <value>Ulubione</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>Ulubione</value>
+  </data>
+  <data name="AlbumsNav.Content" xml:space="preserve">
+    <value>Albumy</value>
+  </data>
+  <data name="NewAlbum" xml:space="preserve">
+    <value>Nowy album</value>
+  </data>
+  <data name="DeleteAlbum" xml:space="preserve">
+    <value>Usuń album</value>
+  </data>
+  <data name="DeleteAlbumText" xml:space="preserve">
+    <value>Album „{0}” (elementy: {1}) zostanie usunięty. Zdjęcia pozostaną.</value>
+  </data>
+  <data name="AlbumNameTaken" xml:space="preserve">
+    <value>Wpisz nazwę, której nie ma żaden inny album.</value>
+  </data>
+  <data name="AddToAlbum" xml:space="preserve">
+    <value>Dodaj do albumu</value>
+  </data>
+  <data name="RemoveFromAlbum" xml:space="preserve">
+    <value>Usuń z albumu</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>Dodaj do ulubionych</value>
+  </data>
+  <data name="RemoveFavorite" xml:space="preserve">
+    <value>Usuń z ulubionych</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopiuj</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Udostępnij</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Zmień nazwę</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Usuń</value>
+  </data>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>Pokaż w Eksploratorze plików</value>
+  </data>
+  <data name="SetWallpaper" xml:space="preserve">
+    <value>Ustaw jako tło pulpitu</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Przenieść do Kosza?</value>
+  </data>
+  <data name="DeleteOne" xml:space="preserve">
+    <value>„{0}” zostanie usunięty z tego komputera.</value>
+  </data>
+  <data name="DeleteMany" xml:space="preserve">
+    <value>Elementy, które zostaną usunięte z tego komputera: {0}.</value>
+  </data>
+  <data name="NameExists" xml:space="preserve">
+    <value>Plik o tej nazwie już istnieje.</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>Ta nazwa jest niedozwolona.</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Operacja nie powiodła się</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Anuluj</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Zamknij</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Nazwa</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Więcej czynności</value>
+  </data>
+  <data name="Slideshow" xml:space="preserve">
+    <value>Pokaz slajdów</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Informacje</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Zaznacz</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>Zaznaczono: {0}</value>
+  </data>
+  <data name="InfoDate" xml:space="preserve">
+    <value>Wykonano</value>
+  </data>
+  <data name="InfoCamera" xml:space="preserve">
+    <value>Aparat</value>
+  </data>
+  <data name="InfoExposure" xml:space="preserve">
+    <value>Ekspozycja</value>
+  </data>
+  <data name="InfoDimensions" xml:space="preserve">
+    <value>Wymiary</value>
+  </data>
+  <data name="InfoDuration" xml:space="preserve">
+    <value>Czas trwania</value>
+  </data>
+  <data name="InfoSize" xml:space="preserve">
+    <value>Rozmiar</value>
+  </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="InfoPosition" xml:space="preserve">
+    <value>Lokalizacja</value>
+  </data>
+  <data name="InfoFolder" xml:space="preserve">
+    <value>Folder</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edytuj</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Cofnij</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Ponów</value>
+  </data>
+  <data name="SaveCopy" xml:space="preserve">
+    <value>Zapisz jako kopię</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>Zastąp oryginał</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Zastąpić oryginał?</value>
+  </data>
+  <data name="OverwriteText" xml:space="preserve">
+    <value>„{0}” zostanie zastąpiony edytowaną wersją. Nie zawiera ona danych HDR ani filmu ruchomego zdjęcia; pliki PNG i WebP tracą też dane aparatu i lokalizacji. Oryginał trafi do Kosza.</value>
+  </data>
+  <data name="EditedSuffix" xml:space="preserve">
+    <value>edytowane</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Eksportuj</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>Wyeksportowano: {0}</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Format</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Jakość</value>
+  </data>
+  <data name="SizeOriginal" xml:space="preserve">
+    <value>Oryginalny ({0} × {1})</value>
+  </data>
+  <data name="DiscardTitle" xml:space="preserve">
+    <value>Odrzucić zmiany?</value>
+  </data>
+  <data name="DiscardText" xml:space="preserve">
+    <value>Zmiany w „{0}” nie zostały zapisane.</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Odrzuć</value>
+  </data>
+  <data name="CropTab" xml:space="preserve">
+    <value>Przytnij i obróć</value>
+  </data>
+  <data name="AdjustTab" xml:space="preserve">
+    <value>Korekta</value>
+  </data>
+  <data name="FilterTab" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="RetouchTab" xml:space="preserve">
+    <value>Retusz</value>
+  </data>
+  <data name="MarkupTab" xml:space="preserve">
+    <value>Adnotacje</value>
+  </data>
+  <data name="RotateLeft" xml:space="preserve">
+    <value>Obróć w lewo</value>
+  </data>
+  <data name="RotateRight" xml:space="preserve">
+    <value>Obróć w prawo</value>
+  </data>
+  <data name="FlipHorizontal" xml:space="preserve">
+    <value>Przerzuć w poziomie</value>
+  </data>
+  <data name="FlipVertical" xml:space="preserve">
+    <value>Przerzuć w pionie</value>
+  </data>
+  <data name="Ratio" xml:space="preserve">
+    <value>Proporcje</value>
+  </data>
+  <data name="RatioFree" xml:space="preserve">
+    <value>Dowolne</value>
+  </data>
+  <data name="RatioOriginal" xml:space="preserve">
+    <value>Oryginalne</value>
+  </data>
+  <data name="Straighten" xml:space="preserve">
+    <value>Wyprostuj</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Resetuj</value>
+  </data>
+  <data name="CropMove" xml:space="preserve">
+    <value>Przesuń ramkę przycinania</value>
+  </data>
+  <data name="CropLeft" xml:space="preserve">
+    <value>Lewa krawędź</value>
+  </data>
+  <data name="CropTop" xml:space="preserve">
+    <value>Górna krawędź</value>
+  </data>
+  <data name="CropRight" xml:space="preserve">
+    <value>Prawa krawędź</value>
+  </data>
+  <data name="CropBottom" xml:space="preserve">
+    <value>Dolna krawędź</value>
+  </data>
+  <data name="CropTopLeft" xml:space="preserve">
+    <value>Lewy górny róg</value>
+  </data>
+  <data name="CropTopRight" xml:space="preserve">
+    <value>Prawy górny róg</value>
+  </data>
+  <data name="CropBottomLeft" xml:space="preserve">
+    <value>Lewy dolny róg</value>
+  </data>
+  <data name="CropBottomRight" xml:space="preserve">
+    <value>Prawy dolny róg</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>Jasność</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Ekspozycja</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>Kontrast</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>Światła</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>Cienie</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>Nasycenie</value>
+  </data>
+  <data name="Warmth" xml:space="preserve">
+    <value>Ciepło</value>
+  </data>
+  <data name="Tint" xml:space="preserve">
+    <value>Odcień</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>Winieta</value>
+  </data>
+  <data name="FilterNone" xml:space="preserve">
+    <value>Oryginał</value>
+  </data>
+  <data name="FilterVivid" xml:space="preserve">
+    <value>Żywy</value>
+  </data>
+  <data name="FilterWarm" xml:space="preserve">
+    <value>Ciepły</value>
+  </data>
+  <data name="FilterCool" xml:space="preserve">
+    <value>Chłodny</value>
+  </data>
+  <data name="FilterFaded" xml:space="preserve">
+    <value>Wyblakły</value>
+  </data>
+  <data name="FilterBlackWhite" xml:space="preserve">
+    <value>Czarno-biały</value>
+  </data>
+  <data name="FilterNoir" xml:space="preserve">
+    <value>Noir</value>
+  </data>
+  <data name="FilterSepia" xml:space="preserve">
+    <value>Sepia</value>
+  </data>
+  <data name="Spot" xml:space="preserve">
+    <value>Usuwanie plam</value>
+  </data>
+  <data name="RedEye" xml:space="preserve">
+    <value>Czerwone oczy</value>
+  </data>
+  <data name="SpotHint" xml:space="preserve">
+    <value>Kliknij plamę lub ją zamaluj.</value>
+  </data>
+  <data name="RedEyeHint" xml:space="preserve">
+    <value>Kliknij każdą czerwoną źrenicę.</value>
+  </data>
+  <data name="BrushSize" xml:space="preserve">
+    <value>Rozmiar pędzla</value>
+  </data>
+  <data name="Pen" xml:space="preserve">
+    <value>Pióro</value>
+  </data>
+  <data name="Highlighter" xml:space="preserve">
+    <value>Zakreślacz</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Kolor</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>Czerwony</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>Pomarańczowy</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>Żółty</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>Zielony</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>Niebieski</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>Fioletowy</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>Czarny</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>Biały</value>
+  </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>Ten komputer</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>Ten komputer</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>Nie ma tu zdjęć ani folderów.</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>Nie można otworzyć tego folderu.</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>Foldery: {0}, zdjęcia i filmy: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Oś czasu</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Ustawienia</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>Import z telefonów</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>Folder importu</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>Podfoldery w każdym imporcie</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>Porządkuje zdjęcia z importu według daty.</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>Brak</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>Rok (2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>Miesiąc (2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>Dzień (2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>Działanie w tle</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>Wykrywaj telefony</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock uruchamia się po zalogowaniu, pozostaje w obszarze powiadomień i informuje o nowych zdjęciach w telefonie.</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>System Windows wyłączył uruchamianie aplikacji Photodock. Włącz je w ustawieniach autostartu systemu Windows.</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>Otwórz ustawienia autostartu</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>Informacje</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>Dzienniki pozostają na tym komputerze. Photodock nie wysyła żadnych danych.</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>Otwórz folder dzienników</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>Zasady ochrony prywatności</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>Kod źródłowy</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>Licencje open source</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>Zaimportowano do {2}: {0} z {1}</value>
+  </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>Nie udało się skopiować niektórych elementów. Sprawdź połączenie z urządzeniem.</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>Folder importu był niedostępny. Sprawdź dysk lub połączenie sieciowe.</value></data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>Pozostałe elementy są nadal na urządzeniu i są widoczne jako nowe.</value>
+  </data>
+  <data name="NextPhone" xml:space="preserve">
+    <value>Podłączono też urządzenie {0}.</value>
+  </data>
+  <data name="ShowPhotos" xml:space="preserve">
+    <value>Pokaż zdjęcia</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>Import został zatrzymany.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Urządzenie nie usunęło wszystkich zaimportowanych elementów.</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>Zatrzymaj import</value>
+  </data>
+  <data name="StoppingImport" xml:space="preserve">
+    <value>Zatrzymywanie importu…</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>Zatrzymać import?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>Skopiowane już elementy pozostaną w folderze importu.</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>Nie można zapisać zmiany. Sprawdź ilość wolnego miejsca na dysku systemowym.</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP dopuszcza najwyżej {0} pikseli na bok. Wybierz mniejszy rozmiar lub inny format.</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Przeglądaj, edytuj i importuj zdjęcia i filmy z telefonu.</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>Usunąć niekompletne kopie?</value>
+  </data>
+  <data name="UnfinishedText" xml:space="preserve">
+    <value>Ostatni import został przerwany. Niekompletne kopie: {0}
+
+{1}
+
+Photodock nie usunął oryginałów z urządzenia.</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>Przenieś do Kosza</value>
+  </data>
+  <data name="StopScan" xml:space="preserve">
+    <value>Zatrzymaj wyszukiwanie</value>
+  </data>
+  <data name="ScanUnreadable" xml:space="preserve">
+    <value>Pliki lub foldery na urządzeniu, których nie można odczytać: {0}. Brakuje ich tutaj.</value>
+  </data>
+  <data name="ScanStopped" xml:space="preserve">
+    <value>Wyszukiwanie zostało zatrzymane.</value>
+  </data>
+</root>

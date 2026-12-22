@@ -144,18 +144,22 @@ internal static class PhotoActions
             return; // Asked again at the next start.
         }
         var files = imports.SelectMany(i => i.Files).ToList();
+        var remove = false;
         if (files.Count > 0)
         {
             while (IsDialogOpen) await Task.Delay(100);
             var names = string.Join('\n', files.Take(5).Select(Path.GetFileName)) + (files.Count > 5 ? "\n…" : "");
-            if (await ConfirmAsync(root, Strings.Get("UnfinishedTitle"), Strings.Format("UnfinishedText", files.Count, names), Strings.Get("MoveToRecycleBin")))
+            remove = await ConfirmAsync(root, Strings.Get("UnfinishedTitle"), Strings.Format("UnfinishedText", files.Count, names), Strings.Get("MoveToRecycleBin"));
+            if (remove)
             {
                 IReadOnlyList<string> gone = [];
                 await TryAsync(root, async () => gone = await ShellFiles.RecycleAsync(files, App.Window!.Handle));
                 if (gone.Count > 0) App.Save(() => App.Catalog.FilesDeleted(gone));
             }
         }
-        foreach (var import in imports) App.Save(() => App.ImportedRecord.EndImport(import.Id));
+        // Copies that could not be removed are named again at the next start.
+        var ended = await Task.Run(() => imports.Where(i => !remove || !i.Files.Any(File.Exists)).ToList());
+        foreach (var import in ended) App.Save(() => App.ImportedRecord.EndImport(import.Id));
     }
 
     public static async Task<Album?> CreateAlbumAsync(XamlRoot root)

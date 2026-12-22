@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>장치</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>새 사진 없음</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>사진을 찾을 수 없습니다. 휴대폰 잠금을 해제하고 ‘파일 전송’을 선택하세요.</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>사진 및 동영상 찾는 중… {0}개 찾음</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>전체: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>모두 선택({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>새 항목 선택({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>{0}개 항목 가져오기</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>가져오는 중… {0}%</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0}개 항목을 {1}(으)로 가져왔습니다</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>장치에서 {0}개 항목을 삭제했습니다.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>폴더 열기</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>휴대폰을 읽을 수 없습니다</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>가져오지 못했습니다</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>다시 시도</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>가져오기</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>대상 폴더</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>변경</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>가져온 후 ‘{0}’에서 항목 삭제</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>삭제하면 복원할 수 없습니다</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>가져온 항목은 장치에서 제거되며 장치에서 복원할 수 없습니다.</value>
+  </data>
+  <data name="DeleteSkipped" xml:space="preserve">
+    <value>가져오기가 완료되지 않았거나 일부 복사본을 확인할 수 없어 장치에서 아무것도 삭제하지 않았습니다.</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>카탈로그</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>카탈로그</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>폴더 추가</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>카탈로그에서 제거</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>검색: 이름, 폴더, 날짜, 카메라</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>{0}개 항목</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>폴더 인덱싱 중…</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>사진을 찾을 수 없습니다</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>왼쪽에서 폴더를 추가하거나 검색어를 변경하세요.</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>이 파일을 표시할 수 없습니다.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>이전</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>다음</value>
+  </data>
+  <data name="FavoritesNav.Content" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>즐겨찾기</value>
+  </data>
+  <data name="AlbumsNav.Content" xml:space="preserve">
+    <value>앨범</value>
+  </data>
+  <data name="NewAlbum" xml:space="preserve">
+    <value>새 앨범</value>
+  </data>
+  <data name="DeleteAlbum" xml:space="preserve">
+    <value>앨범 삭제</value>
+  </data>
+  <data name="DeleteAlbumText" xml:space="preserve">
+    <value>앨범 ‘{0}’({1}개 항목)을(를) 삭제합니다. 사진은 유지됩니다.</value>
+  </data>
+  <data name="AlbumNameTaken" xml:space="preserve">
+    <value>다른 앨범에서 사용하지 않는 이름을 입력하세요.</value>
+  </data>
+  <data name="AddToAlbum" xml:space="preserve">
+    <value>앨범에 추가</value>
+  </data>
+  <data name="RemoveFromAlbum" xml:space="preserve">
+    <value>앨범에서 제거</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>즐겨찾기에 추가</value>
+  </data>
+  <data name="RemoveFavorite" xml:space="preserve">
+    <value>즐겨찾기에서 제거</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>공유</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>파일 탐색기에서 보기</value>
+  </data>
+  <data name="SetWallpaper" xml:space="preserve">
+    <value>바탕 화면 배경으로 설정</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>항목을 휴지통으로 이동하시겠습니까?</value>
+  </data>
+  <data name="DeleteOne" xml:space="preserve">
+    <value>‘{0}’을(를) 이 PC에서 삭제합니다.</value>
+  </data>
+  <data name="DeleteMany" xml:space="preserve">
+    <value>{0}개 항목을 이 PC에서 삭제합니다.</value>
+  </data>
+  <data name="NameExists" xml:space="preserve">
+    <value>같은 이름의 파일이 이미 있습니다.</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>사용할 수 없는 이름입니다.</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>작업을 완료하지 못했습니다</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>추가 작업</value>
+  </data>
+  <data name="Slideshow" xml:space="preserve">
+    <value>슬라이드 쇼</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>선택</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>{0}개 선택됨</value>
+  </data>
+  <data name="InfoDate" xml:space="preserve">
+    <value>촬영 날짜</value>
+  </data>
+  <data name="InfoCamera" xml:space="preserve">
+    <value>카메라</value>
+  </data>
+  <data name="InfoExposure" xml:space="preserve">
+    <value>노출</value>
+  </data>
+  <data name="InfoDimensions" xml:space="preserve">
+    <value>크기(픽셀)</value>
+  </data>
+  <data name="InfoDuration" xml:space="preserve">
+    <value>길이</value>
+  </data>
+  <data name="InfoSize" xml:space="preserve">
+    <value>파일 크기</value>
+  </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="InfoPosition" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="InfoFolder" xml:space="preserve">
+    <value>폴더</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>편집</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>실행 취소</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>다시 실행</value>
+  </data>
+  <data name="SaveCopy" xml:space="preserve">
+    <value>복사본으로 저장</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>원본 덮어쓰기</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>원본을 덮어쓰시겠습니까?</value>
+  </data>
+  <data name="OverwriteText" xml:space="preserve">
+    <value>‘{0}’이(가) 편집된 버전으로 바뀝니다. 편집된 버전에는 HDR 데이터와 모션 동영상이 없으며, PNG 및 WebP 파일은 카메라 및 위치 데이터도 사라집니다. 원본은 휴지통으로 이동합니다.</value>
+  </data>
+  <data name="EditedSuffix" xml:space="preserve">
+    <value>편집됨</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>내보내기</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>내보냄: {0}</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>형식</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>품질</value>
+  </data>
+  <data name="SizeOriginal" xml:space="preserve">
+    <value>원본({0} × {1})</value>
+  </data>
+  <data name="DiscardTitle" xml:space="preserve">
+    <value>변경 내용을 저장하지 않고 나가시겠습니까?</value>
+  </data>
+  <data name="DiscardText" xml:space="preserve">
+    <value>‘{0}’의 변경 내용이 저장되지 않았습니다.</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>저장 안 함</value>
+  </data>
+  <data name="CropTab" xml:space="preserve">
+    <value>자르기 및 회전</value>
+  </data>
+  <data name="AdjustTab" xml:space="preserve">
+    <value>조정</value>
+  </data>
+  <data name="FilterTab" xml:space="preserve">
+    <value>필터</value>
+  </data>
+  <data name="RetouchTab" xml:space="preserve">
+    <value>보정</value>
+  </data>
+  <data name="MarkupTab" xml:space="preserve">
+    <value>마크업</value>
+  </data>
+  <data name="RotateLeft" xml:space="preserve">
+    <value>왼쪽으로 회전</value>
+  </data>
+  <data name="RotateRight" xml:space="preserve">
+    <value>오른쪽으로 회전</value>
+  </data>
+  <data name="FlipHorizontal" xml:space="preserve">
+    <value>좌우 대칭</value>
+  </data>
+  <data name="FlipVertical" xml:space="preserve">
+    <value>상하 대칭</value>
+  </data>
+  <data name="Ratio" xml:space="preserve">
+    <value>가로세로 비율</value>
+  </data>
+  <data name="RatioFree" xml:space="preserve">
+    <value>자유</value>
+  </data>
+  <data name="RatioOriginal" xml:space="preserve">
+    <value>원본</value>
+  </data>
+  <data name="Straighten" xml:space="preserve">
+    <value>수평 맞추기</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>초기화</value>
+  </data>
+  <data name="CropMove" xml:space="preserve">
+    <value>자르기 틀 이동</value>
+  </data>
+  <data name="CropLeft" xml:space="preserve">
+    <value>왼쪽 가장자리</value>
+  </data>
+  <data name="CropTop" xml:space="preserve">
+    <value>위쪽 가장자리</value>
+  </data>
+  <data name="CropRight" xml:space="preserve">
+    <value>오른쪽 가장자리</value>
+  </data>
+  <data name="CropBottom" xml:space="preserve">
+    <value>아래쪽 가장자리</value>
+  </data>
+  <data name="CropTopLeft" xml:space="preserve">
+    <value>왼쪽 위 모서리</value>
+  </data>
+  <data name="CropTopRight" xml:space="preserve">
+    <value>오른쪽 위 모서리</value>
+  </data>
+  <data name="CropBottomLeft" xml:space="preserve">
+    <value>왼쪽 아래 모서리</value>
+  </data>
+  <data name="CropBottomRight" xml:space="preserve">
+    <value>오른쪽 아래 모서리</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>밝기</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>노출</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>대비</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>밝은 영역</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>어두운 영역</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>채도</value>
+  </data>
+  <data name="Warmth" xml:space="preserve">
+    <value>온도</value>
+  </data>
+  <data name="Tint" xml:space="preserve">
+    <value>색조</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>비네트</value>
+  </data>
+  <data name="FilterNone" xml:space="preserve">
+    <value>원본</value>
+  </data>
+  <data name="FilterVivid" xml:space="preserve">
+    <value>선명하게</value>
+  </data>
+  <data name="FilterWarm" xml:space="preserve">
+    <value>따뜻하게</value>
+  </data>
+  <data name="FilterCool" xml:space="preserve">
+    <value>차갑게</value>
+  </data>
+  <data name="FilterFaded" xml:space="preserve">
+    <value>빛바랜</value>
+  </data>
+  <data name="FilterBlackWhite" xml:space="preserve">
+    <value>흑백</value>
+  </data>
+  <data name="FilterNoir" xml:space="preserve">
+    <value>누아르</value>
+  </data>
+  <data name="FilterSepia" xml:space="preserve">
+    <value>세피아</value>
+  </data>
+  <data name="Spot" xml:space="preserve">
+    <value>잡티 제거</value>
+  </data>
+  <data name="RedEye" xml:space="preserve">
+    <value>적목</value>
+  </data>
+  <data name="SpotHint" xml:space="preserve">
+    <value>잡티를 클릭하거나 그 위를 칠하세요.</value>
+  </data>
+  <data name="RedEyeHint" xml:space="preserve">
+    <value>빨간 눈동자를 각각 클릭하세요.</value>
+  </data>
+  <data name="BrushSize" xml:space="preserve">
+    <value>브러시 크기</value>
+  </data>
+  <data name="Pen" xml:space="preserve">
+    <value>펜</value>
+  </data>
+  <data name="Highlighter" xml:space="preserve">
+    <value>형광펜</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>색</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>빨강</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>주황</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>노랑</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>녹색</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>파랑</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>보라</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>검정</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>흰색</value>
+  </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>내 PC</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>내 PC</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>여기에는 사진이나 폴더가 없습니다.</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>이 폴더를 열 수 없습니다.</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>폴더: {0}, 사진 및 동영상: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>타임라인</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>휴대폰에서 가져오기</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>가져오기 폴더</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>각 가져오기의 하위 폴더</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>가져온 사진을 날짜별로 정리합니다.</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>연도(2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>월(2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>일(2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>백그라운드</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>휴대폰 감지</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock은 로그인할 때 시작되어 알림 영역에 머물며, 휴대폰에 새 사진이 있으면 알려 줍니다.</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>Windows에서 Photodock의 시작을 껐습니다. Windows 시작프로그램 설정에서 켜세요.</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>시작프로그램 설정 열기</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>로그는 이 PC에만 저장됩니다. Photodock은 데이터를 전송하지 않습니다.</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>로그 폴더 열기</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>개인정보 처리방침</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>소스 코드</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>오픈 소스 라이선스</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>{1}개 중 {0}개 항목을 {2}(으)로 가져왔습니다</value>
+  </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>일부 항목을 복사하지 못했습니다. 장치 연결을 확인하세요.</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>가져오기 폴더에 액세스할 수 없었습니다. 드라이브 또는 네트워크 연결을 확인하세요.</value></data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>나머지 항목은 장치에 남아 있으며 새 항목으로 표시됩니다.</value>
+  </data>
+  <data name="NextPhone" xml:space="preserve">
+    <value>{0}도 연결되어 있습니다.</value>
+  </data>
+  <data name="ShowPhotos" xml:space="preserve">
+    <value>사진 표시</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>가져오기를 중지했습니다.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>가져온 항목 중 일부가 장치에서 삭제되지 않았습니다.</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>가져오기 중지</value>
+  </data>
+  <data name="StoppingImport" xml:space="preserve">
+    <value>가져오기 중지 중…</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>가져오기를 중지하시겠습니까?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>지금까지 복사한 항목은 가져오기 폴더에 남습니다.</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>변경 내용을 저장할 수 없습니다. 시스템 드라이브의 여유 공간을 확인하세요.</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP는 한 변에 최대 {0}픽셀까지 허용합니다. 더 작은 크기나 다른 형식을 선택하세요.</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>휴대폰의 사진과 동영상을 보고, 편집하고, 가져옵니다.</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>불완전한 복사본을 제거하시겠습니까?</value>
+  </data>
+  <data name="UnfinishedText" xml:space="preserve">
+    <value>마지막 가져오기가 중단되었습니다. 불완전한 복사본: {0}
+
+{1}
+
+Photodock은 장치에서 원본을 삭제하지 않았습니다.</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>휴지통으로 이동</value>
+  </data>
+  <data name="StopScan" xml:space="preserve">
+    <value>찾기 중지</value>
+  </data>
+  <data name="ScanUnreadable" xml:space="preserve">
+    <value>장치에서 읽을 수 없는 파일 또는 폴더: {0}. 여기에 표시되지 않습니다.</value>
+  </data>
+  <data name="ScanStopped" xml:space="preserve">
+    <value>찾기를 중지했습니다.</value>
+  </data>
+</root>

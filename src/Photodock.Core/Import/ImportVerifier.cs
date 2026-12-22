@@ -8,7 +8,8 @@ public static class ImportVerifier
         copies.All(c => new FileInfo(c.Path) is { Exists: true } f && (ulong)f.Length == c.SourceSize);
 
     /// <summary>Waits until the file is on the disk itself, so a power loss cannot damage it any more.</summary>
-    public static void FlushToDisk(string path)
+    /// <param name="attempts">Tries, 200 ms apart, while another program has the file open.</param>
+    public static void FlushToDisk(string path, int attempts = 10)
     {
         for (var attempt = 1; ; attempt++)
         {
@@ -18,7 +19,7 @@ public static class ImportVerifier
                 RandomAccess.FlushToDisk(file);
                 return;
             }
-            catch (IOException e) when (e.HResult == SharingViolation && attempt < 10)
+            catch (IOException e) when (e.HResult == SharingViolation && attempt < attempts)
             {
                 // A virus scanner or the search index reads new files for a moment.
                 Thread.Sleep(200);

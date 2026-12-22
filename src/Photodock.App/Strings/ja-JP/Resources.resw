@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>デバイス</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>新しい写真はありません</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>写真が見つかりません。スマートフォンのロックを解除し、「ファイル転送」を選択してください。</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>写真と動画を検索しています… {0} 件見つかりました</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>合計: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>すべて選択 ({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>新しい項目を選択 ({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>{0} 個の項目をインポート</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>最新の情報に更新</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>インポートしています… {0}%</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>{0} 個の項目を {1} にインポートしました</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>デバイスから {0} 個の項目を削除しました。</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>フォルダーを開く</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>スマートフォンを読み取れませんでした</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>インポートに失敗しました</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>インポート</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>保存先フォルダー</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>変更</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>インポート後に「{0}」から項目を削除する</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>削除すると元に戻せません</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>インポートした項目はデバイスから削除され、デバイス上では復元できません。</value>
+  </data>
+  <data name="DeleteSkipped" xml:space="preserve">
+    <value>インポートが完了しなかったか、確認できないコピーがあったため、デバイスからは何も削除されていません。</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>カタログ</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>フォルダーの追加</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>カタログから除外</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>検索: 名前、フォルダー、日付、カメラ</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>{0} 個の項目</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>フォルダーのインデックスを作成しています…</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>写真が見つかりません</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>左側でフォルダーを追加するか、検索条件を変更してください。</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>このファイルは表示できません。</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>次へ</value>
+  </data>
+  <data name="FavoritesNav.Content" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>お気に入り</value>
+  </data>
+  <data name="AlbumsNav.Content" xml:space="preserve">
+    <value>アルバム</value>
+  </data>
+  <data name="NewAlbum" xml:space="preserve">
+    <value>新しいアルバム</value>
+  </data>
+  <data name="DeleteAlbum" xml:space="preserve">
+    <value>アルバムの削除</value>
+  </data>
+  <data name="DeleteAlbumText" xml:space="preserve">
+    <value>アルバム「{0}」({1} 個の項目) を削除します。写真は残ります。</value>
+  </data>
+  <data name="AlbumNameTaken" xml:space="preserve">
+    <value>他のアルバムで使われていない名前を入力してください。</value>
+  </data>
+  <data name="AddToAlbum" xml:space="preserve">
+    <value>アルバムに追加</value>
+  </data>
+  <data name="RemoveFromAlbum" xml:space="preserve">
+    <value>アルバムから除外</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>お気に入りに追加</value>
+  </data>
+  <data name="RemoveFavorite" xml:space="preserve">
+    <value>お気に入りから除外</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>共有</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>名前の変更</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>エクスプローラーで表示</value>
+  </data>
+  <data name="SetWallpaper" xml:space="preserve">
+    <value>デスクトップの背景に設定</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>ごみ箱に移動しますか?</value>
+  </data>
+  <data name="DeleteOne" xml:space="preserve">
+    <value>「{0}」をこの PC から削除します。</value>
+  </data>
+  <data name="DeleteMany" xml:space="preserve">
+    <value>{0} 個の項目をこの PC から削除します。</value>
+  </data>
+  <data name="NameExists" xml:space="preserve">
+    <value>同じ名前のファイルが既に存在します。</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>この名前は使用できません。</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>操作を完了できませんでした</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>その他の操作</value>
+  </data>
+  <data name="Slideshow" xml:space="preserve">
+    <value>スライドショー</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>情報</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>選択</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>{0} 個選択済み</value>
+  </data>
+  <data name="InfoDate" xml:space="preserve">
+    <value>撮影日時</value>
+  </data>
+  <data name="InfoCamera" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="InfoExposure" xml:space="preserve">
+    <value>露出</value>
+  </data>
+  <data name="InfoDimensions" xml:space="preserve">
+    <value>画像サイズ</value>
+  </data>
+  <data name="InfoDuration" xml:space="preserve">
+    <value>長さ</value>
+  </data>
+  <data name="InfoSize" xml:space="preserve">
+    <value>ファイル サイズ</value>
+  </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} MB</value></data>
+  <data name="InfoPosition" xml:space="preserve">
+    <value>撮影場所</value>
+  </data>
+  <data name="InfoFolder" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>編集</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>元に戻す</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>やり直し</value>
+  </data>
+  <data name="SaveCopy" xml:space="preserve">
+    <value>コピーを保存</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>元のファイルに上書き</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>元のファイルに上書きしますか?</value>
+  </data>
+  <data name="OverwriteText" xml:space="preserve">
+    <value>「{0}」は編集後のファイルに置き換えられます。HDR データとモーション動画は含まれません。PNG と WebP ではカメラと位置のデータも失われます。元のファイルはごみ箱に移動します。</value>
+  </data>
+  <data name="EditedSuffix" xml:space="preserve">
+    <value>編集済み</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>エクスポート</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>エクスポートしました: {0}</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>形式</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>品質</value>
+  </data>
+  <data name="SizeOriginal" xml:space="preserve">
+    <value>元のサイズ ({0} × {1})</value>
+  </data>
+  <data name="DiscardTitle" xml:space="preserve">
+    <value>変更を破棄しますか?</value>
+  </data>
+  <data name="DiscardText" xml:space="preserve">
+    <value>「{0}」への変更は保存されていません。</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>破棄</value>
+  </data>
+  <data name="CropTab" xml:space="preserve">
+    <value>トリミングと回転</value>
+  </data>
+  <data name="AdjustTab" xml:space="preserve">
+    <value>調整</value>
+  </data>
+  <data name="FilterTab" xml:space="preserve">
+    <value>フィルター</value>
+  </data>
+  <data name="RetouchTab" xml:space="preserve">
+    <value>修整</value>
+  </data>
+  <data name="MarkupTab" xml:space="preserve">
+    <value>マークアップ</value>
+  </data>
+  <data name="RotateLeft" xml:space="preserve">
+    <value>左に回転</value>
+  </data>
+  <data name="RotateRight" xml:space="preserve">
+    <value>右に回転</value>
+  </data>
+  <data name="FlipHorizontal" xml:space="preserve">
+    <value>左右に反転</value>
+  </data>
+  <data name="FlipVertical" xml:space="preserve">
+    <value>上下に反転</value>
+  </data>
+  <data name="Ratio" xml:space="preserve">
+    <value>縦横比</value>
+  </data>
+  <data name="RatioFree" xml:space="preserve">
+    <value>自由</value>
+  </data>
+  <data name="RatioOriginal" xml:space="preserve">
+    <value>元の比率</value>
+  </data>
+  <data name="Straighten" xml:space="preserve">
+    <value>傾きの調整</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>リセット</value>
+  </data>
+  <data name="CropMove" xml:space="preserve">
+    <value>トリミング枠を移動</value>
+  </data>
+  <data name="CropLeft" xml:space="preserve">
+    <value>左端</value>
+  </data>
+  <data name="CropTop" xml:space="preserve">
+    <value>上端</value>
+  </data>
+  <data name="CropRight" xml:space="preserve">
+    <value>右端</value>
+  </data>
+  <data name="CropBottom" xml:space="preserve">
+    <value>下端</value>
+  </data>
+  <data name="CropTopLeft" xml:space="preserve">
+    <value>左上隅</value>
+  </data>
+  <data name="CropTopRight" xml:space="preserve">
+    <value>右上隅</value>
+  </data>
+  <data name="CropBottomLeft" xml:space="preserve">
+    <value>左下隅</value>
+  </data>
+  <data name="CropBottomRight" xml:space="preserve">
+    <value>右下隅</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>明るさ</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>露出</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>コントラスト</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>シャドウ</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>彩度</value>
+  </data>
+  <data name="Warmth" xml:space="preserve">
+    <value>暖かさ</value>
+  </data>
+  <data name="Tint" xml:space="preserve">
+    <value>色合い</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>周辺減光</value>
+  </data>
+  <data name="FilterNone" xml:space="preserve">
+    <value>オリジナル</value>
+  </data>
+  <data name="FilterVivid" xml:space="preserve">
+    <value>鮮やか</value>
+  </data>
+  <data name="FilterWarm" xml:space="preserve">
+    <value>暖色</value>
+  </data>
+  <data name="FilterCool" xml:space="preserve">
+    <value>寒色</value>
+  </data>
+  <data name="FilterFaded" xml:space="preserve">
+    <value>色あせ</value>
+  </data>
+  <data name="FilterBlackWhite" xml:space="preserve">
+    <value>白黒</value>
+  </data>
+  <data name="FilterNoir" xml:space="preserve">
+    <value>ノワール</value>
+  </data>
+  <data name="FilterSepia" xml:space="preserve">
+    <value>セピア</value>
+  </data>
+  <data name="Spot" xml:space="preserve">
+    <value>スポット修正</value>
+  </data>
+  <data name="RedEye" xml:space="preserve">
+    <value>赤目</value>
+  </data>
+  <data name="SpotHint" xml:space="preserve">
+    <value>スポットをクリックするか、その上をなぞってください。</value>
+  </data>
+  <data name="RedEyeHint" xml:space="preserve">
+    <value>赤くなった瞳をそれぞれクリックしてください。</value>
+  </data>
+  <data name="BrushSize" xml:space="preserve">
+    <value>ブラシのサイズ</value>
+  </data>
+  <data name="Pen" xml:space="preserve">
+    <value>ペン</value>
+  </data>
+  <data name="Highlighter" xml:space="preserve">
+    <value>蛍光ペン</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>色</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>赤</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>オレンジ</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>黄</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>緑</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>青</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>紫</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>黒</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>白</value>
+  </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>PC</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>PC</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>ここには写真もフォルダーもありません。</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>このフォルダーを開けません。</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>フォルダー: {0}、写真と動画: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>タイムライン</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>スマートフォンからのインポート</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>インポート先フォルダー</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>各インポート内のサブフォルダー</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>インポートした写真を日付ごとに整理します。</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>年 (2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>月 (2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>日 (2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>バックグラウンド</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>スマートフォンを検出する</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock はサインイン時に起動して通知領域に常駐し、スマートフォンに新しい写真があるとお知らせします。</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>Windows で Photodock の起動がオフになっています。Windows のスタートアップ設定でオンにしてください。</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>スタートアップ設定を開く</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>バージョン情報</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>ログはこの PC にのみ保存されます。Photodock がデータを送信することはありません。</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>ログ フォルダーを開く</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>プライバシー ポリシー</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>ソース コード</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>オープンソース ライセンス</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>{1} 個中 {0} 個の項目を {2} にインポートしました</value>
+  </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>一部の項目をコピーできませんでした。デバイスとの接続を確認してください。</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>インポート先フォルダーにアクセスできませんでした。ドライブまたはネットワーク接続を確認してください。</value></data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>残りの項目はデバイスに残っており、新しい項目として表示されます。</value>
+  </data>
+  <data name="NextPhone" xml:space="preserve">
+    <value>{0} も接続されています。</value>
+  </data>
+  <data name="ShowPhotos" xml:space="preserve">
+    <value>写真を表示</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>インポートを中止しました。</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>デバイスで、インポートした項目の一部を削除できませんでした。</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>インポートを中止</value>
+  </data>
+  <data name="StoppingImport" xml:space="preserve">
+    <value>インポートを中止しています…</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>インポートを中止しますか?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>コピー済みの項目はインポート先フォルダーに残ります。</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>変更を保存できませんでした。システム ドライブの空き領域を確認してください。</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP の上限は 1 辺 {0} ピクセルです。小さいサイズか別の形式を選択してください。</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>スマートフォンの写真や動画を表示、編集、インポートできます。</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>不完全なコピーを削除しますか?</value>
+  </data>
+  <data name="UnfinishedText" xml:space="preserve">
+    <value>前回のインポートが中断されました。不完全なコピー: {0}
+
+{1}
+
+Photodock はデバイスから元のファイルを削除していません。</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>ごみ箱に移動</value>
+  </data>
+  <data name="StopScan" xml:space="preserve">
+    <value>検索を中止</value>
+  </data>
+  <data name="ScanUnreadable" xml:space="preserve">
+    <value>読み取れなかったデバイス上のファイルまたはフォルダー: {0}。ここには表示されません。</value>
+  </data>
+  <data name="ScanStopped" xml:space="preserve">
+    <value>検索を中止しました。</value>
+  </data>
+</root>

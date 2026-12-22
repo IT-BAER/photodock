@@ -9,7 +9,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 | Stack | WinUI 3 (Windows App SDK) + .NET 10, MSIX |
 | Min OS | Windows 11 only (10.0.22000+) |
 | Distribution | Microsoft Store (MSIX) only |
-| Language | German + English, follows Windows display language |
+| Language | English, German, Spanish, French, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Chinese (Simplified); follows Windows display language |
 | Theme | Follow Windows light/dark, Mica, Windows accent |
 | Telemetry | None; local crash log only |
 | Release | Everything in one v1.0 release (no public interim versions) |

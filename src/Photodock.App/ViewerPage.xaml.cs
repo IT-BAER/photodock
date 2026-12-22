@@ -198,7 +198,7 @@ public sealed partial class ViewerPage : Page
         Row("InfoExposure", ExposureText(d, culture));
         Row("InfoDimensions", d is { Width: { } w, Height: { } h } ? $"{w} × {h}" : null);
         Row("InfoDuration", d?.Duration is { } t ? t.ToString(t.TotalHours >= 1 ? @"h\:mm\:ss" : @"m\:ss", culture) : null);
-        Row("InfoSize", item.Size >= 1024 * 1024 ? string.Format(culture, "{0:N1} MB", item.Size / 1048576.0) : string.Format(culture, "{0:N0} KB", Math.Ceiling(item.Size / 1024.0)));
+        Row("InfoSize", item.Size >= 1024 * 1024 ? Strings.Format("SizeMegabytes", item.Size / 1048576.0) : Strings.Format("SizeKilobytes", Math.Ceiling(item.Size / 1024.0)));
         Row("InfoPosition", d is { Latitude: { } lat, Longitude: { } lon } ? PhotoFile.PositionText(lat, lon, CultureInfo.CurrentUICulture) : null);
         Row("InfoFolder", item.Folder);
     }

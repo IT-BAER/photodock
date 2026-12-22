@@ -1,0 +1,608 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="PhonesHeader.Content" xml:space="preserve">
+    <value>Устройства</value>
+  </data>
+  <data name="NoNew" xml:space="preserve">
+    <value>Новых фото нет</value>
+  </data>
+  <data name="NoItems" xml:space="preserve">
+    <value>Фото не найдены. Разблокируйте телефон и выберите «Передача файлов».</value>
+  </data>
+  <data name="Scanning" xml:space="preserve">
+    <value>Поиск фото и видео… Найдено: {0}</value>
+  </data>
+  <data name="Total" xml:space="preserve">
+    <value>Всего: {0}</value>
+  </data>
+  <data name="SelectAll" xml:space="preserve">
+    <value>Выбрать все ({0})</value>
+  </data>
+  <data name="SelectNew" xml:space="preserve">
+    <value>Выбрать новые ({0})</value>
+  </data>
+  <data name="ImportButton" xml:space="preserve">
+    <value>Импортировать ({0})</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Importing" xml:space="preserve">
+    <value>Импорт… {0} %</value>
+  </data>
+  <data name="ImportDone" xml:space="preserve">
+    <value>Импортировано в {1}: {0}</value>
+  </data>
+  <data name="ImportDeleted" xml:space="preserve">
+    <value>Удалено с устройства: {0}.</value>
+  </data>
+  <data name="OpenFolder" xml:space="preserve">
+    <value>Открыть папку</value>
+  </data>
+  <data name="ScanFailed" xml:space="preserve">
+    <value>Не удалось прочитать телефон</value>
+  </data>
+  <data name="ImportFailed" xml:space="preserve">
+    <value>Не удалось выполнить импорт</value>
+  </data>
+  <data name="Retry" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="ImportDialog.PrimaryButtonText" xml:space="preserve">
+    <value>Импортировать</value>
+  </data>
+  <data name="ImportDialog.CloseButtonText" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="DestinationLabel.Text" xml:space="preserve">
+    <value>Папка назначения</value>
+  </data>
+  <data name="ChangeFolder.Content" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="DeleteAfter" xml:space="preserve">
+    <value>Удалить элементы с «{0}» после импорта</value>
+  </data>
+  <data name="DeleteWarning.Title" xml:space="preserve">
+    <value>Удаление необратимо</value>
+  </data>
+  <data name="DeleteWarning.Message" xml:space="preserve">
+    <value>Импортированные элементы удаляются с устройства, и восстановить их там нельзя.</value>
+  </data>
+  <data name="DeleteSkipped" xml:space="preserve">
+    <value>С устройства ничего не удалено: импорт не завершён или не удалось проверить все копии.</value>
+  </data>
+  <data name="CatalogNav.Content" xml:space="preserve">
+    <value>Каталог</value>
+  </data>
+  <data name="Catalog" xml:space="preserve">
+    <value>Каталог</value>
+  </data>
+  <data name="FoldersHeader.Content" xml:space="preserve">
+    <value>Папки</value>
+  </data>
+  <data name="AddFolder.Content" xml:space="preserve">
+    <value>Добавить папку</value>
+  </data>
+  <data name="RemoveFolder" xml:space="preserve">
+    <value>Убрать из каталога</value>
+  </data>
+  <data name="SearchBox.PlaceholderText" xml:space="preserve">
+    <value>Поиск: имя, папка, дата, камера</value>
+  </data>
+  <data name="ItemCount" xml:space="preserve">
+    <value>Элементов: {0}</value>
+  </data>
+  <data name="Indexing.Text" xml:space="preserve">
+    <value>Индексирование папок…</value>
+  </data>
+  <data name="NoPhotos.Text" xml:space="preserve">
+    <value>Фото не найдены</value>
+  </data>
+  <data name="NoPhotosHint.Text" xml:space="preserve">
+    <value>Добавьте папку слева или измените поиск.</value>
+  </data>
+  <data name="CannotShow.Text" xml:space="preserve">
+    <value>Не удаётся показать этот файл.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="Previous" xml:space="preserve">
+    <value>Предыдущее</value>
+  </data>
+  <data name="Next" xml:space="preserve">
+    <value>Следующее</value>
+  </data>
+  <data name="FavoritesNav.Content" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="Favorites" xml:space="preserve">
+    <value>Избранное</value>
+  </data>
+  <data name="AlbumsNav.Content" xml:space="preserve">
+    <value>Альбомы</value>
+  </data>
+  <data name="NewAlbum" xml:space="preserve">
+    <value>Новый альбом</value>
+  </data>
+  <data name="DeleteAlbum" xml:space="preserve">
+    <value>Удалить альбом</value>
+  </data>
+  <data name="DeleteAlbumText" xml:space="preserve">
+    <value>Альбом «{0}» (элементов: {1}) будет удалён. Фото останутся.</value>
+  </data>
+  <data name="AlbumNameTaken" xml:space="preserve">
+    <value>Введите имя, которого нет у других альбомов.</value>
+  </data>
+  <data name="AddToAlbum" xml:space="preserve">
+    <value>Добавить в альбом</value>
+  </data>
+  <data name="RemoveFromAlbum" xml:space="preserve">
+    <value>Убрать из альбома</value>
+  </data>
+  <data name="AddFavorite" xml:space="preserve">
+    <value>Добавить в избранное</value>
+  </data>
+  <data name="RemoveFavorite" xml:space="preserve">
+    <value>Убрать из избранного</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Поделиться</value>
+  </data>
+  <data name="Rename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="ShowInExplorer" xml:space="preserve">
+    <value>Показать в Проводнике</value>
+  </data>
+  <data name="SetWallpaper" xml:space="preserve">
+    <value>Сделать фоном рабочего стола</value>
+  </data>
+  <data name="DeleteTitle" xml:space="preserve">
+    <value>Переместить в корзину?</value>
+  </data>
+  <data name="DeleteOne" xml:space="preserve">
+    <value>«{0}» будет удалён с этого компьютера.</value>
+  </data>
+  <data name="DeleteMany" xml:space="preserve">
+    <value>Будет удалено с этого компьютера: {0}.</value>
+  </data>
+  <data name="NameExists" xml:space="preserve">
+    <value>Файл с таким именем уже существует.</value>
+  </data>
+  <data name="NameInvalid" xml:space="preserve">
+    <value>Это имя недопустимо.</value>
+  </data>
+  <data name="ActionFailed" xml:space="preserve">
+    <value>Не получилось</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="Close" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Name" xml:space="preserve">
+    <value>Имя</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Другие действия</value>
+  </data>
+  <data name="Slideshow" xml:space="preserve">
+    <value>Слайд-шоу</value>
+  </data>
+  <data name="Info" xml:space="preserve">
+    <value>Сведения</value>
+  </data>
+  <data name="Select" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="SelectedCount" xml:space="preserve">
+    <value>Выбрано: {0}</value>
+  </data>
+  <data name="InfoDate" xml:space="preserve">
+    <value>Снято</value>
+  </data>
+  <data name="InfoCamera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="InfoExposure" xml:space="preserve">
+    <value>Экспозиция</value>
+  </data>
+  <data name="InfoDimensions" xml:space="preserve">
+    <value>Размеры</value>
+  </data>
+  <data name="InfoDuration" xml:space="preserve">
+    <value>Длительность</value>
+  </data>
+  <data name="InfoSize" xml:space="preserve">
+    <value>Размер</value>
+  </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} КБ</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} МБ</value></data>
+  <data name="InfoPosition" xml:space="preserve">
+    <value>Место съёмки</value>
+  </data>
+  <data name="InfoFolder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Изменить</value>
+  </data>
+  <data name="Undo" xml:space="preserve">
+    <value>Отменить</value>
+  </data>
+  <data name="Redo" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="SaveCopy" xml:space="preserve">
+    <value>Сохранить копию</value>
+  </data>
+  <data name="Overwrite" xml:space="preserve">
+    <value>Заменить оригинал</value>
+  </data>
+  <data name="OverwriteTitle" xml:space="preserve">
+    <value>Заменить оригинал?</value>
+  </data>
+  <data name="OverwriteText" xml:space="preserve">
+    <value>Файл «{0}» будет заменён изменённой версией. В ней нет данных HDR и видео из живого фото; в файлах PNG и WebP теряются также данные камеры и места съёмки. Оригинал попадёт в корзину.</value>
+  </data>
+  <data name="EditedSuffix" xml:space="preserve">
+    <value>изменено</value>
+  </data>
+  <data name="Export" xml:space="preserve">
+    <value>Экспорт</value>
+  </data>
+  <data name="Exported" xml:space="preserve">
+    <value>Экспортировано: {0}</value>
+  </data>
+  <data name="Format" xml:space="preserve">
+    <value>Формат</value>
+  </data>
+  <data name="Quality" xml:space="preserve">
+    <value>Качество</value>
+  </data>
+  <data name="SizeOriginal" xml:space="preserve">
+    <value>Исходный ({0} × {1})</value>
+  </data>
+  <data name="DiscardTitle" xml:space="preserve">
+    <value>Выйти без сохранения изменений?</value>
+  </data>
+  <data name="DiscardText" xml:space="preserve">
+    <value>Изменения в «{0}» не сохранены.</value>
+  </data>
+  <data name="Discard" xml:space="preserve">
+    <value>Не сохранять</value>
+  </data>
+  <data name="CropTab" xml:space="preserve">
+    <value>Обрезка и поворот</value>
+  </data>
+  <data name="AdjustTab" xml:space="preserve">
+    <value>Коррекция</value>
+  </data>
+  <data name="FilterTab" xml:space="preserve">
+    <value>Фильтры</value>
+  </data>
+  <data name="RetouchTab" xml:space="preserve">
+    <value>Ретушь</value>
+  </data>
+  <data name="MarkupTab" xml:space="preserve">
+    <value>Разметка</value>
+  </data>
+  <data name="RotateLeft" xml:space="preserve">
+    <value>Повернуть влево</value>
+  </data>
+  <data name="RotateRight" xml:space="preserve">
+    <value>Повернуть вправо</value>
+  </data>
+  <data name="FlipHorizontal" xml:space="preserve">
+    <value>Отразить по горизонтали</value>
+  </data>
+  <data name="FlipVertical" xml:space="preserve">
+    <value>Отразить по вертикали</value>
+  </data>
+  <data name="Ratio" xml:space="preserve">
+    <value>Пропорции</value>
+  </data>
+  <data name="RatioFree" xml:space="preserve">
+    <value>Свободно</value>
+  </data>
+  <data name="RatioOriginal" xml:space="preserve">
+    <value>Исходные</value>
+  </data>
+  <data name="Straighten" xml:space="preserve">
+    <value>Выравнивание</value>
+  </data>
+  <data name="Reset" xml:space="preserve">
+    <value>Сбросить</value>
+  </data>
+  <data name="CropMove" xml:space="preserve">
+    <value>Переместить рамку обрезки</value>
+  </data>
+  <data name="CropLeft" xml:space="preserve">
+    <value>Левый край</value>
+  </data>
+  <data name="CropTop" xml:space="preserve">
+    <value>Верхний край</value>
+  </data>
+  <data name="CropRight" xml:space="preserve">
+    <value>Правый край</value>
+  </data>
+  <data name="CropBottom" xml:space="preserve">
+    <value>Нижний край</value>
+  </data>
+  <data name="CropTopLeft" xml:space="preserve">
+    <value>Левый верхний угол</value>
+  </data>
+  <data name="CropTopRight" xml:space="preserve">
+    <value>Правый верхний угол</value>
+  </data>
+  <data name="CropBottomLeft" xml:space="preserve">
+    <value>Левый нижний угол</value>
+  </data>
+  <data name="CropBottomRight" xml:space="preserve">
+    <value>Правый нижний угол</value>
+  </data>
+  <data name="Brightness" xml:space="preserve">
+    <value>Яркость</value>
+  </data>
+  <data name="Exposure" xml:space="preserve">
+    <value>Экспозиция</value>
+  </data>
+  <data name="Contrast" xml:space="preserve">
+    <value>Контрастность</value>
+  </data>
+  <data name="Highlights" xml:space="preserve">
+    <value>Светлые участки</value>
+  </data>
+  <data name="Shadows" xml:space="preserve">
+    <value>Тени</value>
+  </data>
+  <data name="Saturation" xml:space="preserve">
+    <value>Насыщенность</value>
+  </data>
+  <data name="Warmth" xml:space="preserve">
+    <value>Теплота</value>
+  </data>
+  <data name="Tint" xml:space="preserve">
+    <value>Оттенок</value>
+  </data>
+  <data name="Vignette" xml:space="preserve">
+    <value>Виньетка</value>
+  </data>
+  <data name="FilterNone" xml:space="preserve">
+    <value>Оригинал</value>
+  </data>
+  <data name="FilterVivid" xml:space="preserve">
+    <value>Яркий</value>
+  </data>
+  <data name="FilterWarm" xml:space="preserve">
+    <value>Тёплый</value>
+  </data>
+  <data name="FilterCool" xml:space="preserve">
+    <value>Холодный</value>
+  </data>
+  <data name="FilterFaded" xml:space="preserve">
+    <value>Выцветший</value>
+  </data>
+  <data name="FilterBlackWhite" xml:space="preserve">
+    <value>Чёрно-белый</value>
+  </data>
+  <data name="FilterNoir" xml:space="preserve">
+    <value>Нуар</value>
+  </data>
+  <data name="FilterSepia" xml:space="preserve">
+    <value>Сепия</value>
+  </data>
+  <data name="Spot" xml:space="preserve">
+    <value>Удаление пятен</value>
+  </data>
+  <data name="RedEye" xml:space="preserve">
+    <value>Красные глаза</value>
+  </data>
+  <data name="SpotHint" xml:space="preserve">
+    <value>Щёлкните пятно или закрасьте его.</value>
+  </data>
+  <data name="RedEyeHint" xml:space="preserve">
+    <value>Щёлкните каждый красный зрачок.</value>
+  </data>
+  <data name="BrushSize" xml:space="preserve">
+    <value>Размер кисти</value>
+  </data>
+  <data name="Pen" xml:space="preserve">
+    <value>Перо</value>
+  </data>
+  <data name="Highlighter" xml:space="preserve">
+    <value>Маркер</value>
+  </data>
+  <data name="Color" xml:space="preserve">
+    <value>Цвет</value>
+  </data>
+  <data name="ColorRed" xml:space="preserve">
+    <value>Красный</value>
+  </data>
+  <data name="ColorOrange" xml:space="preserve">
+    <value>Оранжевый</value>
+  </data>
+  <data name="ColorYellow" xml:space="preserve">
+    <value>Жёлтый</value>
+  </data>
+  <data name="ColorGreen" xml:space="preserve">
+    <value>Зелёный</value>
+  </data>
+  <data name="ColorBlue" xml:space="preserve">
+    <value>Синий</value>
+  </data>
+  <data name="ColorPurple" xml:space="preserve">
+    <value>Фиолетовый</value>
+  </data>
+  <data name="ColorBlack" xml:space="preserve">
+    <value>Чёрный</value>
+  </data>
+  <data name="ColorWhite" xml:space="preserve">
+    <value>Белый</value>
+  </data>
+  <data name="ThisPcNav.Content" xml:space="preserve">
+    <value>Этот компьютер</value>
+  </data>
+  <data name="ThisPc" xml:space="preserve">
+    <value>Этот компьютер</value>
+  </data>
+  <data name="FolderEmpty" xml:space="preserve">
+    <value>Здесь нет фото и папок.</value>
+  </data>
+  <data name="FolderFailed" xml:space="preserve">
+    <value>Не удаётся открыть эту папку.</value>
+  </data>
+  <data name="FolderCount" xml:space="preserve">
+    <value>Папок: {0}, фото и видео: {1}</value>
+  </data>
+  <data name="Timeline" xml:space="preserve">
+    <value>Временная шкала</value>
+  </data>
+  <data name="SettingsTitle.Text" xml:space="preserve">
+    <value>Параметры</value>
+  </data>
+  <data name="SettingsImport.Text" xml:space="preserve">
+    <value>Импорт с телефонов</value>
+  </data>
+  <data name="SettingsImportFolder.Text" xml:space="preserve">
+    <value>Папка импорта</value>
+  </data>
+  <data name="SettingsDateFolders.Text" xml:space="preserve">
+    <value>Подпапки в каждом импорте</value>
+  </data>
+  <data name="SettingsDateFoldersHint.Text" xml:space="preserve">
+    <value>Распределяет фото импорта по датам.</value>
+  </data>
+  <data name="DateFoldersNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="DateFoldersYear" xml:space="preserve">
+    <value>Год (2026)</value>
+  </data>
+  <data name="DateFoldersYearMonth" xml:space="preserve">
+    <value>Месяц (2026-12)</value>
+  </data>
+  <data name="DateFoldersYearMonthDay" xml:space="preserve">
+    <value>День (2026-12-21)</value>
+  </data>
+  <data name="SettingsBackground.Text" xml:space="preserve">
+    <value>Фоновый режим</value>
+  </data>
+  <data name="SettingsAgent.Text" xml:space="preserve">
+    <value>Отслеживать подключение телефонов</value>
+  </data>
+  <data name="SettingsAgentHint.Text" xml:space="preserve">
+    <value>Photodock запускается при входе в систему, остаётся в области уведомлений и сообщает о новых фото на телефоне.</value>
+  </data>
+  <data name="SettingsAgentBlocked.Message" xml:space="preserve">
+    <value>Windows отключила запуск Photodock. Включите его в параметрах автозагрузки Windows.</value>
+  </data>
+  <data name="SettingsOpenStartup.Content" xml:space="preserve">
+    <value>Открыть параметры автозагрузки</value>
+  </data>
+  <data name="SettingsAbout.Text" xml:space="preserve">
+    <value>О программе</value>
+  </data>
+  <data name="SettingsLogsHint.Text" xml:space="preserve">
+    <value>Журналы остаются на этом компьютере. Photodock не отправляет данные.</value>
+  </data>
+  <data name="SettingsOpenLogs.Content" xml:space="preserve">
+    <value>Открыть папку журналов</value>
+  </data>
+  <data name="PrivacyLink.Content" xml:space="preserve">
+    <value>Политика конфиденциальности</value>
+  </data>
+  <data name="SourceLink.Content" xml:space="preserve">
+    <value>Исходный код</value>
+  </data>
+  <data name="LicensesLink.Content" xml:space="preserve">
+    <value>Лицензии открытого ПО</value>
+  </data>
+  <data name="ImportPartly" xml:space="preserve">
+    <value>Импортировано в {2}: {0} из {1}</value>
+  </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>Некоторые элементы не удалось скопировать. Проверьте подключение устройства.</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>Папка импорта была недоступна. Проверьте диск или сетевое подключение.</value></data>
+  <data name="ImportRest" xml:space="preserve">
+    <value>Остальные элементы остались на устройстве и отображаются как новые.</value>
+  </data>
+  <data name="NextPhone" xml:space="preserve">
+    <value>Устройство {0} тоже подключено.</value>
+  </data>
+  <data name="ShowPhotos" xml:space="preserve">
+    <value>Показать фото</value>
+  </data>
+  <data name="ImportStopped" xml:space="preserve">
+    <value>Импорт остановлен.</value>
+  </data>
+  <data name="DeleteFailed" xml:space="preserve">
+    <value>Устройство удалило не все импортированные элементы.</value>
+  </data>
+  <data name="StopImport" xml:space="preserve">
+    <value>Остановить импорт</value>
+  </data>
+  <data name="StoppingImport" xml:space="preserve">
+    <value>Остановка импорта…</value>
+  </data>
+  <data name="StopImportTitle" xml:space="preserve">
+    <value>Остановить импорт?</value>
+  </data>
+  <data name="StopImportText" xml:space="preserve">
+    <value>Уже скопированные элементы останутся в папке импорта.</value>
+  </data>
+  <data name="NotSaved" xml:space="preserve">
+    <value>Не удалось сохранить изменение. Проверьте свободное место на системном диске.</value>
+  </data>
+  <data name="WebPTooLarge" xml:space="preserve">
+    <value>WebP допускает не более {0} пикселей по каждой стороне. Выберите меньший размер или другой формат.</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>Просмотр, правка и импорт фото и видео с телефона.</value>
+  </data>
+  <data name="UnfinishedTitle" xml:space="preserve">
+    <value>Удалить незавершённые копии?</value>
+  </data>
+  <data name="UnfinishedText" xml:space="preserve">
+    <value>Последний импорт был прерван. Незавершённых копий: {0}
+
+{1}
+
+Photodock не удалял оригиналы с устройства.</value>
+  </data>
+  <data name="MoveToRecycleBin" xml:space="preserve">
+    <value>Переместить в корзину</value>
+  </data>
+  <data name="StopScan" xml:space="preserve">
+    <value>Остановить поиск</value>
+  </data>
+  <data name="ScanUnreadable" xml:space="preserve">
+    <value>Файлы или папки на устройстве, которые не удалось прочитать: {0}. Здесь их нет.</value>
+  </data>
+  <data name="ScanStopped" xml:space="preserve">
+    <value>Поиск остановлен.</value>
+  </data>
+</root>

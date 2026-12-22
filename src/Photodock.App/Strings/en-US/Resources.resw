@@ -240,6 +240,8 @@
   <data name="InfoSize" xml:space="preserve">
     <value>Size</value>
   </data>
+  <data name="SizeKilobytes" xml:space="preserve"><value>{0:N0} KB</value></data>
+  <data name="SizeMegabytes" xml:space="preserve"><value>{0:N1} MB</value></data>
   <data name="InfoPosition" xml:space="preserve">
     <value>Location</value>
   </data>
@@ -543,6 +545,8 @@
   <data name="ImportPartly" xml:space="preserve">
     <value>{0} of {1} items imported to {2}</value>
   </data>
+  <data name="ImportIncomplete" xml:space="preserve"><value>Some items could not be copied. Check the connection to the device.</value></data>
+  <data name="ImportTargetGone" xml:space="preserve"><value>The import folder was not reachable. Check the drive or the network connection.</value></data>
   <data name="ImportRest" xml:space="preserve">
     <value>The other items are still on the device and show as new.</value>
   </data>
