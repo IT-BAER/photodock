@@ -35,11 +35,11 @@ public partial class App : Application
         set => Save(() => Catalog.SetSetting("date_folders", value.ToString()));
     }
 
-    /// <summary>Replace imported HEIC photos with JPEG files.</summary>
-    public static bool ConvertHeic
+    /// <summary>Explain on the import page how a phone sends JPEG instead of HEIC.</summary>
+    public static bool ShowFormatHint
     {
-        get => Catalog.GetSetting("convert_heic") != "off";
-        set => Save(() => Catalog.SetSetting("convert_heic", value ? "on" : "off"));
+        get => Catalog.GetSetting("format_hint") != "off";
+        set => Save(() => Catalog.SetSetting("format_hint", value ? "on" : "off"));
     }
 
     public static MainWindow? Window { get; private set; }

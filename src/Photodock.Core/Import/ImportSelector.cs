@@ -2,10 +2,10 @@ namespace Photodock.Core.Import;
 
 public static class ImportSelector
 {
-    /// <summary>True when the photo, or a RAW file or video that belongs to it, was not imported from this device before.</summary>
+    /// <summary>True when the photo, or a RAW file or video that belongs to it, was not imported from this device before, converted or not.</summary>
     /// <param name="parts">All files of one photo, the shown one first.</param>
     public static bool IsNew(IReadOnlyList<ImportItemKey> parts, ImportedRecord record, string deviceId) =>
-        parts.Where((p, i) => i == 0 || PhoneFiles.IsMedia(p.Name)).Any(p => !record.Contains(deviceId, p));
+        parts.Where((p, i) => i == 0 || PhoneFiles.IsMedia(p.Name)).Any(p => !record.Contains(deviceId, p) && !ConvertedCopy.OtherForms(p).Any(o => record.Contains(deviceId, o)));
 
     /// <summary>The <paramref name="photos"/> of which every file is complete among <paramref name="copies"/>.</summary>
     /// <param name="photos">All files of each photo.</param>

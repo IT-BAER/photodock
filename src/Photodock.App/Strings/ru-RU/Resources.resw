@@ -605,16 +605,70 @@ Photodock не удалял оригиналы с устройства.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>Поиск остановлен.</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>Преобразовывать фото HEIC в JPEG</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>Телефон может отправлять фото в JPEG</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>JPEG открывается в любой программе. Файл HEIC удаляется после преобразования. Живые фото теряют короткое видео.</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>Многие программы не открывают фото HEIC и видео HEVC. Этот телефон может преобразовать их при импорте:</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>Преобразование фото {0} из {1} …</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>Многие программы не открывают фото HEIC и видео HEVC. Этот телефон может сохранять фото в JPEG, а видео в H.264:</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>Фото, оставшиеся в формате HEIC: {0}.</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>Проведите вниз от верхнего края экрана телефона и нажмите:</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>Выберите:</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>Включите:</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>Разблокируйте телефон, если он попросит. Затем нажмите «{0}» в Photodock.</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>Нет такого переключателя? Отключите «{0}» в настройках приложения камеры. Это действует для новых фото.</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>Откройте настройки телефона и выберите:</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>Откройте настройки приложения камеры и отключите:</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>Высокая эффективность (HEIF, HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>Это действует для новых фото и видео.</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>Больше не показывать</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>USB для передачи файлов</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>Передача файлов/Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>Конвертация фото и видео</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>Сжатие фото</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>Камера</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>Форматы</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>Наиболее совместимый</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>Подсказка для фото HEIC</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>Показывает, как настроить телефон на отправку фото JPEG и видео H.264, которые открывает любая программа.</value>
   </data>
 </root>

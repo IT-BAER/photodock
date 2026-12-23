@@ -76,15 +76,15 @@
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel VerticalAlignment="Center">
-                        <TextBlock x:Uid="SettingsHeic" />
-                        <TextBlock x:Uid="SettingsHeicHint" Style="{StaticResource Hint}" />
+                        <TextBlock x:Uid="SettingsFormatHint" />
+                        <TextBlock x:Uid="SettingsFormatHintText" Style="{StaticResource Hint}" />
                     </StackPanel>
                     <ToggleSwitch
-                        x:Name="HeicSwitch"
+                        x:Name="FormatHintSwitch"
                         Grid.Column="1"
                         MinWidth="0"
                         VerticalAlignment="Center"
-                        Toggled="Heic_Toggled" />
+                        Toggled="FormatHint_Toggled" />
                 </Grid>
 
                 <TextBlock x:Uid="SettingsBackground" Style="{StaticResource Section}" />

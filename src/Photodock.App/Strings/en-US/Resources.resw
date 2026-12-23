@@ -605,16 +605,70 @@ Photodock has not deleted the originals from the device.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>The search was stopped.</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>Convert HEIC photos to JPEG</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>The phone can send JPEG photos</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>Every program can open JPEG. The HEIC file is deleted after the conversion. A motion photo loses its short video.</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>Many programs cannot open HEIC photos and HEVC videos. This phone can convert them during the import:</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>Converting photo {0} of {1} …</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>Many programs cannot open HEIC photos and HEVC videos. This phone can save JPEG photos and H.264 videos instead:</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>Photos that stay in HEIC format: {0}.</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>Swipe down from the top of the phone screen and tap:</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>Choose:</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>Turn on:</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>Unlock the phone if it asks for it. Then click “{0}” in Photodock.</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>No such switch? Turn off “{0}” in the settings of the camera app. This applies to new photos.</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>Open the settings of the phone and choose:</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>Open the settings of the camera app and turn off:</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>High efficiency (HEIF, HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>This applies to new photos and videos.</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>Don’t show again</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>USB for file transfer</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>Transferring files / Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>Convert images and videos</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>High efficiency pictures</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>Camera</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>Formats</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>Most Compatible</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>Tip for HEIC photos</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>Shows how the phone sends JPEG photos and H.264 videos, which every program can open.</value>
   </data>
 </root>

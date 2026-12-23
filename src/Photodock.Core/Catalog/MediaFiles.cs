@@ -17,5 +17,7 @@ public static class MediaFiles
 
     public static bool IsVideo(string path) => Videos.Contains(Path.GetExtension(path));
 
+    public static bool IsHeif(string path) => Path.GetExtension(path).ToLowerInvariant() is ".heic" or ".heif" or ".hif";
+
     public static bool IsCloudOnly(FileAttributes attributes) => (attributes & CloudOnlyBits) != 0;
 }

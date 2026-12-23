@@ -605,16 +605,70 @@ Photodock hat die Originale nicht vom Gerät gelöscht.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>Die Suche wurde angehalten.</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>HEIC-Fotos in JPEG umwandeln</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>Das Handy kann JPEG-Fotos senden</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>JPEG lässt sich in jedem Programm öffnen. Die HEIC-Datei wird nach dem Umwandeln gelöscht. Bewegte Fotos verlieren ihr kurzes Video.</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>Viele Programme können HEIC-Fotos und HEVC-Videos nicht öffnen. Dieses Handy kann sie beim Import umwandeln:</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>Foto {0} von {1} wird umgewandelt …</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>Viele Programme können HEIC-Fotos und HEVC-Videos nicht öffnen. Dieses Handy kann stattdessen JPEG-Fotos und H.264-Videos speichern:</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>Fotos, die im HEIC-Format bleiben: {0}.</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>Wische auf dem Handy von oben nach unten und tippe auf:</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>Wähle:</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>Schalte ein:</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>Entsperre das Handy, wenn es danach fragt. Klicke dann in Photodock auf „{0}“.</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>Kein solcher Schalter? Schalte in den Einstellungen der Kamera-App „{0}“ aus. Das gilt für neue Fotos.</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>Öffne die Einstellungen des Handys und wähle:</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>Öffne die Einstellungen der Kamera-App und schalte aus:</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>Hohe Effizienz (HEIF, HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>Das gilt für neue Fotos und Videos.</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>Nicht mehr anzeigen</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>USB zur Dateiübertragung</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>Übertragen von Dateien / Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>Bilder und Videos konvertieren</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>HEIF-Bilder</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>Kamera</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>Formate</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>Maximale Kompatibilität</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>Tipp für HEIC-Fotos</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>Zeigt, wie das Handy JPEG-Fotos und H.264-Videos sendet, die jedes Programm öffnen kann.</value>
   </data>
 </root>

@@ -2,11 +2,17 @@ using System.Collections.Concurrent;
 
 namespace Photodock.Core.Import;
 
-/// <summary>Which copies of one import are on the disk itself, so that a power loss cannot damage them. Each file is flushed once.</summary>
+/// <summary>Which copies of one import are complete and on the disk itself, so that a power loss cannot damage them. Each file is flushed once.</summary>
+/// <remarks>Only for copies that already have their listed size.</remarks>
 public sealed class CopyFlushes
 {
-    // False: the place of this copy does not allow a flush.
+    // False: the copy counts, but its original must stay. Its place does not allow a flush, or the picture has no end.
     private readonly ConcurrentDictionary<string, bool> _copies = new(StringComparer.OrdinalIgnoreCase);
+
+    private readonly ConcurrentDictionary<string, bool> _cut = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>Copies that Windows ended too early, see <see cref="ConvertedCopy"/>.</summary>
+    public IEnumerable<string> Cut => _cut.Keys;
 
     public IEnumerable<string> Flushed => _copies.Where(c => c.Value).Select(c => c.Key);
 
@@ -15,10 +21,16 @@ public sealed class CopyFlushes
     public bool Flush(string path, int attempts)
     {
         if (_copies.TryGetValue(path, out var flushed) && flushed) return true;
+        if (_cut.ContainsKey(path)) return false;
         try
         {
+            if (ConvertedCopy.CompleteLength(path, path, (ulong)new FileInfo(path).Length) is null)
+            {
+                _cut[path] = true;
+                return false;
+            }
             ImportVerifier.FlushToDisk(path, attempts);
-            return _copies[path] = true;
+            return _copies[path] = !ConvertedCopy.IsIncomplete(path);
         }
         catch (Exception e)
         {

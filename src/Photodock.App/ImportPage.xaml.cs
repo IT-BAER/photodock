@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Navigation;
+using Photodock.Core.Catalog;
 using Photodock.Core.Import;
 using Photodock.Device;
 
@@ -28,6 +29,7 @@ public sealed partial class ImportPage : Page
     public bool IsImporting { get; private set; }
 
     private bool _showsProblem;
+    private bool _hintClosed;
 
     public string? PhoneId => _phone?.Id;
 
@@ -59,12 +61,14 @@ public sealed partial class ImportPage : Page
     {
         _cts.Cancel();
         _dialog?.Hide();
+        FormatHint.IsOpen = false;
         _scan?.Dispose();
         _scan = null;
     }
 
     private async Task ScanAsync()
     {
+        FormatHint.IsOpen = false;
         SetBusy(true);
         _scan?.Dispose();
         _scan = null;
@@ -128,6 +132,7 @@ public sealed partial class ImportPage : Page
         Gallery.ItemsSource = Groups.View;
         SetBusy(false);
         SelectNew();
+        if (_tiles.Any(t => t.Item.IsNew && MediaFiles.IsHeif(t.Item.Key.Name))) ShowFormatHint();
         if (_scan.Unreadable == 0) return;
         Status.Severity = InfoBarSeverity.Warning;
         Status.Title = Strings.Format("ScanUnreadable", _scan.Unreadable);
@@ -239,6 +244,7 @@ public sealed partial class ImportPage : Page
     {
         _showsProblem = false;
         OfferPhone(null);
+        FormatHint.IsOpen = false;
         SetBusy(true);
         Progress.IsIndeterminate = false;
         Progress.Value = 0;
@@ -251,14 +257,14 @@ public sealed partial class ImportPage : Page
         });
 
         ImportOutcome outcome;
-        var keptHeic = 0;
+        var isUnusualFormat = false;
         _import = CancellationTokenSource.CreateLinkedTokenSource(_cts.Token);
         ShowStopButton("StopImport");
         App.Window!.SetPaneVisible(false);
         try
         {
             outcome = await scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _import.Token);
-            keptHeic = await ConvertAsync(outcome, _import.Token);
+            isUnusualFormat = await Task.Run(() => outcome.Copies.Any(c => MediaFiles.IsHeif(c) || VideoFormat.IsHevc(c)));
         }
         catch (Exception ex)
         {
@@ -279,33 +285,27 @@ public sealed partial class ImportPage : Page
         if (!_cts.IsCancellationRequested && outcome.OpenNote is { } note) await PhotoActions.OfferUnfinishedAsync(XamlRoot, note);
         await ScanAsync();
         if (_cts.IsCancellationRequested) return;
-        ShowOutcome(outcome, keptHeic);
+        ShowOutcome(outcome);
+        if (isUnusualFormat) ShowFormatHint();
     }
 
-    /// <returns>Number of photos that stay HEIC although they should be converted.</returns>
-    private async Task<int> ConvertAsync(ImportOutcome outcome, CancellationToken ct)
+    /// <summary>Explains how the phone sends JPEG photos and H.264 videos, until the user closes it.</summary>
+    private void ShowFormatHint()
     {
-        if (!IsConversionOn()) return 0;
-        var photos = HeicImport.WithoutJpeg(outcome.Copies);
-        var kept = outcome.Copies.Count(HeicImport.IsHeic) - photos.Count;
-        if (photos.Count == 0) return kept;
-        void Show(int done)
-        {
-            if (ct.IsCancellationRequested) return;
-            Progress.Value = 100.0 * done / photos.Count;
-            ProgressText.Text = Strings.Format("Converting", Math.Min(done + 1, photos.Count), photos.Count);
-        }
-        Show(0);
-        var progress = new Progress<int>(Show);
-        return kept + await Task.Run(() => HeicImport.Replace(photos, outcome.DestinationFolder, App.ImportedRecord, progress, ct));
+        if (_hintClosed || FormatHint.IsOpen || !IsHintOn()) return;
+        FormatHint.Title = Strings.Get("HintTitle");
+        FormatHint.Subtitle = Strings.Get(_phone!.Maker == PhoneMaker.Samsung ? "HintConverts" : "HintSaves");
+        FormatHint.ActionButtonContent = Strings.Get("HintNever");
+        FormatHint.Content = new FormatSteps(_phone.Maker);
+        FormatHint.IsOpen = true;
     }
 
-    /// <summary>The photos are already copied: a setting that cannot be read must not look like a failed import.</summary>
-    private static bool IsConversionOn()
+    /// <summary>A setting that cannot be read must not look like a failed scan or import.</summary>
+    private static bool IsHintOn()
     {
         try
         {
-            return App.ConvertHeic;
+            return App.ShowFormatHint;
         }
         catch (Exception)
         {
@@ -313,7 +313,15 @@ public sealed partial class ImportPage : Page
         }
     }
 
-    private void ShowOutcome(ImportOutcome outcome, int keptHeic)
+    private void FormatHint_CloseButtonClick(TeachingTip sender, object args) => _hintClosed = true;
+
+    private void FormatHint_ActionButtonClick(TeachingTip sender, object args)
+    {
+        App.ShowFormatHint = false;
+        sender.IsOpen = false;
+    }
+
+    private void ShowOutcome(ImportOutcome outcome)
     {
         var notes = new List<string>();
         if (outcome.Error is OperationCanceledException) notes.Add(Strings.Get("ImportStopped"));
@@ -325,7 +333,6 @@ public sealed partial class ImportPage : Page
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
         if (_scan is { Unreadable: > 0 } scan) notes.Add(Strings.Format("ScanUnreadable", scan.Unreadable));
-        if (keptHeic > 0) notes.Add(Strings.Format("HeicKept", keptHeic));
         var complete = notes.Count == 0 && outcome.Error is null;
         _showsProblem = !complete;
         if (outcome.Deleted > 0) notes.Add(Strings.Format("ImportDeleted", outcome.Deleted));

@@ -31,7 +31,8 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 - Import gallery like the reference: Total N, "Alle auswählen (N)", "Neue auswählen (N)", "Keine neuen Fotos".
 - Import dialog: "N Elemente importieren", destination folder (confirm/change), checkbox "Elemente nach dem Import von <Gerät> löschen" (off by default; deletes only copied and verified items, with a permanent-delete warning).
 - Destination default like the reference: Pictures\YYYY-MM-DD NNN per import; user can change root and structure (none / year / year-month / year-month-day).
-- HEIC photos become JPEG files (setting, on by default): own decoder in Photodock.Core, quality 95, Exif data, XMP metadata and colour profile are kept, the HEIC on the PC is deleted after the JPEG was read back. HDR brightness, the depth data of a portrait photo and the video of a motion photo are lost. A photo that a JPEG cannot hold correctly (HDR only, transparent, several pictures, also the photo without blur in a Samsung portrait, unknown colours), that no test covers, or that the phone also saved as JPEG stays HEIC, and the result message counts it.
+- HEIC photos and HEVC videos are copied as they are. A popup on the import page (setting, on by default) shows with a drawn phone where to set the phone to JPEG and H.264: Samsung converts during the transfer ("Convert images and videos" in the USB settings), iPhones and other phones save new photos that way. Photodock has no decoder of its own.
+- Files that the phone converts during the transfer have an estimated size in the list (JPEG 3 times the HEIF size, video 2 times). They are copied file by file and count only when the picture or video is complete.
 - "Already imported" record: per device ID, key = file name + size + date taken (own SQLite table; Windows' SelectNew mode fails on this PC with E_INVALIDARG).
 
 ### Editor (save as copy by default; split button offers overwrite)

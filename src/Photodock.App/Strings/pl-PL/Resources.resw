@@ -605,16 +605,70 @@ Photodock nie usunął oryginałów z urządzenia.</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>Wyszukiwanie zostało zatrzymane.</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>Konwertuj zdjęcia HEIC na JPEG</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>Telefon może wysyłać zdjęcia JPEG</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>Każdy program otwiera pliki JPEG. Plik HEIC jest usuwany po konwersji. Ruchome zdjęcia tracą krótki film.</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>Wiele programów nie otwiera zdjęć HEIC i filmów HEVC. Ten telefon może je przekonwertować podczas importu:</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>Konwertowanie zdjęcia {0} z {1} …</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>Wiele programów nie otwiera zdjęć HEIC i filmów HEVC. Ten telefon może zapisywać zdjęcia JPEG i filmy H.264:</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>Zdjęcia, które pozostają w formacie HEIC: {0}.</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>Przesuń palcem w dół od górnej krawędzi ekranu telefonu i dotknij:</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>Wybierz:</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>Włącz:</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>Odblokuj telefon, jeśli o to poprosi. Następnie kliknij „{0}” w Photodock.</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>Nie ma takiego przełącznika? Wyłącz „{0}” w ustawieniach aplikacji aparatu. Dotyczy to nowych zdjęć.</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>Otwórz ustawienia telefonu i wybierz:</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>Otwórz ustawienia aplikacji aparatu i wyłącz:</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>Wysoka wydajność (HEIF, HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>Dotyczy to nowych zdjęć i filmów.</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>Nie pokazuj ponownie</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>USB do przesyłania plików</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>Przesyłanie plików / Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>Konwertuj obrazy i wideo</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>Obrazy o wysokiej wydajności</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>Aparat</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>Formaty</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>Najbardziej zgodne</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>Wskazówka dotycząca zdjęć HEIC</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>Pokazuje, jak telefon wysyła zdjęcia JPEG i filmy H.264, które otwiera każdy program.</value>
   </data>
 </root>

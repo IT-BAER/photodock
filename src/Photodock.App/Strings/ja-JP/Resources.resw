@@ -605,16 +605,70 @@ Photodock はデバイスから元のファイルを削除していません。<
   <data name="ScanStopped" xml:space="preserve">
     <value>検索を中止しました。</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>HEIC 写真を JPEG に変換する</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>スマートフォンは JPEG の写真を送信できます</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>JPEG はどのアプリでも開けます。変換後に HEIC ファイルは削除されます。モーションフォトの短い動画は失われます。</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>多くのプログラムでは HEIC の写真と HEVC の動画を開けません。このスマートフォンは取り込み時に変換できます:</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>写真を変換しています ({0}/{1})…</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>多くのプログラムでは HEIC の写真と HEVC の動画を開けません。このスマートフォンは代わりに JPEG の写真と H.264 の動画を保存できます:</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>HEIC 形式のままの写真: {0}</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>スマートフォンの画面を上から下にスワイプして、次をタップします:</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>次を選択します:</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>次をオンにします:</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>求められたらスマートフォンのロックを解除します。その後、Photodock で「{0}」をクリックします。</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>このスイッチがない場合は、カメラアプリの設定で「{0}」をオフにします。新しい写真に適用されます。</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>スマートフォンの設定を開いて、次を選択します:</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>カメラアプリの設定を開いて、次をオフにします:</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>高効率 (HEIF、HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>新しい写真と動画に適用されます。</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>今後表示しない</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>USBをファイル転送に使用</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>ファイルを転送/Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>画像や動画を変換</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>HEIF画像</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>カメラ</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>フォーマット</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>互換性優先</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>HEIC の写真に関するヒント</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>どのプログラムでも開ける JPEG の写真と H.264 の動画をスマートフォンから送信する方法を表示します。</value>
   </data>
 </root>

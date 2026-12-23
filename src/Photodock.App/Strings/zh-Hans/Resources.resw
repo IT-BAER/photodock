@@ -605,16 +605,70 @@ Photodock 未从设备中删除原件。</value>
   <data name="ScanStopped" xml:space="preserve">
     <value>查找已停止。</value>
   </data>
-  <data name="SettingsHeic.Text" xml:space="preserve">
-    <value>将 HEIC 照片转换为 JPEG</value>
+  <data name="HintTitle" xml:space="preserve">
+    <value>手机可以发送 JPEG 照片</value>
   </data>
-  <data name="SettingsHeicHint.Text" xml:space="preserve">
-    <value>所有程序都能打开 JPEG。转换后会删除 HEIC 文件。动态照片会丢失其中的短视频。</value>
+  <data name="HintConverts" xml:space="preserve">
+    <value>许多程序无法打开 HEIC 照片和 HEVC 视频。此手机可以在导入时进行转换：</value>
   </data>
-  <data name="Converting" xml:space="preserve">
-    <value>正在转换第 {0} 张照片，共 {1} 张…</value>
+  <data name="HintSaves" xml:space="preserve">
+    <value>许多程序无法打开 HEIC 照片和 HEVC 视频。此手机可以改为保存 JPEG 照片和 H.264 视频：</value>
   </data>
-  <data name="HeicKept" xml:space="preserve">
-    <value>保留 HEIC 格式的照片：{0}。</value>
+  <data name="HintNotification" xml:space="preserve">
+    <value>从手机屏幕顶部向下滑动，然后点按：</value>
+  </data>
+  <data name="HintChoose" xml:space="preserve">
+    <value>选择：</value>
+  </data>
+  <data name="HintTurnOn" xml:space="preserve">
+    <value>打开：</value>
+  </data>
+  <data name="HintRefresh" xml:space="preserve">
+    <value>如果手机要求解锁，请先解锁。然后在 Photodock 中单击“{0}”。</value>
+  </data>
+  <data name="HintNoSwitch" xml:space="preserve">
+    <value>没有此开关？请在相机应用的设置中关闭“{0}”。这适用于新照片。</value>
+  </data>
+  <data name="HintSettings" xml:space="preserve">
+    <value>打开手机的设置，然后选择：</value>
+  </data>
+  <data name="HintCameraSettings" xml:space="preserve">
+    <value>打开相机应用的设置，然后关闭：</value>
+  </data>
+  <data name="HintHeif" xml:space="preserve">
+    <value>高效 (HEIF、HEVC)</value>
+  </data>
+  <data name="HintNewOnly" xml:space="preserve">
+    <value>这适用于新照片和新视频。</value>
+  </data>
+  <data name="HintNever" xml:space="preserve">
+    <value>不再显示</value>
+  </data>
+  <data name="PhoneUsb" xml:space="preserve">
+    <value>使用 USB 传输文件</value>
+  </data>
+  <data name="PhoneTransfer" xml:space="preserve">
+    <value>传输文件/Android Auto</value>
+  </data>
+  <data name="PhoneConvert" xml:space="preserve">
+    <value>转换图片和视频</value>
+  </data>
+  <data name="PhoneHeif" xml:space="preserve">
+    <value>高效照片</value>
+  </data>
+  <data name="PhoneCamera" xml:space="preserve">
+    <value>相机</value>
+  </data>
+  <data name="PhoneFormats" xml:space="preserve">
+    <value>格式</value>
+  </data>
+  <data name="PhoneCompatible" xml:space="preserve">
+    <value>兼容性最佳</value>
+  </data>
+  <data name="SettingsFormatHint.Text" xml:space="preserve">
+    <value>HEIC 照片提示</value>
+  </data>
+  <data name="SettingsFormatHintText.Text" xml:space="preserve">
+    <value>显示如何让手机发送所有程序都能打开的 JPEG 照片和 H.264 视频。</value>
   </data>
 </root>

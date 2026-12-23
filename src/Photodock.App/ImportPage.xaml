@@ -93,5 +93,13 @@
                 </DataTemplate>
             </GridView.ItemTemplate>
         </GridView>
+
+        <TeachingTip
+            x:Name="FormatHint"
+            Grid.Row="3"
+            ActionButtonClick="FormatHint_ActionButtonClick"
+            CloseButtonClick="FormatHint_CloseButtonClick"
+            PlacementMargin="24"
+            PreferredPlacement="BottomRight" />
     </Grid>
 </Page>

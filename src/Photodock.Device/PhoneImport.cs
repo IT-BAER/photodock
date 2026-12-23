@@ -11,7 +11,16 @@ namespace Photodock.Device;
 
 /// <summary>A phone or camera that Windows offers as a photo import source.</summary>
 /// <param name="Id">Record key: manufacturer, model and device serial, so it survives a change of USB port. Falls back to the instance path without a serial.</param>
-public sealed record Phone(string Id, string DisplayName, PhotoImportSourceType Type, PhotoImportSource Source);
+public sealed record Phone(string Id, string DisplayName, PhotoImportSourceType Type, PhotoImportSource Source)
+{
+    public PhoneMaker Maker =>
+        Source.Manufacturer.Contains("Samsung", StringComparison.OrdinalIgnoreCase) ? PhoneMaker.Samsung
+        : Source.Manufacturer.Contains("Apple", StringComparison.OrdinalIgnoreCase) ? PhoneMaker.Apple
+        : PhoneMaker.Other;
+}
+
+/// <summary>Makers whose phones name the setting for JPEG photos differently.</summary>
+public enum PhoneMaker { Other, Samsung, Apple }
 
 /// <summary>One photo or video found on a phone.</summary>
 public abstract class PhoneItem(ImportItemKey key, bool isNew, bool isVideo)
@@ -135,6 +144,51 @@ internal sealed class WindowsScan : PhoneScan
 
     public override async Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
         bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default)
+    {
+        var (outcome, missing) = await ImportWithWindowsAsync(selected, destinationFolder, dateFolders, deleteFromPhone, record, progress, ct);
+        // Windows ends the whole import at a file that is smaller than listed, see ConvertedCopy.
+        return missing.Count == 0 ? outcome : await ImportRestAsync(outcome, missing, dateFolders, deleteFromPhone, record, progress, ct);
+    }
+
+    /// <summary>Copies file by file what the import of Windows left out.</summary>
+    private async Task<ImportOutcome> ImportRestAsync(ImportOutcome first, IReadOnlyCollection<ImportItemKey> missing, DateFolders dateFolders,
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct)
+    {
+        ImportOutcome rest;
+        var delete = false;
+        try
+        {
+            // A phone that does not answer must not hold the page.
+            if (!await FolderScan.IsConnectedAsync(Phone).WaitAsync(ct)) return first;
+            var names = missing.Select(k => k.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            using var scan = await Task.Run(async () => await FolderScan.OpenAsync(Phone, await FolderScan.ListAsync(Phone, ct), record, null, ct, names), ct).WaitAsync(ct);
+            // The phone can hold the same file in two folders.
+            var wanted = missing.CountBy(k => k).ToDictionary();
+            var found = scan.Items.Where(i => wanted.ContainsKey(i.Key)).ToList();
+            var items = found.GroupBy(i => i.Key).SelectMany(g => g.Take(wanted[g.Key])).ToList();
+            // Deleting is all or nothing, as in an import by Windows alone, and only when it is clear which files were selected.
+            delete = deleteFromPhone && items.Count == first.Selected && found.Count == items.Count;
+            var share = (double)missing.Count / first.Selected;
+            var part = new Progress<double>(p => progress?.Report(1 - share + share * p));
+            rest = await scan.ImportAsync(items, first.DestinationFolder, dateFolders, delete, record, part, ct);
+        }
+        catch (Exception e)
+        {
+            return first with { Error = e };
+        }
+        return rest with
+        {
+            Selected = first.Selected,
+            Imported = first.Imported + rest.Imported,
+            DeleteSkipped = rest.DeleteSkipped || (deleteFromPhone && !delete),
+            OpenNote = first.OpenNote ?? rest.OpenNote,
+            Copies = [.. first.Copies, .. rest.Copies],
+        };
+    }
+
+    /// <returns>The result, and the photos to copy in another way, because Windows ended the import without a reason.</returns>
+    private async Task<(ImportOutcome Outcome, IReadOnlyCollection<ImportItemKey> Missing)> ImportWithWindowsAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder,
+        DateFolders dateFolders, bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct)
     {
         Directory.CreateDirectory(destinationFolder);
         // Set before anything reads DestinationFolder: the getter creates an empty dated folder in Pictures.
@@ -353,12 +407,18 @@ internal sealed class WindowsScan : PhoneScan
             counted = true;
             imported = [.. result?.ImportedItems ?? reported];
         }
+        // With the copies of an import that Windows ended.
+        List<PhotoImportItem> written;
+        lock (reported) written = [.. imported.Union(reported)];
         // Windows may still write the side files of these.
         if (_abandoned is not null) imported.RemoveAll(i => FilesOf(i).Count() > 1);
         if (targetLost) imported.Clear();
         // A copy whose flush failed may be lost with its drive, so it does not count and is offered again.
         // Where no flush is possible at all the copies count, but then nothing is deleted from the phone.
+        var copies = written.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name)).ToList();
         await Task.Run(() => imported.RemoveAll(i => !All([i], flushes.Counts)));
+        // Only copies of this import: the folder may hold older files.
+        await Task.Run(() => DeleteCut(flushes.Cut.Intersect(copies, StringComparer.OrdinalIgnoreCase)));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
         var finished = targetLost ? [] : await Task.Run(FinishedOnDisk);
         // The target can also disappear while the copies are checked.
@@ -409,10 +469,28 @@ internal sealed class WindowsScan : PhoneScan
         }
 
         // Windows may still have an incomplete copy open after an abandoned import; the next start offers to remove it.
-        return new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null)
+        var outcome = new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null)
         {
             Copies = targetLost ? [] : await Task.Run(() => CopiesOf(imported, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p).Select(f => (f.SizeInBytes, f.Date.UtcTicks)).ToHashSet())),
         };
+        var isEndedByWindows = result is { HasSucceeded: false } && error is null && _abandoned is null;
+        return (outcome, isEndedByWindows ? [.. selected.Select(s => s.Key).Where(k => !importedKeys.Contains(k))] : []);
+    }
+
+    /// <summary>A cut copy looks like a photo, but the photo is offered again.</summary>
+    private static void DeleteCut(IEnumerable<string> copies)
+    {
+        foreach (var copy in copies)
+        {
+            try
+            {
+                File.Delete(copy);
+            }
+            catch (Exception)
+            {
+                // It does not count as imported.
+            }
+        }
     }
 
     /// <summary>An item with its side files (RAW partner, XMP, video parts): Windows copies them along and also deletes them along.</summary>

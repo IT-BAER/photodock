@@ -20,7 +20,7 @@ public sealed partial class SettingsPage : Page
         InitializeComponent();
         foreach (var value in Enum.GetValues<DateFolders>()) DateFoldersBox.Items.Add(Strings.Get("DateFolders" + value));
         AutomationProperties.SetName(DateFoldersBox, Strings.Get("SettingsDateFolders/Text"));
-        AutomationProperties.SetName(HeicSwitch, Strings.Get("SettingsHeic/Text"));
+        AutomationProperties.SetName(FormatHintSwitch, Strings.Get("SettingsFormatHint/Text"));
         AutomationProperties.SetName(AgentSwitch, Strings.Get("SettingsAgent/Text"));
         VersionText.Text = $"Photodock {typeof(App).Assembly.GetName().Version?.ToString(3)}";
     }
@@ -29,7 +29,7 @@ public sealed partial class SettingsPage : Page
     {
         ImportFolderText.Text = App.ImportRoot;
         DateFoldersBox.SelectedIndex = (int)App.DateFolders;
-        HeicSwitch.IsOn = App.ConvertHeic;
+        FormatHintSwitch.IsOn = App.ShowFormatHint;
         await PhotoActions.TryAsync(App.Window!.Content.XamlRoot, async () => ShowAgent(await AgentControl.StateAsync()));
         _loading = false;
     }
@@ -56,9 +56,9 @@ public sealed partial class SettingsPage : Page
         if (!_loading && DateFoldersBox.SelectedIndex >= 0) App.DateFolders = (DateFolders)DateFoldersBox.SelectedIndex;
     }
 
-    private void Heic_Toggled(object sender, RoutedEventArgs e)
+    private void FormatHint_Toggled(object sender, RoutedEventArgs e)
     {
-        if (!_loading) App.ConvertHeic = HeicSwitch.IsOn;
+        if (!_loading) App.ShowFormatHint = FormatHintSwitch.IsOn;
     }
 
     private async void Agent_Toggled(object sender, RoutedEventArgs e)
