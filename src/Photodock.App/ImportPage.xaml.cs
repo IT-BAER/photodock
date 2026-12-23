@@ -227,11 +227,15 @@ public sealed partial class ImportPage : Page
         // The phone may have left while the dialog was open.
         if (answer != ContentDialogResult.Primary || !ReferenceEquals(_scan, scan)) return;
         App.SetImportRoot(dialog.Root);
+        await ImportAsync(scan, selected, dialog.Destination, dialog.DeleteFromPhone);
+    }
 
+    private async Task ImportAsync(PhoneScan scan, IReadOnlyCollection<PhoneItem> selected, string destination, bool deleteFromPhone, bool acceptCut = false)
+    {
         IsImporting = true;
         try
         {
-            await ImportAsync(scan, selected, dialog);
+            await CopyAsync(scan, selected, destination, deleteFromPhone, acceptCut);
         }
         finally
         {
@@ -240,7 +244,26 @@ public sealed partial class ImportPage : Page
         }
     }
 
-    private async Task ImportAsync(PhoneScan scan, IReadOnlyCollection<PhoneItem> selected, ImportDialog dialog)
+    /// <summary>Only the user can decide about files without their end: a photo that is damaged on the phone looks the same as one that the phone cut.</summary>
+    private async Task ImportCutAsync(ImportOutcome outcome)
+    {
+        if (_busy || _cts.IsCancellationRequested) return;
+        var scan = _scan;
+        var items = scan?.Items.Where(i => outcome.Cut.Contains(i.Key)).ToList() ?? [];
+        if (scan is null || items.Count == 0)
+        {
+            // The scan after the import failed or was stopped.
+            await ScanAsync();
+            return;
+        }
+        if (!await PhotoActions.ConfirmAsync(XamlRoot, Strings.Get("CopyCutTitle"), Strings.Format("CopyCutText", NamesOf(outcome.Cut)), Strings.Get("CopyCut"))) return;
+        // The phone may have left while the question was open.
+        if (ReferenceEquals(_scan, scan) && !_busy) await ImportAsync(scan, items, outcome.DestinationFolder, deleteFromPhone: false, acceptCut: true);
+    }
+
+    private static string NamesOf(IReadOnlyList<ImportItemKey> files) => string.Join(", ", files.Take(3).Select(f => f.Name)) + (files.Count > 3 ? ", …" : "");
+
+    private async Task CopyAsync(PhoneScan scan, IReadOnlyCollection<PhoneItem> selected, string destination, bool deleteFromPhone, bool acceptCut)
     {
         _showsProblem = false;
         OfferPhone(null);
@@ -263,7 +286,7 @@ public sealed partial class ImportPage : Page
         App.Window!.SetPaneVisible(false);
         try
         {
-            outcome = await scan.ImportAsync(selected, dialog.Destination, App.DateFolders, dialog.DeleteFromPhone, App.ImportedRecord, progress, _import.Token);
+            outcome = await scan.ImportAsync(selected, destination, App.DateFolders, deleteFromPhone, App.ImportedRecord, progress, _import.Token, acceptCut);
             isUnusualFormat = await Task.Run(() => outcome.Copies.Any(c => MediaFiles.IsHeif(c) || VideoFormat.IsHevc(c)));
         }
         catch (Exception ex)
@@ -286,7 +309,9 @@ public sealed partial class ImportPage : Page
         await ScanAsync();
         if (_cts.IsCancellationRequested) return;
         ShowOutcome(outcome);
-        if (isUnusualFormat) ShowFormatHint();
+        // The message about cut files asks for the opposite.
+        if (outcome.Cut.Count > 0) FormatHint.IsOpen = false;
+        else if (isUnusualFormat) ShowFormatHint();
     }
 
     /// <summary>Explains how the phone sends JPEG photos and H.264 videos, until the user closes it.</summary>
@@ -328,7 +353,8 @@ public sealed partial class ImportPage : Page
         else if (outcome.Error is DriveNotFoundException) notes.Add(Strings.Get("ImportTargetGone"));
         else if (outcome.Error?.Message.Trim() is { Length: > 0 } reason) notes.Add(reason);
         // Windows often names no reason, for example when the phone was unplugged.
-        else if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportIncomplete"));
+        else if (outcome.Imported + outcome.Cut.Count < outcome.Selected) notes.Add(Strings.Get("ImportIncomplete"));
+        if (outcome.Cut.Count > 0) notes.Add(Strings.Format("ImportCut", NamesOf(outcome.Cut)));
         if (outcome.Imported < outcome.Selected) notes.Add(Strings.Get("ImportRest"));
         if (outcome.DeleteSkipped) notes.Add(Strings.Get("DeleteSkipped"));
         if (outcome.DeleteFailed) notes.Add(Strings.Get("DeleteFailed"));
@@ -342,7 +368,7 @@ public sealed partial class ImportPage : Page
             ? Strings.Format("ImportPartly", outcome.Imported, outcome.Selected, outcome.DestinationFolder)
             : Strings.Format("ImportDone", outcome.Imported, outcome.DestinationFolder);
         Status.Message = string.Join(" ", notes);
-        Status.ActionButton = ActionButton(Strings.Get("OpenFolder"),
+        Status.ActionButton = outcome.Cut.Count > 0 ? ActionButton(Strings.Get("CopyCut"), () => _ = ImportCutAsync(outcome)) : ActionButton(Strings.Get("OpenFolder"),
             () => Process.Start(new ProcessStartInfo("explorer.exe", $"\"{outcome.DestinationFolder}\"") { UseShellExecute = true }));
         Status.IsOpen = true;
     }

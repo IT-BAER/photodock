@@ -29,7 +29,7 @@ public sealed partial class MainWindow : Window
         SetTitleBar(AppTitleBar);
         AppWindow.SetIcon(Path.Combine(AppContext.BaseDirectory, "Assets", "Photodock.ico"));
 
-        _phoneWatch = PhoneImport.WatchPhones(() => DispatcherQueue.TryEnqueue(() => _ = RefreshPhonesAsync()));
+        _phoneWatch = PhoneImport.WatchPhones(id => DispatcherQueue.TryEnqueue(() => _ = RefreshPhonesAsync()));
         Closed += (_, _) =>
         {
             _closed = true;

@@ -671,4 +671,16 @@ Photodock не удалял оригиналы с устройства.</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>Показывает, как настроить телефон на отправку фото JPEG и видео H.264, которые открывает любая программа.</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>Нет конца файла: {0}. Если телефон преобразует фото и видео, отключите это на телефоне и импортируйте их снова. Иначе они повреждены на телефоне.</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>Всё равно скопировать</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>Скопировать неполные файлы?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>Часть фото или видео может отсутствовать: {0}. Оригиналы останутся на телефоне, но больше не будут отображаться как новые.</value>
+  </data>
 </root>

@@ -671,4 +671,16 @@ O Photodock não excluiu os originais do dispositivo.</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>Mostra como o celular envia fotos JPEG e vídeos H.264, que qualquer programa pode abrir.</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>Falta o final em: {0}. Se o celular converte fotos e vídeos, desative isso no celular e importe de novo. Caso contrário, os arquivos estão danificados no celular.</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>Copiar mesmo assim</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>Copiar arquivos incompletos?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>Pode faltar uma parte da foto ou do vídeo: {0}. Os originais ficam no celular, mas não aparecem mais como novos.</value>
+  </data>
 </root>

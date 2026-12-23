@@ -671,4 +671,16 @@ Photodock 未从设备中删除原件。</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>显示如何让手机发送所有程序都能打开的 JPEG 照片和 H.264 视频。</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>以下文件缺少结尾部分：{0}。如果手机会转换照片和视频，请在手机上关闭转换，然后重新导入。否则，这些文件在手机上已损坏。</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>仍然复制</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>复制不完整的文件？</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>照片或视频可能缺少一部分：{0}。原文件会保留在手机上，但不再显示为新项目。</value>
+  </data>
 </root>

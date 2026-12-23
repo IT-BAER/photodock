@@ -56,6 +56,14 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.Null(ConvertedCopy.CompleteLength(Write("c.tmp", Jpeg), "c.png", 300));
     }
 
+    [Fact]
+    public void A_short_copy_keeps_the_second_picture_or_video_of_an_HDR_or_motion_photo()
+    {
+        foreach (byte[] file in new byte[][] { [.. Jpeg, .. Jpeg], [.. Jpeg, .. Video], [.. Jpeg, 7, .. "SEFT"u8] })
+            Assert.Equal(file.Length, ConvertedCopy.CompleteLength(Write("a.tmp", file), "a.jpg", 300));
+        Assert.Null(ConvertedCopy.CompleteLength(Write("a.tmp", [.. Jpeg, .. Video[..^6]]), "a.jpg", 300));
+    }
+
     /// <summary>Windows cuts a converted file that is larger than listed, so its size alone looks right.</summary>
     [Fact]
     public void A_copy_with_the_listed_size_is_checked_when_the_phone_may_have_converted_it()
@@ -105,6 +113,18 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.Equal("c.png", ConvertedCopy.FileName(jpeg, "c.png"));
     }
 
+    /// <summary>A virus scanner opens each new file for a moment.</summary>
+    [Fact]
+    public async Task A_copy_in_use_by_another_program_is_checked_a_moment_later()
+    {
+        var path = Write("a.mp4", [.. Video, .. new byte[50]]);
+        var other = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.None);
+        var free = Task.Run(async () => { await Task.Delay(500, TestContext.Current.CancellationToken); other.Dispose(); }, TestContext.Current.CancellationToken);
+
+        Assert.Equal(Video.Length, ConvertedCopy.CompleteLength(path, "a.mp4", 300));
+        await free;
+    }
+
     [Fact]
     public void A_cut_copy_never_counts_as_imported()
     {
@@ -116,6 +136,19 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.Equal([cut], flushes.Cut);
         Assert.Empty(flushes.Flushed);
         Assert.True(flushes.Counts(Write("whole.jpg", [.. Jpeg, 1, 2, 3, 4, 5]), 1));
+    }
+
+    /// <summary>A photo that is broken on the phone looks the same as a cut one, so the user decides.</summary>
+    [Fact]
+    public void A_cut_copy_counts_when_the_user_wants_it_but_its_original_stays()
+    {
+        var flushes = new CopyFlushes(acceptCut: true);
+        var cut = Write("cut.jpg", Jpeg[..21]);
+
+        Assert.False(flushes.Flush(cut, 1));
+        Assert.True(flushes.Counts(cut, 1));
+        Assert.Empty(flushes.Cut);
+        Assert.True(flushes.Flush(Write("whole.jpg", Jpeg), 1));
     }
 
     /// <summary>Another phone may estimate the size differently, so any picture without an end may be cut.</summary>
@@ -139,12 +172,36 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.False(ConvertedCopy.IsIncomplete(Write("other.mp4", [0x47, .. new byte[39]])));
     }
 
+    /// <summary>An HDR or motion photo has more data after the picture, and the phone may cut the file there. The picture itself is then complete.</summary>
+    [Fact]
+    public void The_original_stays_when_the_data_after_the_picture_may_be_cut()
+    {
+        bool Stays(params byte[] after)
+        {
+            byte[] file = [.. Jpeg, .. after];
+            Assert.Equal(file.Length, ConvertedCopy.CompleteLength(Write("a.jpg", file), "a.jpg", (ulong)file.Length));
+            return ConvertedCopy.IsIncomplete(Write("a.jpg", file));
+        }
+
+        Assert.Equal(25, Jpeg.Length);
+        Assert.True(Stays(0xFF, 0xD8, 0xFF, 0xDB, 1)); // 30 bytes
+        Assert.True(Stays(Video[..^6])); // 99 bytes
+        // Not a multiple of 3: not converted.
+        Assert.False(Stays(0xFF, 0xD8, 0xFF, 0xDB));
+
+        // Whole: a second picture, a video, the end mark of Samsung.
+        Assert.False(Stays(0xFF, 0xD8, 1, 0xFF, 0xD9));
+        Assert.False(Stays([.. Video, 0, 0, 0, 8, .. "free"u8, 0, 0, 0, 13, .. "free"u8, 0, 0, 0, 0, 0]));
+        Assert.False(Stays([7, .. "SEFT"u8]));
+        Assert.False(ConvertedCopy.IsIncomplete(Write("a.jpg", [.. Jpeg, .. new byte[5]])));
+    }
+
     [Fact]
     public void A_photo_that_was_imported_before_the_phone_began_to_convert_is_not_new()
     {
         var date = new DateTimeOffset(2026, 12, 23, 8, 45, 56, TimeSpan.FromHours(1));
         using var record = new ImportedRecord(Path.Combine(_root, "record.db"));
-        record.Add("p", [new("a.heic", 100, date), new("b.mp4", 100, date), new("c.jpg", 300, date), new("d.mp4", 200, date), new("e.heif", 100, date)]);
+        record.Add("p", [new("a.heic", 100, date), new("b.mp4", 100, date), new("c.jpg", 300, date), new("d.mp4", 200, date), new("e.heif", 100, date), new("F.HEIC", 100, date), new("g.jpg", 300, date), new("H.JPG", 300, date)]);
         bool IsNew(string name, ulong size, int days = 0) => ImportSelector.IsNew([new(name, size, date.AddDays(days))], record, "p");
 
         Assert.False(IsNew("a.jpg", 300));
@@ -154,6 +211,12 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.False(IsNew("d.mp4", 100));
 
         Assert.False(IsNew("e.heif", 300));
+
+        // Names in capitals.
+        Assert.False(IsNew("F.jpg", 300));
+        Assert.False(IsNew("F.JPG", 300));
+        Assert.False(IsNew("g.HEIC", 100));
+        Assert.False(IsNew("H.HEIC", 100));
 
         Assert.True(IsNew("a.jpg", 301));
         Assert.True(IsNew("a.jpg", 300, 2));

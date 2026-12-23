@@ -13,8 +13,9 @@ public static class ConvertedCopy
 
     /// <summary>Checks a finished copy against its listed size.</summary>
     /// <param name="name">Name on the phone; <paramref name="path"/> may have a temporary one.</param>
+    /// <param name="attempts">Tries, 200 ms apart, while another program has the file open.</param>
     /// <returns>How much of the file belongs to the photo or video; null when the copy is not complete.</returns>
-    public static long? CompleteLength(string path, string name, ulong listedSize)
+    public static long? CompleteLength(string path, string name, ulong listedSize, int attempts = 10)
     {
         var length = new FileInfo(path).Length;
         var isPicture = IsPicture(name) || MediaFiles.IsHeif(name);
@@ -23,33 +24,45 @@ public static class ConvertedCopy
         if (length == 0) return hasListedSize ? 0 : null;
         if (hasListedSize && listedSize % (isPicture ? PictureFactor : VideoFactor) != 0) return length;
 
-        using var file = Open(path);
+        using var file = ImportVerifier.OpenRead(path, attempts);
         var end = isPicture ? PictureEnd(file) : VideoEnd(file);
         if (end is not { } used) return null;
         if (used == Unusual) return hasListedSize ? length : null;
         if (used == length || HasOnlyZeros(file, used)) return used;
-        return hasListedSize ? length : null;
+        return hasListedSize || (isPicture && IsWholeAfter(file, used)) ? length : null;
     }
 
     /// <summary>
-    /// True for a picture or video without its end. It can be broken on the phone too, so the copy counts,
-    /// but a phone with another estimate may have cut it: the original must stay.
+    /// True for a picture or video without its end, or a picture whose further data may be cut. It can be like that on the phone too,
+    /// so the copy counts, but the phone may have cut it: the original must stay.
     /// </summary>
-    public static bool IsIncomplete(string path)
+    public static bool IsIncomplete(string path, int attempts = 10)
     {
         var isPicture = IsPicture(path) || MediaFiles.IsHeif(path);
         if (!isPicture && !IsVideo(path)) return false;
-        using var file = Open(path);
-        return file.Length > 0 && (isPicture ? PictureEnd(file) : VideoEnd(file)) is null;
+        using var file = ImportVerifier.OpenRead(path, attempts);
+        if (file.Length == 0) return false;
+        if (!isPicture) return VideoEnd(file) is null;
+        return PictureEnd(file) is not { } end || (end != Unusual && file.Length % PictureFactor == 0 && !IsWholeAfter(file, end));
     }
 
-    private static FileStream Open(string path) => new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16);
+    /// <summary>HDR and motion photos have a second picture or a video after the first picture. Samsung ends its own data with SEFT.</summary>
+    private static bool IsWholeAfter(FileStream file, long end)
+    {
+        if (HasOnlyZeros(file, end)) return true;
+        Span<byte> last = stackalloc byte[4];
+        file.Position = file.Length - 4;
+        file.ReadExactly(last);
+        if (last is [.., 0xFF, 0xD9] || last.SequenceEqual("SEFT"u8)) return true;
+        file.Position = end;
+        return VideoEnd(file) is > 0;
+    }
 
     /// <summary>The name for the copy: for some HEIF pictures the phone sends a JPEG but keeps the name.</summary>
     public static string FileName(string path, string name)
     {
         if (!MediaFiles.IsHeif(name)) return name;
-        using var file = File.OpenRead(path);
+        using var file = ImportVerifier.OpenRead(path, 10);
         return file.ReadByte() == 0xFF && file.ReadByte() == 0xD8 ? Path.ChangeExtension(name, ".jpg") : name;
     }
 
@@ -59,12 +72,13 @@ public static class ConvertedCopy
         var size = file.SizeInBytes;
         if (IsPicture(file.Name) && size % PictureFactor == 0)
         {
-            yield return file with { Name = Path.ChangeExtension(file.Name, ".heic"), SizeInBytes = size / PictureFactor };
-            yield return file with { Name = Path.ChangeExtension(file.Name, ".heif"), SizeInBytes = size / PictureFactor };
+            foreach (var type in new[] { ".heic", ".HEIC", ".heif", ".HEIF" })
+                yield return file with { Name = Path.ChangeExtension(file.Name, type), SizeInBytes = size / PictureFactor };
         }
         if (MediaFiles.IsHeif(file.Name))
         {
-            yield return file with { Name = Path.ChangeExtension(file.Name, ".jpg"), SizeInBytes = size * PictureFactor };
+            foreach (var type in new[] { ".jpg", ".JPG" })
+                yield return file with { Name = Path.ChangeExtension(file.Name, type), SizeInBytes = size * PictureFactor };
             yield return file with { SizeInBytes = size * PictureFactor };
             if (size % PictureFactor == 0) yield return file with { SizeInBytes = size / PictureFactor };
         }
@@ -110,6 +124,7 @@ public static class ConvertedCopy
     /// <summary>Position after the last part of the video; null when its data or its index is missing or cut.</summary>
     private static long? VideoEnd(FileStream file)
     {
+        var begin = file.Position;
         bool hasData = false, hasIndex = false;
         Span<byte> head = stackalloc byte[16];
         while (true)
@@ -122,7 +137,7 @@ public static class ConvertedCopy
             // Only the last part may leave its size open.
             if (size == 0 && type is "mdat" or "moov") size = file.Length - start;
             // The phone starts each video with this part. Other files only have the name of a video.
-            if (start == 0 && type != "ftyp") return Unusual;
+            if (start == begin && type != "ftyp") return Unusual;
             var isKnown = type is "mdat" or "moov" or "moof";
             if (size < 8 || size > file.Length - start) return hasData && hasIndex && !isKnown ? start : null;
             hasData |= type == "mdat";

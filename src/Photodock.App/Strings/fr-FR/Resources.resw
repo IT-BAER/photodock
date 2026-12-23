@@ -671,4 +671,16 @@ Photodock n’a pas supprimé les originaux de l’appareil.</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>Montre comment le téléphone envoie des photos JPEG et des vidéos H.264, que tous les programmes peuvent ouvrir.</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>La fin est manquante dans : {0}. Si le téléphone convertit les photos et vidéos, désactivez cette option sur le téléphone et importez-les à nouveau. Sinon, ces fichiers sont endommagés sur le téléphone.</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>Copier quand même</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>Copier les fichiers incomplets ?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>Une partie de la photo ou de la vidéo peut manquer : {0}. Les originaux restent sur le téléphone, mais ne s’affichent plus comme nouveaux.</value>
+  </data>
 </root>

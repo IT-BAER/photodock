@@ -671,4 +671,16 @@ Photodock has not deleted the originals from the device.</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>Shows how the phone sends JPEG photos and H.264 videos, which every program can open.</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>The end is missing in: {0}. If the phone converts photos and videos, turn that off on the phone and import them again. Otherwise they are damaged on the phone.</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>Copy anyway</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>Copy incomplete files?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>A part of the photo or video may be missing: {0}. The originals stay on the phone, but no longer show as new.</value>
+  </data>
 </root>

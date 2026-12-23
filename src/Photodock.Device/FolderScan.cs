@@ -29,6 +29,8 @@ internal sealed class FolderScan : PhoneScan
         public override async Task<IRandomAccessStream?> OpenThumbnailAsync() => await Files[0].File.GetThumbnailAsync(ThumbnailMode.SingleItem, 160);
     }
 
+    private sealed class CutCopyException(string name) : IOException(name);
+
     private FolderScan(Phone phone, IReadOnlyList<PhoneItem> items, int unreadable) : base(phone, items, unreadable) { }
 
     /// <summary>One bad file or folder must not hide all others, but without the phone each of them would fail.</summary>
@@ -124,7 +126,7 @@ internal sealed class FolderScan : PhoneScan
     }
 
     public override Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
-        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default) => Task.Run(async () =>
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default, bool acceptCut = false) => Task.Run(async () =>
     {
         Directory.CreateDirectory(destinationFolder);
         var items = selected.Cast<Item>().ToList();
@@ -133,12 +135,13 @@ internal sealed class FolderScan : PhoneScan
         var total = Math.Max(1, items.Sum(i => i.Files.Sum(f => (double)f.Key.SizeInBytes)));
         var done = 0.0;
         var copied = new List<(Item Item, IReadOnlyList<(string Path, ulong Size)> Copies)>();
+        var cut = new List<ImportItemKey>();
         Exception? error = null;
         foreach (var item in items)
         {
             try
             {
-                var copies = await CopyAsync(item, Path.Combine(destinationFolder, SubFolder(item.Key.Date, dateFolders)), bytes => progress?.Report((done += bytes) / total), ct);
+                var copies = await CopyAsync(item, Path.Combine(destinationFolder, SubFolder(item.Key.Date, dateFolders)), bytes => progress?.Report((done += bytes) / total), acceptCut, ct);
                 copied.Add((item, copies));
                 record.Add(Phone.Id, item.Files.Select(f => f.Key));
             }
@@ -146,6 +149,10 @@ internal sealed class FolderScan : PhoneScan
             {
                 error = e;
                 break;
+            }
+            catch (CutCopyException)
+            {
+                cut.Add(item.Key);
             }
             catch (Exception e)
             {
@@ -161,7 +168,7 @@ internal sealed class FolderScan : PhoneScan
         if (deleteFromPhone && copied.Count > 0)
         {
             if (error is not null || copied.Count != items.Count || !items.All(i => i.IsComplete) || !copied.All(c => ImportVerifier.AllCopied(c.Copies))
-                || await Task.Run(() => copied.Any(c => c.Copies.Any(p => ConvertedCopy.IsIncomplete(p.Path)))))
+                || copied.Any(c => c.Copies.Any(p => MayBeIncomplete(p.Path))))
                 deleteSkipped = true;
             else
             {
@@ -180,12 +187,25 @@ internal sealed class FolderScan : PhoneScan
                 }
             }
         }
-        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note) { Copies = [.. copied.SelectMany(c => c.Copies).Select(c => c.Path)] };
+        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note) { Copies = [.. copied.SelectMany(c => c.Copies).Select(c => c.Path)], Cut = cut };
     });
+
+    private static bool MayBeIncomplete(string path)
+    {
+        try
+        {
+            return ConvertedCopy.IsIncomplete(path);
+        }
+        catch (Exception)
+        {
+            // Another program holds the copy, or its drive is gone.
+            return true;
+        }
+    }
 
     /// <summary>Copies all parts of a photo under temporary names first, so an incomplete copy never looks like a photo.</summary>
     /// <returns>The copies with their size, which can differ from the listed one. They are on the disk under their final names, which the original needs before it may be deleted.</returns>
-    private static async Task<IReadOnlyList<(string Path, ulong Size)>> CopyAsync(Item item, string folder, Action<long> copied, CancellationToken ct)
+    private static async Task<IReadOnlyList<(string Path, ulong Size)>> CopyAsync(Item item, string folder, Action<long> copied, bool acceptCut, CancellationToken ct)
     {
         Directory.CreateDirectory(folder);
         var parts = item.Files.Select(_ => Path.Combine(folder, $"~{Guid.NewGuid():N}{ImportedRecord.TemporaryExtension}")).ToList();
@@ -209,12 +229,10 @@ internal sealed class FolderScan : PhoneScan
                     }
                 }
                 var length = new FileInfo(parts[i]).Length;
-                var size = ConvertedCopy.CompleteLength(parts[i], key.Name, key.SizeInBytes) ?? throw new EndOfStreamException(key.Name);
-                if (size < length)
-                {
-                    using var whole = File.OpenHandle(parts[i], FileMode.Open, FileAccess.Write);
-                    RandomAccess.SetLength(whole, size);
-                }
+                var isListedSize = (ulong)length == key.SizeInBytes;
+                var size = ConvertedCopy.CompleteLength(parts[i], key.Name, key.SizeInBytes)
+                    ?? (!isListedSize ? throw new EndOfStreamException(key.Name) : acceptCut ? length : throw new CutCopyException(key.Name));
+                if (size < length) ImportVerifier.Shorten(parts[i], size);
                 sizes.Add((ulong)size);
                 var name = ConvertedCopy.FileName(parts[i], key.Name);
                 // Another file of the photo may have the new name.

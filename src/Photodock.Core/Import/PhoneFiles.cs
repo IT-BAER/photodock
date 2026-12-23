@@ -34,7 +34,7 @@ public static class PhoneFiles
 
     /// <summary>The files of one folder. With hidden file extensions in Explorer, Windows lists the first of a.heic and a.jpg twice;
     /// only <paramref name="find"/> with the exact name reaches each of them.</summary>
-    /// <param name="filter">Lists only files with one of the <see cref="Types"/>, so that documents need no lookup; null when the phone cannot do that.</param>
+    /// <param name="filter">Lists only files with one of the <see cref="Types"/>, so that few documents need a lookup; null when the phone cannot do that.</param>
     /// <returns>Without photos of which a file could not be looked up: half a photo must not be offered, and never be deleted.</returns>
     public static async Task<(IReadOnlyList<PhoneFile<T>> Files, int Unreadable)> WithHiddenAsync<T>(IReadOnlyList<PhoneFile<T>> listed,
         Func<Task<IReadOnlyList<PhoneFile<T>>?>> filter, Func<string, Task<PhoneLookup<T>>> find)
@@ -45,10 +45,12 @@ public static class PhoneFiles
         var filtered = await filter();
         var kept = filtered?.Select(f => BaseOf(f.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var isFiltered = kept is not null && listed.All(f => !IsRelevant(f.Name) || kept.Contains(BaseOf(f.Name)));
+        if (isFiltered && await MissesMediaAsync()) isFiltered = false;
         if (isFiltered) listed = filtered!;
 
         var known = listed.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var lost = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var unknown = 0;
         var files = new List<PhoneFile<T>>();
         // The photos of a folder mostly have the same types, so types found before are tried first.
         var types = Types.ToList();
@@ -80,12 +82,38 @@ public static class PhoneFiles
                 }
                 if (--missing == 0) break;
             }
-            // Without the filter the rest are files of other types.
-            if (missing > 0 && isFiltered) lost.Add(BaseOf(same.Key));
+            if (missing == 0 || lost.Contains(BaseOf(same.Key))) continue;
+            if (isFiltered) lost.Add(BaseOf(same.Key));
+            // Probably a document, but it can be a photo that Windows does not find by its name.
+            else unknown++;
         }
         files.RemoveAll(f => lost.Contains(BaseOf(f.Name)));
-        return (files, lost.Count);
+        return (files, lost.Count + unknown);
+
+        // Of the files that the filter left out, some are looked up as the usual types.
+        async Task<bool> MissesMediaAsync()
+        {
+            var all = listed.CountBy(f => BaseOf(f.Name), StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
+            var left = filtered!.CountBy(f => BaseOf(f.Name), StringComparer.OrdinalIgnoreCase).ToDictionary(StringComparer.OrdinalIgnoreCase);
+            foreach (var photo in doubtful.Where(b => left.GetValueOrDefault(b) < all[b]).Take(FilterSamples))
+            {
+                // A document can stand in the filtered list for a photo with the same base name.
+                var found = filtered!.Select(f => f.Name).Where(n => IsRelevant(n) && BaseOf(n).Equals(photo, StringComparison.OrdinalIgnoreCase)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+                foreach (var name in Types.Take(UsualTypes).Select(t => photo + t))
+                {
+                    var (file, failed) = await find(name);
+                    if (failed) return true;
+                    if (name.Equals(file?.Name, StringComparison.OrdinalIgnoreCase)) found.Add(name);
+                }
+                if (found.Count > left.GetValueOrDefault(photo)) return true;
+            }
+            return false;
+        }
     }
+
+    // A lookup takes up to 60 ms, and a folder can hold thousands of documents with equal names.
+    private const int FilterSamples = 10;
+    private const int UsualTypes = 5;
 
     private static bool IsRelevant(string name) => Types.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
 

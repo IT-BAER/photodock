@@ -671,4 +671,16 @@ Photodock은 장치에서 원본을 삭제하지 않았습니다.</value>
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>모든 프로그램에서 열 수 있는 JPEG 사진과 H.264 동영상을 휴대폰에서 보내는 방법을 보여 줍니다.</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>파일의 끝부분이 없습니다: {0}. 휴대폰이 사진과 동영상을 변환하는 경우 휴대폰에서 변환을 끄고 다시 가져오세요. 그렇지 않으면 휴대폰에 있는 파일이 손상된 것입니다.</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>그래도 복사</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>불완전한 파일을 복사할까요?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>사진이나 동영상의 일부가 없을 수 있습니다: {0}. 원본은 휴대폰에 그대로 있지만 더 이상 새 항목으로 표시되지 않습니다.</value>
+  </data>
 </root>

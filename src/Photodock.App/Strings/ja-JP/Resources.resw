@@ -671,4 +671,16 @@ Photodock はデバイスから元のファイルを削除していません。<
   <data name="SettingsFormatHintText.Text" xml:space="preserve">
     <value>どのプログラムでも開ける JPEG の写真と H.264 の動画をスマートフォンから送信する方法を表示します。</value>
   </data>
+  <data name="ImportCut" xml:space="preserve">
+    <value>ファイルの末尾がありません: {0}。スマートフォンが写真や動画を変換している場合は、スマートフォンで変換をオフにして、もう一度インポートしてください。それ以外の場合は、スマートフォン上のファイルが破損しています。</value>
+  </data>
+  <data name="CopyCut" xml:space="preserve">
+    <value>それでもコピー</value>
+  </data>
+  <data name="CopyCutTitle" xml:space="preserve">
+    <value>不完全なファイルをコピーしますか?</value>
+  </data>
+  <data name="CopyCutText" xml:space="preserve">
+    <value>写真や動画の一部が欠けている可能性があります: {0}。元のファイルはスマートフォンに残りますが、新しい項目としては表示されなくなります。</value>
+  </data>
 </root>

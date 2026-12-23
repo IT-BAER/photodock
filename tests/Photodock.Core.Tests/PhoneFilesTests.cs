@@ -100,6 +100,40 @@ public sealed class PhoneFilesTests : IDisposable
         Assert.Equal(0, lost);
     }
 
+    /// <summary>The second file is a document, or a photo that Windows does not find by its name. The user must not clear the phone without a message.</summary>
+    [Fact]
+    public async Task A_second_file_that_stays_unknown_is_reported()
+    {
+        var (files, lost) = await new HiddenNames("a.jpg a.pdf b.jpg", canFilter: false).ReadAsync();
+
+        Assert.Equal(["a.jpg", "b.jpg"], files.Select(f => f.Name));
+        Assert.Equal(1, lost);
+    }
+
+    [Theory]
+    [InlineData("a.jpg", false)]
+    [InlineData("a.dng", true)] // no answer
+    public async Task A_photo_that_the_filter_lists_nowhere_is_found_or_reported(string hidden, bool failed)
+    {
+        PhoneFile<int> document = new("", "a.pdf", 0);
+        var (files, lost) = await PhoneFiles.WithHiddenAsync([document, document], () => Task.FromResult<IReadOnlyList<PhoneFile<int>>?>([]),
+            name => Task.FromResult(new PhoneLookup<int>(name == "a.pdf" || (name == hidden && !failed) ? new PhoneFile<int>("", name, 1) : null, name == hidden && failed)));
+
+        Assert.Equal(failed ? 0 : 1, PhoneFiles.Group(files).Count);
+        Assert.Equal(failed ? 1 : 0, lost);
+    }
+
+    [Fact]
+    public async Task A_filter_that_lists_only_one_of_two_photos_is_not_used()
+    {
+        PhoneFile<int> png = new("", "a.png", 0);
+        var (files, lost) = await PhoneFiles.WithHiddenAsync([png, png], () => Task.FromResult<IReadOnlyList<PhoneFile<int>>?>([png]),
+            name => Task.FromResult(new PhoneLookup<int>(name is "a.png" or "a.jpg" ? new PhoneFile<int>("", name, 1) : null, false)));
+
+        Assert.Equal(["a.jpg", "a.png"], files.Select(f => f.Name).Order());
+        Assert.Equal(0, lost);
+    }
+
     /// <summary>Should Windows name a filtered entry after a document with the same base name, the photo must still be found.</summary>
     [Fact]
     public async Task The_name_of_a_document_does_not_stand_for_a_photo()

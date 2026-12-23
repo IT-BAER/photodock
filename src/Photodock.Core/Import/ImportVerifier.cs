@@ -23,13 +23,25 @@ public static class ImportVerifier
     /// <summary>Keeps a finished copy open over its rename, so no other program can block the last flush.</summary>
     public static SafeFileHandle Hold(string path) => Open(path, FileShare.Read | FileShare.Delete, 10);
 
-    private static SafeFileHandle Open(string path, FileShare share, int attempts)
+    internal static FileStream OpenRead(string path, int attempts) =>
+        Retry(() => new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete, 1 << 16), attempts);
+
+    /// <summary>Removes what the phone added after the end of a photo or video.</summary>
+    public static void Shorten(string path, long length)
+    {
+        using var file = Open(path, FileShare.ReadWrite | FileShare.Delete, 10);
+        RandomAccess.SetLength(file, length);
+    }
+
+    private static SafeFileHandle Open(string path, FileShare share, int attempts) => Retry(() => File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, share), attempts);
+
+    private static T Retry<T>(Func<T> open, int attempts)
     {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                return File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, share);
+                return open();
             }
             catch (IOException e) when (e.HResult == SharingViolation && attempt < attempts)
             {

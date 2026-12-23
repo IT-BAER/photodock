@@ -13,6 +13,9 @@ namespace Photodock.Device;
 /// <param name="Id">Record key: manufacturer, model and device serial, so it survives a change of USB port. Falls back to the instance path without a serial.</param>
 public sealed record Phone(string Id, string DisplayName, PhotoImportSourceType Type, PhotoImportSource Source)
 {
+    /// <summary>The Windows device id, as in <see cref="PhoneImport.WatchPhones"/>; it changes with the USB port.</summary>
+    public string DeviceId => Source.Id;
+
     public PhoneMaker Maker =>
         Source.Manufacturer.Contains("Samsung", StringComparison.OrdinalIgnoreCase) ? PhoneMaker.Samsung
         : Source.Manufacturer.Contains("Apple", StringComparison.OrdinalIgnoreCase) ? PhoneMaker.Apple
@@ -44,6 +47,9 @@ public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool
 {
     /// <summary>Paths of the complete copies.</summary>
     public IReadOnlyList<string> Copies { get; init; } = [];
+
+    /// <summary>Photos that were not imported because the end of a file is missing: the phone cut it while converting, or it is damaged on the phone.</summary>
+    public IReadOnlyList<ImportItemKey> Cut { get; init; } = [];
 }
 
 /// <summary>Scan result for one phone. Keep it alive until the import is done.</summary>
@@ -57,8 +63,9 @@ public abstract class PhoneScan(Phone phone, IReadOnlyList<PhoneItem> items, int
 
     /// <summary>Copies <paramref name="selected"/> into <paramref name="destinationFolder"/> (created if missing), records them, optionally deletes them from the phone.</summary>
     /// <remarks>An import that is cancelled or fails halfway still records the complete copies, so the next one does not repeat them.</remarks>
+    /// <param name="acceptCut">Imports files without their end too, see <see cref="ImportOutcome.Cut"/>.</param>
     public abstract Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
-        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default);
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default, bool acceptCut = false);
 
     public abstract void Dispose();
 
@@ -143,16 +150,16 @@ internal sealed class WindowsScan : PhoneScan
     }
 
     public override async Task<ImportOutcome> ImportAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder, DateFolders dateFolders,
-        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default)
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress = null, CancellationToken ct = default, bool acceptCut = false)
     {
-        var (outcome, missing) = await ImportWithWindowsAsync(selected, destinationFolder, dateFolders, deleteFromPhone, record, progress, ct);
+        var (outcome, missing) = await ImportWithWindowsAsync(selected, destinationFolder, dateFolders, deleteFromPhone, record, progress, ct, acceptCut);
         // Windows ends the whole import at a file that is smaller than listed, see ConvertedCopy.
-        return missing.Count == 0 ? outcome : await ImportRestAsync(outcome, missing, dateFolders, deleteFromPhone, record, progress, ct);
+        return missing.Count == 0 ? outcome : await ImportRestAsync(outcome, missing, dateFolders, deleteFromPhone, record, progress, ct, acceptCut);
     }
 
     /// <summary>Copies file by file what the import of Windows left out.</summary>
     private async Task<ImportOutcome> ImportRestAsync(ImportOutcome first, IReadOnlyCollection<ImportItemKey> missing, DateFolders dateFolders,
-        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct)
+        bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct, bool acceptCut)
     {
         ImportOutcome rest;
         var delete = false;
@@ -170,7 +177,7 @@ internal sealed class WindowsScan : PhoneScan
             delete = deleteFromPhone && items.Count == first.Selected && found.Count == items.Count;
             var share = (double)missing.Count / first.Selected;
             var part = new Progress<double>(p => progress?.Report(1 - share + share * p));
-            rest = await scan.ImportAsync(items, first.DestinationFolder, dateFolders, delete, record, part, ct);
+            rest = await scan.ImportAsync(items, first.DestinationFolder, dateFolders, delete, record, part, ct, acceptCut);
         }
         catch (Exception e)
         {
@@ -188,7 +195,7 @@ internal sealed class WindowsScan : PhoneScan
 
     /// <returns>The result, and the photos to copy in another way, because Windows ended the import without a reason.</returns>
     private async Task<(ImportOutcome Outcome, IReadOnlyCollection<ImportItemKey> Missing)> ImportWithWindowsAsync(IReadOnlyCollection<PhoneItem> selected, string destinationFolder,
-        DateFolders dateFolders, bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct)
+        DateFolders dateFolders, bool deleteFromPhone, ImportedRecord record, IProgress<double>? progress, CancellationToken ct, bool acceptCut)
     {
         Directory.CreateDirectory(destinationFolder);
         // Set before anything reads DestinationFolder: the getter creates an empty dated folder in Pictures.
@@ -232,7 +239,7 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
-        var flushes = new CopyFlushes();
+        var flushes = new CopyFlushes(acceptCut);
         // A stopped import deletes nothing, so it need not wait for files that another program has open.
         bool All(IReadOnlyCollection<PhotoImportItem> items, Func<string, int, bool> check)
         {
@@ -417,6 +424,9 @@ internal sealed class WindowsScan : PhoneScan
         // Where no flush is possible at all the copies count, but then nothing is deleted from the phone.
         var copies = written.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name)).ToList();
         await Task.Run(() => imported.RemoveAll(i => !All([i], flushes.Counts)));
+        var cutCopies = flushes.Cut.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var cut = ImportSelector.MatchImported(selected.Select(s => s.Key),
+            written.Where(i => FilesOf(i).Any(f => cutCopies.Contains(ImportVerifier.CopyPath(destinationFolder, f.Name)))).Select(KeyOf));
         // Only copies of this import: the folder may hold older files.
         await Task.Run(() => DeleteCut(flushes.Cut.Intersect(copies, StringComparer.OrdinalIgnoreCase)));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
@@ -472,6 +482,7 @@ internal sealed class WindowsScan : PhoneScan
         var outcome = new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null)
         {
             Copies = targetLost ? [] : await Task.Run(() => CopiesOf(imported, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p).Select(f => (f.SizeInBytes, f.Date.UtcTicks)).ToHashSet())),
+            Cut = targetLost ? [] : [.. cut.Except(importedKeys)],
         };
         var isEndedByWindows = result is { HasSucceeded: false } && error is null && _abandoned is null;
         return (outcome, isEndedByWindows ? [.. selected.Select(s => s.Key).Where(k => !importedKeys.Contains(k))] : []);
@@ -550,12 +561,13 @@ public static class PhoneImport
         string.IsNullOrWhiteSpace(s.SerialNumber) ? s.Id : $"{s.Manufacturer}|{s.Model}|{s.SerialNumber}";
 
     /// <summary>Raises <paramref name="changed"/> when a phone or camera is attached or removed. Dispose the returned handle to stop.</summary>
-    public static IDisposable WatchPhones(Action changed)
+    /// <param name="changed">Gets the <see cref="Phone.DeviceId"/>, with other upper and lower case.</param>
+    public static IDisposable WatchPhones(Action<string> changed)
     {
         var watcher = DeviceInformation.CreateWatcher(WpdInterfaceSelector);
         var started = false;
-        watcher.Added += (_, _) => { if (started) changed(); };
-        watcher.Removed += (_, _) => changed();
+        watcher.Added += (_, d) => { if (started) changed(d.Id); };
+        watcher.Removed += (_, d) => changed(d.Id);
         watcher.EnumerationCompleted += (_, _) => started = true;
         watcher.Start();
         return new WatcherHandle(watcher);

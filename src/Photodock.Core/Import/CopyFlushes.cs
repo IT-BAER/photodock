@@ -4,7 +4,8 @@ namespace Photodock.Core.Import;
 
 /// <summary>Which copies of one import are complete and on the disk itself, so that a power loss cannot damage them. Each file is flushed once.</summary>
 /// <remarks>Only for copies that already have their listed size.</remarks>
-public sealed class CopyFlushes
+/// <param name="acceptCut">The user wants copies without their end too. Their originals still stay.</param>
+public sealed class CopyFlushes(bool acceptCut = false)
 {
     // False: the copy counts, but its original must stay. Its place does not allow a flush, or the picture has no end.
     private readonly ConcurrentDictionary<string, bool> _copies = new(StringComparer.OrdinalIgnoreCase);
@@ -24,13 +25,13 @@ public sealed class CopyFlushes
         if (_cut.ContainsKey(path)) return false;
         try
         {
-            if (ConvertedCopy.CompleteLength(path, path, (ulong)new FileInfo(path).Length) is null)
+            if (!acceptCut && ConvertedCopy.CompleteLength(path, path, (ulong)new FileInfo(path).Length, attempts) is null)
             {
                 _cut[path] = true;
                 return false;
             }
             ImportVerifier.FlushToDisk(path, attempts);
-            return _copies[path] = !ConvertedCopy.IsIncomplete(path);
+            return _copies[path] = !ConvertedCopy.IsIncomplete(path, attempts);
         }
         catch (Exception e)
         {
