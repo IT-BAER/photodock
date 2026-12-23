@@ -54,6 +54,37 @@ public sealed class ImportVerifierTests : IDisposable
         System.IO.File.SetAttributes(photo, FileAttributes.Normal);
     }
 
+    /// <summary>A complete copy that another program keeps open for reading: its flush fails, so a power loss could still damage it.</summary>
+    [Fact]
+    public void A_complete_copy_with_a_blocked_flush_never_counts_also_next_to_a_read_only_one()
+    {
+        string blocked = File("blocked.jpg", 10), readOnly = File("readonly.jpg", 10), free = File("free.jpg", 10);
+        System.IO.File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+        var flushes = new CopyFlushes();
+        using (System.IO.File.Open(blocked, FileMode.Open, FileAccess.Read, FileShare.Read))
+        {
+            Assert.True(ImportVerifier.AllCopied([(blocked, 10UL)]));
+            Assert.Equal([(false, false), (false, true), (true, true)], new[] { blocked, readOnly, free }.Select(f => (flushes.Flush(f, 1), flushes.Counts(f, 1))));
+        }
+        System.IO.File.SetAttributes(readOnly, FileAttributes.Normal);
+
+        Assert.Equal([free], flushes.Flushed);
+        Assert.True(flushes.Counts(blocked, 1)); // tried again
+        Assert.True(flushes.Flush(readOnly, 1));
+    }
+
+    [Fact]
+    public void A_copy_that_was_read_only_before_and_is_blocked_now_does_not_count()
+    {
+        var photo = File("a.jpg", 10);
+        var flushes = new CopyFlushes();
+        System.IO.File.SetAttributes(photo, FileAttributes.ReadOnly);
+        Assert.True(flushes.Counts(photo, 1));
+        System.IO.File.SetAttributes(photo, FileAttributes.Normal);
+
+        using (System.IO.File.Open(photo, FileMode.Open, FileAccess.Read, FileShare.Read)) Assert.False(flushes.Counts(photo, 1));
+    }
+
     [Fact]
     public void A_held_copy_can_be_renamed_and_read_but_not_locked_by_another_program()
     {

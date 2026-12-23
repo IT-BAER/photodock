@@ -28,47 +28,68 @@ public static class PhoneFiles
 
     public static bool IsVideo(string name) => MediaFiles.IsVideo(name) || Videos.Contains(Path.GetExtension(name));
 
-    /// <summary>Names of every file type that matters here with the base name of <paramref name="name"/>, the usual partners of a photo first.</summary>
-    public static IEnumerable<string> OtherNames(string name) =>
-        new[] { ".jpg", ".heic", ".dng", ".mp4", ".mov", ".xmp", ".aae" }.Concat(MediaFiles.Extensions).Concat(Pictures).Concat(Videos).Concat(Side)
-            .Distinct(StringComparer.OrdinalIgnoreCase)
-            .Select(e => Path.GetFileNameWithoutExtension(name) + e)
-            .Where(n => !n.Equals(name, StringComparison.OrdinalIgnoreCase));
+    /// <summary>Extensions of every file type that matters here, the usual parts of a photo first.</summary>
+    public static IReadOnlyList<string> Types { get; } =
+        [.. new[] { ".jpg", ".heic", ".dng", ".mp4", ".mov", ".xmp", ".aae" }.Concat(MediaFiles.Extensions).Concat(Pictures).Concat(Videos).Concat(Side).Distinct(StringComparer.OrdinalIgnoreCase)];
 
     /// <summary>The files of one folder. With hidden file extensions in Explorer, Windows lists the first of a.heic and a.jpg twice;
     /// only <paramref name="find"/> with the exact name reaches each of them.</summary>
+    /// <param name="filter">Lists only files with one of the <see cref="Types"/>, so that documents need no lookup; null when the phone cannot do that.</param>
     /// <returns>Without photos of which a file could not be looked up: half a photo must not be offered, and never be deleted.</returns>
-    public static async Task<(IReadOnlyList<PhoneFile<T>> Files, int Unreadable)> WithHiddenAsync<T>(IReadOnlyList<PhoneFile<T>> listed, Func<string, Task<PhoneLookup<T>>> find)
+    public static async Task<(IReadOnlyList<PhoneFile<T>> Files, int Unreadable)> WithHiddenAsync<T>(IReadOnlyList<PhoneFile<T>> listed,
+        Func<Task<IReadOnlyList<PhoneFile<T>>?>> filter, Func<string, Task<PhoneLookup<T>>> find)
     {
+        var doubtful = listed.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase).Where(g => g.Count() > 1).Select(g => BaseOf(g.Key)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        if (doubtful.Count == 0) return (listed, 0);
+
+        var filtered = await filter();
+        var kept = filtered?.Select(f => BaseOf(f.Name)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var isFiltered = kept is not null && listed.All(f => !IsRelevant(f.Name) || kept.Contains(BaseOf(f.Name)));
+        if (isFiltered) listed = filtered!;
+
         var known = listed.Select(f => f.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var lost = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var files = new List<PhoneFile<T>>();
+        // The photos of a folder mostly have the same types, so types found before are tried first.
+        var types = Types.ToList();
         foreach (var same in listed.GroupBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
         {
             var missing = same.Count();
-            if (missing == 1)
+            if (missing == 1 && !doubtful.Contains(BaseOf(same.Key)))
             {
                 files.Add(same.First());
                 continue;
             }
-            foreach (var name in OtherNames(same.Key).Where(n => !known.Contains(n)).Prepend(same.Key))
+            foreach (var name in types.Select(t => BaseOf(same.Key) + t).Where(n => !known.Contains(n)).Prepend(same.Key).ToList())
             {
                 var (file, failed) = await find(name);
                 if (!name.Equals(file?.Name, StringComparison.OrdinalIgnoreCase)) file = null;
                 if (failed || (file is null && name == same.Key))
                 {
-                    lost.Add(Path.GetFileNameWithoutExtension(name));
+                    lost.Add(BaseOf(name));
                     break;
                 }
-                if (file is null) continue;
+                // The filter counts only files of these types, so a document does not stand for one of them.
+                if (file is null || (isFiltered && !IsRelevant(name))) continue;
                 files.Add(file);
                 known.Add(name);
+                if (types.FindIndex(t => t.Equals(Path.GetExtension(name), StringComparison.OrdinalIgnoreCase)) is > 0 and var i)
+                {
+                    types.Insert(0, types[i]);
+                    types.RemoveAt(i + 1);
+                }
                 if (--missing == 0) break;
             }
+            // Without the filter the rest are files of other types.
+            if (missing > 0 && isFiltered) lost.Add(BaseOf(same.Key));
         }
-        files.RemoveAll(f => lost.Contains(Path.GetFileNameWithoutExtension(f.Name)));
+        files.RemoveAll(f => lost.Contains(BaseOf(f.Name)));
         return (files, lost.Count);
     }
+
+    private static bool IsRelevant(string name) => Types.Contains(Path.GetExtension(name), StringComparer.OrdinalIgnoreCase);
+
+    private static string BaseOf(string name) => Path.GetFileNameWithoutExtension(name);
 
     /// <summary>Hidden folders hold thumbnails and caches. "Android" is not skipped: WhatsApp keeps its photos below Android/media, and Windows reads it too.</summary>
     public static bool IsSkipped(string folder) => folder.StartsWith('.');

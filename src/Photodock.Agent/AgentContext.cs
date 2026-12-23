@@ -39,7 +39,11 @@ internal sealed class AgentContext : ApplicationContext
         // The app sets the event when the user turns the agent off in its settings.
         var ui = SynchronizationContext.Current!;
         _stopWait = ThreadPool.RegisterWaitForSingleObject(_stop, (_, _) => ui.Post(_ => TurnOff(), null), null, Timeout.Infinite, executeOnlyOnce: true);
-        _phoneWatch = PhoneImport.WatchPhones(() => _ = CheckPhonesAsync());
+        _phoneWatch = PhoneImport.WatchPhones(() =>
+        {
+            _sightings.NoteChange();
+            _ = CheckPhonesAsync();
+        });
         _retry.Tick += (_, _) => _ = CheckPhonesAsync();
         _retry.Start();
         _ = CheckPhonesAsync();
@@ -70,7 +74,7 @@ internal sealed class AgentContext : ApplicationContext
         if (!await _gate.WaitAsync(0)) return;
         try
         {
-            await Task.Delay(SettleDelay);
+            var changes = await _sightings.SettleAsync(SettleDelay);
             var phones = await PhoneImport.FindPhonesAsync();
             foreach (var id in _sightings.Update(phones.Select(p => p.Id)))
             {
@@ -85,6 +89,12 @@ internal sealed class AgentContext : ApplicationContext
                 {
                     using var patience = new CancellationTokenSource(ScanLimit);
                     using var scan = await PhoneImport.ScanAsync(phone, _record, ct: patience.Token);
+                    // The timer looks again soon.
+                    if (await _sightings.ForgetIfChangedAsync(changes, id, SettleDelay))
+                    {
+                        Log.Write($"scan not used, a phone was connected or removed meanwhile: {phone.DisplayName}, {scan.Items.Count} items");
+                        continue;
+                    }
                     if (scan.Items.Count == 0)
                     {
                         _sightings.Forget(id);
@@ -97,6 +107,7 @@ internal sealed class AgentContext : ApplicationContext
                 catch (OperationCanceledException)
                 {
                     // Not tried again until the phone is reconnected; the other phones must not wait for it.
+                    await _sightings.ForgetIfChangedAsync(changes, id, TimeSpan.Zero);
                     Log.Write($"scan gave up: {phone.DisplayName}");
                 }
                 catch (Exception ex)

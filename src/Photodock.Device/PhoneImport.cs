@@ -178,30 +178,21 @@ internal sealed class WindowsScan : PhoneScan
             }
         }
 
-        // Copied, and also safe from a power loss. Each file is flushed once.
-        var flushed = new ConcurrentDictionary<string, bool>();
-        var cannotFlush = false;
-        bool Safe(IEnumerable<PhotoImportItem> items)
+        var flushes = new CopyFlushes();
+        // A stopped import deletes nothing, so it need not wait for files that another program has open.
+        bool All(IReadOnlyCollection<PhotoImportItem> items, Func<string, int, bool> check)
         {
             try
             {
-                var list = items.ToList();
-                if (!Copied(list)) return false;
-                foreach (var path in list.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name)))
-                {
-                    if (flushed.ContainsKey(path)) continue;
-                    // A stopped import deletes nothing, so it need not wait for files that another program has open.
-                    ImportVerifier.FlushToDisk(path, ct.IsCancellationRequested ? 1 : 10);
-                    flushed[path] = true;
-                }
-                return true;
+                return Copied(items) && items.SelectMany(FilesOf).All(f => check(ImportVerifier.CopyPath(destinationFolder, f.Name), ct.IsCancellationRequested ? 1 : 10));
             }
-            catch (Exception e)
+            catch (Exception)
             {
-                if (ImportVerifier.CannotFlush(e)) Volatile.Write(ref cannotFlush, true);
                 return false;
             }
         }
+        // Copied, and also safe from a power loss.
+        bool Safe(IReadOnlyCollection<PhotoImportItem> items) => All(items, flushes.Flush);
 
         // Windows reports a copy long after it is complete, for example only after a long video.
         // All selected photos, also known ones: otherwise the copy of one photo could count for another with the same size and date.
@@ -218,16 +209,8 @@ internal sealed class WindowsScan : PhoneScan
                 {
                     var copy = new ImportItemKey(f.FullName, (ulong)f.Length, f.LastWriteTimeUtc);
                     if (!wantedFiles.Contains((copy.SizeInBytes, copy.Date.UtcTicks))) continue;
-                    try
-                    {
-                        if (!flushed.ContainsKey(f.FullName)) ImportVerifier.FlushToDisk(f.FullName, attempts: 1);
-                        flushed[f.FullName] = true;
-                        copies.Add(copy);
-                    }
-                    catch (Exception)
-                    {
-                        // In use by another program: looked at again in the next round.
-                    }
+                    // In use by another program: looked at again in the next round.
+                    if (flushes.Flush(f.FullName, 1)) copies.Add(copy);
                 }
                 return ImportSelector.Finished(photos, copies);
             }
@@ -253,7 +236,7 @@ internal sealed class WindowsScan : PhoneScan
                 }
             }
             return [.. reportedItems.SelectMany(FilesOf).Select(f => ImportVerifier.CopyPath(destinationFolder, f.Name))
-                .Union(flushed.Keys.Where(IsRecorded), StringComparer.OrdinalIgnoreCase)];
+                .Union(flushes.Flushed.Where(IsRecorded), StringComparer.OrdinalIgnoreCase)];
         }
 
         // After a stop Windows itself may remove the folder, so then only a missing volume counts.
@@ -375,7 +358,7 @@ internal sealed class WindowsScan : PhoneScan
         if (targetLost) imported.Clear();
         // A copy whose flush failed may be lost with its drive, so it does not count and is offered again.
         // Where no flush is possible at all the copies count, but then nothing is deleted from the phone.
-        await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !(Volatile.Read(ref cannotFlush) && Copied([i]))));
+        await Task.Run(() => imported.RemoveAll(i => !All([i], flushes.Counts)));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
         var finished = targetLost ? [] : await Task.Run(FinishedOnDisk);
         // The target can also disappear while the copies are checked.

@@ -4,6 +4,7 @@ using Windows.Devices.Portable;
 using Windows.Media.Import;
 using Windows.Storage;
 using Windows.Storage.FileProperties;
+using Windows.Storage.Search;
 using Windows.Storage.Streams;
 using File = System.IO.File;
 
@@ -51,7 +52,20 @@ internal sealed class FolderScan : PhoneScan
                 unreadable++;
                 return;
             }
-            var (found, lost) = await PhoneFiles.WithHiddenAsync([.. entries.OfType<StorageFile>().Select(f => new PhoneFile<StorageFile>(path, f.Name, f))], async name =>
+            var (found, lost) = await PhoneFiles.WithHiddenAsync([.. entries.OfType<StorageFile>().Select(f => new PhoneFile<StorageFile>(path, f.Name, f))], async () =>
+            {
+                try
+                {
+                    var query = new QueryOptions(CommonFileQuery.DefaultQuery, PhoneFiles.Types);
+                    if (!folder.AreQueryOptionsSupported(query)) return null;
+                    return [.. (await folder.CreateFileQueryWithOptions(query).GetFilesAsync()).Select(f => new PhoneFile<StorageFile>(path, f.Name, f))];
+                }
+                catch (Exception)
+                {
+                    if (!await IsConnectedAsync(phone)) throw;
+                    return null;
+                }
+            }, async name =>
             {
                 ct.ThrowIfCancellationRequested();
                 try
