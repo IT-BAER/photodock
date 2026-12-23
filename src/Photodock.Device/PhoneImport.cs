@@ -505,6 +505,8 @@ public static class PhoneImport
 
     // Windows needs about 10 ms per photo and reports no progress, so a long scan alone does not mean that it is stuck.
     private static readonly TimeSpan WindowsAlone = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan WindowsPerPhoto = TimeSpan.FromMilliseconds(20);
+    private static readonly TimeSpan WindowsWithoutFolders = TimeSpan.FromMinutes(2);
 
     /// <summary>Finds the photos on the phone. A cancelled scan returns at once.</summary>
     public static async Task<PhoneScan> ScanAsync(Phone phone, ImportedRecord record, IProgress<uint>? progress = null, CancellationToken ct = default)
@@ -514,24 +516,48 @@ public static class PhoneImport
             return await Task.Run(async () => await FolderScan.OpenAsync(phone, await FolderScan.ListAsync(phone, ct), record, progress, ct)).WaitAsync(ct);
 
         using var windowsOnly = CancellationTokenSource.CreateLinkedTokenSource(ct);
-        var windows = WindowsScan.OpenAsync(phone, record, windowsOnly.Token);
-        if (await Task.WhenAny(windows, Task.Delay(WindowsAlone, ct)) == windows) return await windows;
-
-        PhoneListing listing;
+        using var foldersOnly = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        // On its own thread: FindItemsAsync itself can block without end, seen in the agent right after a phone was connected.
+        var windows = Task.Run(() => WindowsScan.OpenAsync(phone, record, windowsOnly.Token));
         try
         {
-            listing = await Task.Run(() => FolderScan.ListAsync(phone, ct)).WaitAsync(ct);
+            if (await Task.WhenAny(windows, Task.Delay(WindowsAlone, ct)) == windows) return await windows;
+
+            var folders = Task.Run(() => FolderScan.ListAsync(phone, foldersOnly.Token)).WaitAsync(ct);
+            if (await Task.WhenAny(windows, folders) == windows) return await windows;
+            PhoneListing listing;
+            try
+            {
+                listing = await folders;
+            }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                if (await Task.WhenAny(windows, Task.Delay(WindowsWithoutFolders, ct)) == windows) return await windows;
+                throw;
+            }
+            // Photos with several files block Windows. Without them it is probably just slow and gets more time. An unreadable folder may hold such photos.
+            if (listing.Unreadable == 0 && listing.Photos.All(p => p.Count == 1)
+                && await Task.WhenAny(windows, Task.Delay(WindowsAlone + listing.Photos.Count * WindowsPerPhoto, ct)) == windows) return await windows;
+            ct.ThrowIfCancellationRequested();
+            Unreadable[phone.Id] = true;
+            Abandon();
+            return await Task.Run(() => FolderScan.OpenAsync(phone, listing, record, progress, ct)).WaitAsync(ct);
         }
-        catch (Exception) when (!ct.IsCancellationRequested)
+        catch
         {
-            return await windows;
+            Abandon();
+            throw;
         }
-        // Only photos with several files can block Windows; without them it is just slow. An unreadable folder may hold such photos.
-        if (windows.IsCompleted || (listing.Unreadable == 0 && listing.Photos.All(p => p.Count == 1))) return await windows;
-        Unreadable[phone.Id] = true;
-        windowsOnly.Cancel();
-        _ = windows.ContinueWith(w => w.Result.Dispose(), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
-        return await Task.Run(() => FolderScan.OpenAsync(phone, listing, record, progress, ct)).WaitAsync(ct);
+        finally
+        {
+            foldersOnly.Cancel();
+        }
+
+        void Abandon()
+        {
+            windowsOnly.Cancel();
+            _ = windows.ContinueWith(w => w.Result.Dispose(), CancellationToken.None, TaskContinuationOptions.OnlyOnRanToCompletion, TaskScheduler.Default);
+        }
     }
 
     /// <summary>Cancels the operation with <paramref name="ct"/> but waits until Windows has stopped it: AsTask(ct) ends at once, and closing the session then fails with "busy".</summary>

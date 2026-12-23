@@ -8,6 +8,8 @@ public static class MediaFiles
 
     private static readonly HashSet<string> Videos = new(StringComparer.OrdinalIgnoreCase) { ".mp4", ".mov", ".m4v" };
 
+    public static IEnumerable<string> Extensions => Photos.Concat(Videos);
+
     // FILE_ATTRIBUTE_OFFLINE, _RECALL_ON_OPEN, _RECALL_ON_DATA_ACCESS: reading such a file makes OneDrive download it.
     private const FileAttributes CloudOnlyBits = (FileAttributes)(0x1000 | 0x40000 | 0x400000);
 

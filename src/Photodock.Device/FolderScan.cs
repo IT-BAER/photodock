@@ -51,11 +51,27 @@ internal sealed class FolderScan : PhoneScan
                 unreadable++;
                 return;
             }
-            foreach (var entry in entries)
+            var (found, lost) = await PhoneFiles.WithHiddenAsync([.. entries.OfType<StorageFile>().Select(f => new PhoneFile<StorageFile>(path, f.Name, f))], async name =>
             {
-                if (entry is StorageFile file) files.Add(new PhoneFile<StorageFile>(path, file.Name, file));
-                else if (entry is StorageFolder sub && !PhoneFiles.IsSkipped(sub.Name)) await Walk(sub, path + "\\" + sub.Name);
-            }
+                ct.ThrowIfCancellationRequested();
+                try
+                {
+                    var file = await folder.GetFileAsync(name);
+                    return new PhoneLookup<StorageFile>(new PhoneFile<StorageFile>(path, file.Name, file), false);
+                }
+                catch (FileNotFoundException)
+                {
+                    return default;
+                }
+                catch (Exception)
+                {
+                    if (!await IsConnectedAsync(phone)) throw;
+                    return new PhoneLookup<StorageFile>(null, true);
+                }
+            });
+            files.AddRange(found);
+            unreadable += lost;
+            foreach (var sub in entries.OfType<StorageFolder>().Where(f => !PhoneFiles.IsSkipped(f.Name))) await Walk(sub, path + "\\" + sub.Name);
         }
         await Walk(StorageDevice.FromId(phone.Source.Id), "");
         return new PhoneListing(PhoneFiles.Group(files), unreadable);
