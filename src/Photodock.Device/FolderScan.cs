@@ -1,3 +1,4 @@
+using Microsoft.Win32.SafeHandles;
 using Photodock.Core.Import;
 using Windows.Devices.Portable;
 using Windows.Media.Import;
@@ -100,15 +101,13 @@ internal sealed class FolderScan : PhoneScan
         var total = Math.Max(1, items.Sum(i => i.Files.Sum(f => (double)f.Key.SizeInBytes)));
         var done = 0.0;
         var copied = new List<(Item Item, IReadOnlyList<string> Paths)>();
-        var allFlushed = true;
         Exception? error = null;
         foreach (var item in items)
         {
             try
             {
-                var (paths, flushed) = await CopyAsync(item, Path.Combine(destinationFolder, SubFolder(item.Key.Date, dateFolders)), bytes => progress?.Report((done += bytes) / total), ct);
+                var paths = await CopyAsync(item, Path.Combine(destinationFolder, SubFolder(item.Key.Date, dateFolders)), bytes => progress?.Report((done += bytes) / total), ct);
                 copied.Add((item, paths));
-                allFlushed &= flushed;
                 record.Add(Phone.Id, item.Files.Select(f => f.Key));
             }
             catch (OperationCanceledException e)
@@ -129,7 +128,7 @@ internal sealed class FolderScan : PhoneScan
         var deleteFailed = false;
         if (deleteFromPhone && copied.Count > 0)
         {
-            if (error is not null || copied.Count != items.Count || !allFlushed || !items.All(i => i.IsComplete) || !copied.All(c => ImportVerifier.AllCopied(c.Paths.Zip(c.Item.Files, (path, f) => (path, f.Key.SizeInBytes)))))
+            if (error is not null || copied.Count != items.Count || !items.All(i => i.IsComplete) || !copied.All(c => ImportVerifier.AllCopied(c.Paths.Zip(c.Item.Files, (path, f) => (path, f.Key.SizeInBytes)))))
                 deleteSkipped = true;
             else
             {
@@ -152,12 +151,13 @@ internal sealed class FolderScan : PhoneScan
     });
 
     /// <summary>Copies all parts of a photo under temporary names first, so an incomplete copy never looks like a photo.</summary>
-    /// <returns>The copies, and whether their final names are on the disk too, which the original needs before it may be deleted.</returns>
-    private static async Task<(IReadOnlyList<string> Paths, bool Flushed)> CopyAsync(Item item, string folder, Action<int> copied, CancellationToken ct)
+    /// <returns>The copies. They are on the disk under their final names, which the original needs before it may be deleted.</returns>
+    private static async Task<IReadOnlyList<string>> CopyAsync(Item item, string folder, Action<int> copied, CancellationToken ct)
     {
         Directory.CreateDirectory(folder);
         var parts = item.Files.Select(_ => Path.Combine(folder, $"~{Guid.NewGuid():N}{ImportedRecord.TemporaryExtension}")).ToList();
         var moved = new List<string>();
+        var held = new List<SafeFileHandle>();
         try
         {
             for (var i = 0; i < parts.Count; i++)
@@ -176,7 +176,8 @@ internal sealed class FolderScan : PhoneScan
                 }
                 File.SetCreationTimeUtc(parts[i], key.Date.UtcDateTime);
                 File.SetLastWriteTimeUtc(parts[i], key.Date.UtcDateTime);
-                ImportVerifier.FlushToDisk(parts[i]);
+                held.Add(ImportVerifier.Hold(parts[i]));
+                RandomAccess.FlushToDisk(held[i]);
             }
             var paths = PhoneFiles.FreePaths(folder, item.Files.Select(f => f.Key.Name).ToList());
             for (var i = 0; i < parts.Count; i++)
@@ -184,21 +185,20 @@ internal sealed class FolderScan : PhoneScan
                 File.Move(parts[i], paths[i]);
                 moved.Add(paths[i]);
             }
-            try
-            {
-                foreach (var path in paths) ImportVerifier.FlushToDisk(path);
-                return (paths, true);
-            }
-            // Without the final names, for example because the drive is gone, the photo is not copied.
-            catch (Exception) when (paths.All(File.Exists))
-            {
-                return (paths, false);
-            }
+            // Without the final names on the disk, for example because the drive is gone, the photo is not copied.
+            held.ForEach(RandomAccess.FlushToDisk);
+            return paths;
         }
         catch
         {
+            // A drive without NTFS removes a deleted file only after its last handle is closed.
+            held.ForEach(f => f.Dispose());
             foreach (var path in parts.Concat(moved)) File.Delete(path);
             throw;
+        }
+        finally
+        {
+            held.ForEach(f => f.Dispose());
         }
     }
 

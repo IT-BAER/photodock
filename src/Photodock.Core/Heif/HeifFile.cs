@@ -128,19 +128,33 @@ internal sealed class HeifFile
         return found.Count > 1 ? throw new NotSupportedException("Several metadata items.") : found.FirstOrDefault();
     }
 
-    /// <summary>Another picture that is not a tile, a small preview or a brightness map: a second photo, transparency or depth data.</summary>
+    /// <summary>Another picture that is not a tile, a small preview, a brightness map or depth data: a second photo or transparency.</summary>
     private void RefuseOtherPictures()
     {
         var helpers = _references.Where(r => r.Type == "dimg").Select(r => r.To)
             .Concat(_references.Where(r => r.Type is "thmb" or "auxl").Select(r => r.From)).ToHashSet();
-        // Samsung phones append the depth data of portrait photos.
-        if (_file.AsSpan().IndexOf("Shot_DepthMap"u8) >= 0) throw new NotSupportedException("Depth data.");
+        if (HasSamsungPhoto(1, "DualShot_"u8) || HasSamsungPhoto(1, "SingleShot"u8) || HasSamsungPhoto(0x0A20, "FlipPhoto_"u8)) throw new NotSupportedException("Several pictures.");
         if (_items.Any(i => i.Key != _primary && i.Value.Type is not ("Exif" or "mime" or "tmap") && !helpers.Contains(i.Key)))
             throw new NotSupportedException("Several pictures.");
-        bool IsBrightnessMap(Item? item) => item is not null && item.Properties.Any(p => p.Type == "auxC"
-            && Encoding.ASCII.GetString(_file, p.Start, p.End - p.Start).Contains("hdrgainmap", StringComparison.OrdinalIgnoreCase));
-        if (_references.Any(r => r.Type == "auxl" && r.To == _primary && !IsBrightnessMap(_items.GetValueOrDefault(r.From))))
-            throw new NotSupportedException("Transparent picture or depth data.");
+        if (_references.Any(r => r.Type == "auxl" && r.To == _primary && _items.GetValueOrDefault(r.From)?.Properties.Any(IsExtra) != true))
+            throw new NotSupportedException("Transparent picture.");
+    }
+
+    /// <summary>Samsung phones append the photo without blur to a portrait photo: the kind of the entry, the length of its name and the name.</summary>
+    private bool HasSamsungPhoto(ushort kind, ReadOnlySpan<byte> name)
+    {
+        for (int at = 0, next; (next = _file.AsSpan(at).IndexOf(name)) >= 0; at += next + 1)
+            if (at + next >= 8 && _file.AsSpan(at + next - 8, 4).SequenceEqual((byte[])[0, 0, (byte)kind, (byte)(kind >> 8)])) return true;
+        return false;
+    }
+
+    /// <summary>A helper picture that the visible photo does not need: brightness map, depth map or the cut-out shapes of an iPhone portrait.</summary>
+    private bool IsExtra((string Type, int Start, int End) property)
+    {
+        if (property.Type != "auxC") return false;
+        var kind = Encoding.ASCII.GetString(_file, property.Start, property.End - property.Start)[4..].Split('\0')[0];
+        return kind.Contains("hdrgainmap", StringComparison.OrdinalIgnoreCase) || kind is "urn:mpeg:hevc:2015:auxid:2" or "urn:mpeg:mpegB:cicp:systems:auxiliary:depth"
+            || (kind.StartsWith("urn:com:apple:photo:", StringComparison.Ordinal) && kind.EndsWith("matte", StringComparison.Ordinal));
     }
 
     private static byte[]? ReadExif(byte[] content)

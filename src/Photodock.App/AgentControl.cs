@@ -59,7 +59,7 @@ internal static class AgentControl
         await Gate.WaitAsync();
         try
         {
-            if (await StateAsync() == AgentState.On) await StartAsync();
+            if (await StateAsync() == AgentState.On) await StartAsync("--app");
         }
         finally
         {
@@ -68,12 +68,13 @@ internal static class AgentControl
     }
 
     /// <summary>Ends when the agent can be stopped again, so a stop right after it is not missed.</summary>
-    private static async Task StartAsync()
+    /// <param name="arguments">SignInStart.AppArgument leaves an agent that the user closed alone.</param>
+    private static async Task StartAsync(string arguments = "")
     {
         if (IsRunning) return;
         var exe = Path.Combine(AppContext.BaseDirectory, AppPaths.AgentExe);
         if (!File.Exists(exe)) return;
-        using var agent = Process.Start(new ProcessStartInfo(exe) { UseShellExecute = false });
+        using var agent = Process.Start(new ProcessStartInfo(exe, arguments) { UseShellExecute = false });
         await WaitAsync(() => agent is null or { HasExited: true } || Signal(set: false));
     }
 

@@ -85,8 +85,14 @@ public sealed class ImportedRecord : IDisposable
             using var cmd = _db.CreateCommand();
             cmd.CommandText = "SELECT IFNULL(MAX(started_utc), 0) FROM running_import";
             var id = Math.Max(DateTime.UtcNow.Ticks, (long)cmd.ExecuteScalar()! + 1);
-            cmd.CommandText = "INSERT INTO running_import VALUES ($f, $u, $n, $s)";
             cmd.Parameters.AddWithValue("$f", folder);
+            if (HasNoFiles(folder))
+            {
+                // Notes about an earlier folder with this name would blame the new photos.
+                cmd.CommandText = "DELETE FROM running_import WHERE folder = $f COLLATE NOCASE";
+                cmd.ExecuteNonQuery();
+            }
+            cmd.CommandText = "INSERT INTO running_import VALUES ($f, $u, $n, $s)";
             cmd.Parameters.AddWithValue("$u", id);
             var n = cmd.Parameters.Add("$n", SqliteType.Text);
             var s = cmd.Parameters.Add("$s", SqliteType.Integer);
@@ -97,6 +103,18 @@ public sealed class ImportedRecord : IDisposable
             }
             tx.Commit();
             return id;
+        }
+    }
+
+    private static bool HasNoFiles(string folder)
+    {
+        try
+        {
+            return !Directory.Exists(folder) || !Directory.EnumerateFileSystemEntries(folder).Any();
+        }
+        catch (Exception)
+        {
+            return false;
         }
     }
 

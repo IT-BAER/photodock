@@ -9,12 +9,14 @@ namespace Photodock.Agent;
 /// <summary>
 /// Starts the agent of the package right after sign-in. Windows runs startup tasks one after another and can wait 30 seconds
 /// for each, so the startup task alone may come minutes late; it stays as the second way and holds the on/off state.
-/// An agent that the user closed stays closed until the next sign-in: none of the two starts it again.
+/// An agent that the user closed stays closed until the next sign-in: neither these two nor a start of the app bring it back.
 /// </summary>
 internal static class SignInStart
 {
     /// <summary>Argument and class in Package.appxmanifest.</summary>
     public const string Argument = "--sign-in";
+    /// <summary>Argument of the app when it starts the agent on its own, not because the user turned it on.</summary>
+    public const string AppArgument = "--app";
     private static readonly Guid TaskClass = new("D10B4879-F29D-4BE1-B5CE-1C16886C4C6D");
     private const string TaskName = "PhotodockSignIn";
     private const string StartupTaskId = "PhotodockAgent";
@@ -83,6 +85,19 @@ internal static class SignInStart
         catch (Exception ex)
         {
             Log.Write($"closing not noted: {ex.Message}");
+        }
+    }
+
+    /// <summary>The agent runs again, so a later start by the app is wanted too.</summary>
+    public static void ForgetClosed()
+    {
+        try
+        {
+            File.Delete(ClosedFile);
+        }
+        catch (Exception ex)
+        {
+            Log.Write($"note not removed: {ex.Message}");
         }
     }
 

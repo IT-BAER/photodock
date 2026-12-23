@@ -117,6 +117,23 @@ public sealed class ImportedRecordTests : IDisposable
         Assert.Empty(unfinished.Files);
     }
 
+    /// <summary>The next import of the day gets the name of a deleted folder again.</summary>
+    [Fact]
+    public void A_note_about_a_deleted_folder_does_not_blame_the_photos_of_a_new_one_with_the_same_name()
+    {
+        var folder = Path.Combine(_dir, "2026-12-23 001");
+        using var record = new ImportedRecord(DbPath);
+        record.BeginImport(folder, [("a.jpg", 5000)]);
+
+        Directory.CreateDirectory(folder);
+        var second = record.BeginImport(folder, [("a.jpg", 5000)]);
+        File.WriteAllBytes(Path.Combine(folder, "a.jpg"), new byte[5000]);
+        record.EndImport(second);
+        File.WriteAllBytes(Path.Combine(folder, "a.jpg"), new byte[6000]);
+
+        Assert.Empty(record.FindUnfinished());
+    }
+
     /// <summary>A junction without its target behaves like the folder of a mounted drive that is gone.</summary>
     [Fact]
     public void Notes_wait_for_a_drive_that_is_mounted_in_a_folder()
@@ -147,6 +164,7 @@ public sealed class ImportedRecordTests : IDisposable
 
         var folder = Directory.CreateDirectory(Path.Combine(_dir, "import")).FullName;
         var first = record.BeginImport(folder, [("a.jpg", 5000)]);
+        File.WriteAllBytes(Path.Combine(folder, "a.jpg"), new byte[5000]);
         var second = record.BeginImport(folder, [("b.jpg", 5000)]);
         Assert.Equal([first, second], record.FindUnfinished().Select(u => u.Id).Order());
         Assert.Equal(second, Assert.Single(record.FindUnfinished(second)).Id);

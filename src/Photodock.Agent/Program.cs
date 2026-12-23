@@ -33,7 +33,7 @@ internal static class Program
         if (AppPaths.PackageFamily is not null)
         {
             // The startup task has its turn minutes after the background task.
-            if (activation is { Kind: ExtendedActivationKind.StartupTask } && SignInStart.WasClosed()) return;
+            if ((activation is { Kind: ExtendedActivationKind.StartupTask } || args.Contains(SignInStart.AppArgument)) && SignInStart.WasClosed()) return;
             SignInStart.Serve();
             if (args.Contains(SignInStart.Argument) && !SignInStart.IsWanted())
             {
@@ -44,6 +44,7 @@ internal static class Program
                 Application.Run();
                 return;
             }
+            SignInStart.ForgetClosed();
             SignInStart.Register();
         }
         Log.Write(args.Contains(SignInStart.Argument) ? "started by the sign-in task" : $"started ({activation?.Kind})");

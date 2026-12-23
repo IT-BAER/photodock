@@ -31,7 +31,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 - Import gallery like the reference: Total N, "Alle auswählen (N)", "Neue auswählen (N)", "Keine neuen Fotos".
 - Import dialog: "N Elemente importieren", destination folder (confirm/change), checkbox "Elemente nach dem Import von <Gerät> löschen" (off by default; deletes only copied and verified items, with a permanent-delete warning).
 - Destination default like the reference: Pictures\YYYY-MM-DD NNN per import; user can change root and structure (none / year / year-month / year-month-day).
-- HEIC photos become JPEG files (setting, on by default): own decoder in Photodock.Core, quality 95, Exif data, XMP metadata and colour profile are kept, the HEIC on the PC is deleted after the JPEG was read back. HDR brightness and the video of a motion photo are lost. A photo that a JPEG cannot hold correctly (HDR only, transparent, several pictures, depth data, unknown colours) or that no test covers stays HEIC, and the result message counts it.
+- HEIC photos become JPEG files (setting, on by default): own decoder in Photodock.Core, quality 95, Exif data, XMP metadata and colour profile are kept, the HEIC on the PC is deleted after the JPEG was read back. HDR brightness, the depth data of a portrait photo and the video of a motion photo are lost. A photo that a JPEG cannot hold correctly (HDR only, transparent, several pictures, also the photo without blur in a Samsung portrait, unknown colours), that no test covers, or that the phone also saved as JPEG stays HEIC, and the result message counts it.
 - "Already imported" record: per device ID, key = file name + size + date taken (own SQLite table; Windows' SelectNew mode fails on this PC with E_INVALIDARG).
 
 ### Editor (save as copy by default; split button offers overwrite)
@@ -57,7 +57,7 @@ Free, MIT-licensed Windows 11 photo app: view, edit, and import from phones. Ref
 ## Internal build order (not releases)
 1. Repo, solution, CI, Core tests.
 2. Import: device detection, gallery, dedup record, import dialog, delete-after-import.
-3. Tray agent + toast + startup task (the startup task needs MSIX and lands in step 7; until then the app starts the agent).
+3. Tray agent + toast + startup task (the startup task needs MSIX and lands in step 7; until then the app starts the agent). In the package the app starts it too, unless the user closed it since the last sign-in.
 4. Catalog indexer + grid + full view + search.
 5. Viewer extras: favorites, albums, info panel, slideshow, file actions, video.
 6. Editor.

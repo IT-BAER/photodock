@@ -7,6 +7,13 @@ public static class HeicImport
 {
     public static bool IsHeic(string path) => Path.GetExtension(path).ToLowerInvariant() is ".heic" or ".heif" or ".hif";
 
+    /// <summary>The HEIC photos among the copies of an import, without those that the phone also saved as JPEG: a second JPEG would show the same shot twice.</summary>
+    public static IReadOnlyList<string> WithoutJpeg(IReadOnlyList<string> copies)
+    {
+        var jpegs = copies.Where(c => Path.GetExtension(c).ToLowerInvariant() is ".jpg" or ".jpeg").Select(c => Path.ChangeExtension(c, null)).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return [.. copies.Where(c => IsHeic(c) && !jpegs.Contains(Path.ChangeExtension(c, null)))];
+    }
+
     /// <param name="progress">Number of photos that are done.</param>
     /// <returns>Number of photos that stay HEIC, because of a stop or because a JPEG cannot hold them.</returns>
     public static int Replace(IReadOnlyList<string> photos, string importFolder, ImportedRecord record, IProgress<int>? progress = null, CancellationToken ct = default)

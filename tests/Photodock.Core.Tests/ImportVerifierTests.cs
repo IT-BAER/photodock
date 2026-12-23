@@ -42,4 +42,29 @@ public sealed class ImportVerifierTests : IDisposable
     }
 
     public void Dispose() => Directory.Delete(_dir, recursive: true);
+
+    [Fact]
+    public void A_copy_without_write_access_is_no_failed_write_but_a_blocked_one_is()
+    {
+        var photo = File("a.jpg", 10);
+        using (System.IO.File.Open(photo, FileMode.Open, FileAccess.Read, FileShare.Read))
+            Assert.False(ImportVerifier.CannotFlush(Assert.ThrowsAny<Exception>(() => ImportVerifier.FlushToDisk(photo, attempts: 1))));
+        System.IO.File.SetAttributes(photo, FileAttributes.ReadOnly);
+        Assert.True(ImportVerifier.CannotFlush(Assert.ThrowsAny<Exception>(() => ImportVerifier.FlushToDisk(photo, attempts: 1))));
+        System.IO.File.SetAttributes(photo, FileAttributes.Normal);
+    }
+
+    [Fact]
+    public void A_held_copy_can_be_renamed_and_read_but_not_locked_by_another_program()
+    {
+        string temp = File("a.photodock", 10), photo = Path.Combine(_dir, "a.jpg");
+        using var held = ImportVerifier.Hold(temp);
+
+        System.IO.File.Move(temp, photo);
+
+        Assert.Throws<IOException>(() => System.IO.File.Open(photo, FileMode.Open, FileAccess.Read, FileShare.Read));
+        using var reader = System.IO.File.Open(photo, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        RandomAccess.FlushToDisk(held);
+        Assert.Equal(10, reader.Length);
+    }
 }

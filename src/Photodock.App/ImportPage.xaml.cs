@@ -285,8 +285,10 @@ public sealed partial class ImportPage : Page
     /// <returns>Number of photos that stay HEIC although they should be converted.</returns>
     private async Task<int> ConvertAsync(ImportOutcome outcome, CancellationToken ct)
     {
-        var photos = outcome.Copies.Where(HeicImport.IsHeic).ToList();
-        if (photos.Count == 0 || !IsConversionOn()) return 0;
+        if (!IsConversionOn()) return 0;
+        var photos = HeicImport.WithoutJpeg(outcome.Copies);
+        var kept = outcome.Copies.Count(HeicImport.IsHeic) - photos.Count;
+        if (photos.Count == 0) return kept;
         void Show(int done)
         {
             if (ct.IsCancellationRequested) return;
@@ -295,7 +297,7 @@ public sealed partial class ImportPage : Page
         }
         Show(0);
         var progress = new Progress<int>(Show);
-        return await Task.Run(() => HeicImport.Replace(photos, outcome.DestinationFolder, App.ImportedRecord, progress, ct));
+        return kept + await Task.Run(() => HeicImport.Replace(photos, outcome.DestinationFolder, App.ImportedRecord, progress, ct));
     }
 
     /// <summary>The photos are already copied: a setting that cannot be read must not look like a failed import.</summary>

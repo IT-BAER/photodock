@@ -1,3 +1,5 @@
+using Microsoft.Win32.SafeHandles;
+
 namespace Photodock.Core.Import;
 
 /// <summary>Checks copies on disk before anything is deleted from the device.</summary>
@@ -11,13 +13,23 @@ public static class ImportVerifier
     /// <param name="attempts">Tries, 200 ms apart, while another program has the file open.</param>
     public static void FlushToDisk(string path, int attempts = 10)
     {
+        using var file = Open(path, FileShare.ReadWrite | FileShare.Delete, attempts);
+        RandomAccess.FlushToDisk(file);
+    }
+
+    /// <summary>The place does not allow a flush at all, for example a read-only file or a drive that does not know it. Any other error is a write that may have failed.</summary>
+    public static bool CannotFlush(Exception error) => error is UnauthorizedAccessException || error.HResult is unchecked((int)0x80070001) or unchecked((int)0x80070032);
+
+    /// <summary>Keeps a finished copy open over its rename, so no other program can block the last flush.</summary>
+    public static SafeFileHandle Hold(string path) => Open(path, FileShare.Read | FileShare.Delete, 10);
+
+    private static SafeFileHandle Open(string path, FileShare share, int attempts)
+    {
         for (var attempt = 1; ; attempt++)
         {
             try
             {
-                using var file = File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, FileShare.ReadWrite | FileShare.Delete);
-                RandomAccess.FlushToDisk(file);
-                return;
+                return File.OpenHandle(path, FileMode.Open, FileAccess.ReadWrite, share);
             }
             catch (IOException e) when (e.HResult == SharingViolation && attempt < attempts)
             {

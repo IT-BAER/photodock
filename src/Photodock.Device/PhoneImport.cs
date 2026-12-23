@@ -180,6 +180,7 @@ internal sealed class WindowsScan : PhoneScan
 
         // Copied, and also safe from a power loss. Each file is flushed once.
         var flushed = new ConcurrentDictionary<string, bool>();
+        var cannotFlush = false;
         bool Safe(IEnumerable<PhotoImportItem> items)
         {
             try
@@ -195,8 +196,9 @@ internal sealed class WindowsScan : PhoneScan
                 }
                 return true;
             }
-            catch (Exception)
+            catch (Exception e)
             {
+                if (ImportVerifier.CannotFlush(e)) Volatile.Write(ref cannotFlush, true);
                 return false;
             }
         }
@@ -371,8 +373,9 @@ internal sealed class WindowsScan : PhoneScan
         // Windows may still write the side files of these.
         if (_abandoned is not null) imported.RemoveAll(i => FilesOf(i).Count() > 1);
         if (targetLost) imported.Clear();
-        // A copy that cannot be flushed still counts as copied, but then nothing is deleted from the phone.
-        await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !Copied([i])));
+        // A copy whose flush failed may be lost with its drive, so it does not count and is offered again.
+        // Where no flush is possible at all the copies count, but then nothing is deleted from the phone.
+        await Task.Run(() => imported.RemoveAll(i => !Safe([i]) && !(Volatile.Read(ref cannotFlush) && Copied([i]))));
         var matched = ImportSelector.MatchImported(selected.Select(s => s.Key), imported.Select(KeyOf));
         var finished = targetLost ? [] : await Task.Run(FinishedOnDisk);
         // The target can also disappear while the copies are checked.
@@ -402,10 +405,10 @@ internal sealed class WindowsScan : PhoneScan
         var deleted = 0;
         var deleteSkipped = false;
         var deleteFailed = false;
-        if (deleteFromPhone && importedKeys.Count > 0)
+        if (deleteFromPhone)
         {
             // Windows deletes everything it lists as imported, so all of that must be on disk in full and recorded.
-            if (result is not { HasSucceeded: true } || error is not null || importedKeys.Count != result.ImportedItems.Count || !Safe(result.ImportedItems))
+            if (importedKeys.Count == 0 || result is not { HasSucceeded: true } || error is not null || importedKeys.Count != result.ImportedItems.Count || !Safe(result.ImportedItems))
                 deleteSkipped = true;
             else
             {

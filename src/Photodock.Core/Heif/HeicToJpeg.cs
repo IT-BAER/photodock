@@ -214,7 +214,7 @@ public static class HeicToJpeg
         return data;
     }
 
-    /// <summary>XMP metadata without the entries that describe the HEIC file: its rotation, motion video and brightness map.</summary>
+    /// <summary>XMP metadata without the entries that describe the HEIC file: its rotation, motion video, brightness map and depth data.</summary>
     /// <returns>Null when nothing else is left.</returns>
     internal static byte[]? PlainXmp(byte[] xmp, bool turned)
     {
@@ -223,7 +223,7 @@ public static class HeicToJpeg
         string[] ofTheFile =
         [
             "http://ns.google.com/photos/1.0/camera/", "http://ns.google.com/photos/1.0/container/", "http://ns.adobe.com/hdr-gain-map/", "http://ns.adobe.com/hdrgm/", "http://ns.apple.com/HDRGainMap/",
-            "http://ns.apple.com/pixeldatainfo/", "http://ns.adobe.com/xmp/note/",
+            "http://ns.apple.com/pixeldatainfo/", "http://ns.adobe.com/xmp/note/", "http://ns.google.com/photos/1.0/depthmap/", "http://ns.google.com/photos/dd/",
         ];
         bool IsOfTheFile(XName name) => ofTheFile.Any(n => name.NamespaceName.StartsWith(n, StringComparison.OrdinalIgnoreCase))
             || name == XName.Get("Orientation", "http://ns.adobe.com/tiff/1.0/");
@@ -241,8 +241,6 @@ public static class HeicToJpeg
         var descriptions = root.DescendantsAndSelf(XName.Get("RDF", rdf)).Elements(XName.Get("Description", rdf)).ToList();
         if (descriptions.Count == 0 && root.Descendants().Any(e => !e.HasElements && e.Name.LocalName != "RDF")) throw new NotSupportedException("Metadata.");
         var names = root.DescendantsAndSelf().SelectMany(e => e.Attributes().Select(a => a.Name).Prepend(e.Name)).ToList();
-        if (names.Any(n => n.NamespaceName.StartsWith("http://ns.google.com/photos/1.0/depthmap/") || n.NamespaceName.StartsWith("http://ns.google.com/photos/dd/")))
-            throw new NotSupportedException("Depth data.");
         // The areas of faces belong to the picture before it is turned.
         if (turned && names.Contains(XName.Get("Name", regions))) throw new NotSupportedException("Named faces in a turned photo.");
         if (turned) descriptions.Elements(XName.Get("Regions", regions)).Remove();

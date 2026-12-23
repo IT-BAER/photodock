@@ -165,13 +165,50 @@ public sealed class HeicImportTests : IDisposable
         Assert.Throws<NotSupportedException>(() => Plain(start + "m:Name=\"Ann\"" + end, turned: true));
     }
 
-    [Fact]
-    public void A_brightness_map_is_given_up_but_a_photo_with_depth_data_stays()
+    /// <summary>depth.heic holds a depth map, matte.heic the cut-out shape of a person as in an iPhone portrait.</summary>
+    [Theory]
+    [InlineData("gainmap.heic")]
+    [InlineData("depth.heic")]
+    [InlineData("matte.heic")]
+    public void Brightness_map_and_depth_data_are_given_up(string source)
     {
-        HeicImport.Replace(Photo("gainmap.heic", "a.heic"), Token);
+        HeicImport.Replace(Photo(source, "a.heic"), Token);
 
-        Assert.Throws<NotSupportedException>(() => HeicImport.Replace(Photo("depth.heic", "b.heic"), Token));
-        Assert.Equal(["a.jpg", "b.heic"], Pictures());
+        Assert.Equal(["a.jpg"], Pictures());
+    }
+
+    /// <summary>The entries as a Galaxy A56 writes them after a portrait photo: kind, length of the name, name, data.</summary>
+    [Theory]
+    [InlineData(0x0AB1, "DualShot_DepthMap_1", "a.jpg")]
+    [InlineData(0x0001, "DualShot_1", "a.heic")]
+    [InlineData(0x0001, "SingleShot", "a.heic")]
+    [InlineData(0x0A20, "FlipPhoto_002", "a.heic")]
+    public void Samsung_depth_data_is_given_up_but_a_second_photo_in_the_file_keeps_it_HEIC(int kind, string name, string left)
+    {
+        var photo = Photo("phone.heic", "a.heic");
+        File.AppendAllBytes(photo, [0, 0, (byte)kind, (byte)(kind >> 8), (byte)name.Length, 0, 0, 0, .. System.Text.Encoding.ASCII.GetBytes(name), 0xFF, 0xD8, 0xFF]);
+
+        using var record = new ImportedRecord(Path.Combine(_dir, "test.db"));
+
+        HeicImport.Replace([photo], _dir, record, null, Token);
+
+        Assert.Equal([left], Pictures());
+    }
+
+    [Fact]
+    public void A_transparent_photo_stays()
+    {
+        var photo = Patched("auxid:2", "auxid:1", "depth.heic");
+
+        Assert.Throws<NotSupportedException>(() => HeicImport.Replace(photo, Token));
+        Assert.Equal(["a.heic"], Pictures());
+    }
+
+    [Fact]
+    public void Metadata_that_describes_the_lost_depth_data_is_removed()
+    {
+        Assert.Null(Plain("""xmlns:d="http://ns.google.com/photos/1.0/depthmap/" d:Format="RangeInverse">"""));
+        Assert.Null(Plain("""xmlns:d="http://ns.google.com/photos/dd/1.0/device/"><d:Profiles>x</d:Profiles>"""));
     }
 
     [Theory]
@@ -212,13 +249,21 @@ public sealed class HeicImportTests : IDisposable
         Assert.Throws<InvalidDataException>(() => HeicImport.Replace(photo, Token));
     }
 
-    private string Patched(string box, string other)
+    private string Patched(string box, string other, string source = "phone.heic")
     {
-        var bytes = File.ReadAllBytes(Path.Combine(Media, "phone.heic"));
+        var bytes = File.ReadAllBytes(Path.Combine(Media, source));
         System.Text.Encoding.ASCII.GetBytes(other).CopyTo(bytes, bytes.AsSpan().IndexOf(System.Text.Encoding.ASCII.GetBytes(box)));
         var path = Path.Combine(_dir, "a.heic");
         File.WriteAllBytes(path, bytes);
         return path;
+    }
+
+    /// <summary>Samsung phones sometimes save one shot in both formats.</summary>
+    [Fact]
+    public void A_photo_that_the_phone_also_saved_as_JPEG_is_not_converted()
+    {
+        Assert.Equal([@"C:\p\b.HEIC", @"C:\p\2026\a.heic"],
+            HeicImport.WithoutJpeg([@"C:\p\a.heic", @"C:\p\A.JPG", @"C:\p\b.HEIC", @"C:\p\c.jpg", @"C:\p\2026\a.heic", @"C:\p\d.heic", @"C:\p\d.jpeg"]));
     }
 
     [Fact]
