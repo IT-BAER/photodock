@@ -66,7 +66,7 @@ public sealed class ConvertedCopyTests : IDisposable
 
     /// <summary>Windows cuts a converted file that is larger than listed, so its size alone looks right.</summary>
     [Fact]
-    public void A_copy_with_the_listed_size_is_checked_when_the_phone_may_have_converted_it()
+    public void A_copy_with_the_listed_size_is_checked_too()
     {
         var cut = Jpeg[..21];
         Assert.Null(ConvertedCopy.CompleteLength(Write("a.tmp", cut), "a.jpg", 21));
@@ -74,8 +74,13 @@ public sealed class ConvertedCopyTests : IDisposable
         byte[] inParts = [.. Video, .. Box("moof", 40)];
         Assert.Null(ConvertedCopy.CompleteLength(Write("b.tmp", inParts[..100]), "b.mp4", 100));
 
+        // Another phone may estimate the size differently.
+        Assert.Null(ConvertedCopy.CompleteLength(Write("a.tmp", Jpeg[..20]), "a.jpg", 20));
+        Assert.Null(ConvertedCopy.CompleteLength(Write("b.tmp", Video[..41]), "b.mp4", 41));
+
         // Not a multiple of 3: an ordinary photo, copied as it is on the phone.
-        Assert.Equal(20, ConvertedCopy.CompleteLength(Write("a.tmp", Jpeg[..20]), "a.jpg", 20));
+        byte[] filled = [.. Jpeg, 0, 0, 0, 0];
+        Assert.Equal(29, ConvertedCopy.CompleteLength(Write("a.tmp", filled), "a.jpg", 29));
         // Motion photos carry a video after the picture, and other programs write their own data after a video.
         byte[] motion = [.. Jpeg, 1, 2, 3, 4, 5];
         Assert.Equal(30, ConvertedCopy.CompleteLength(Write("a.tmp", motion), "a.jpg", 30));
@@ -151,11 +156,10 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.True(flushes.Flush(Write("whole.jpg", Jpeg), 1));
     }
 
-    /// <summary>Another phone may estimate the size differently, so any picture without an end may be cut.</summary>
     [Fact]
     public void The_original_of_an_incomplete_copy_is_never_deleted()
     {
-        var flushes = new CopyFlushes();
+        var flushes = new CopyFlushes(acceptCut: true);
         var broken = Write("broken.jpg", Jpeg[..20]);
         var video = Write("broken.mp4", Video[..41]);
 
@@ -194,6 +198,21 @@ public sealed class ConvertedCopyTests : IDisposable
         Assert.False(Stays([.. Video, 0, 0, 0, 8, .. "free"u8, 0, 0, 0, 13, .. "free"u8, 0, 0, 0, 0, 0]));
         Assert.False(Stays([7, .. "SEFT"u8]));
         Assert.False(ConvertedCopy.IsIncomplete(Write("a.jpg", [.. Jpeg, .. new byte[5]])));
+    }
+
+    [Fact]
+    public void The_original_of_a_video_stays_when_its_last_part_may_be_cut()
+    {
+        byte[] cut = [.. Video, 0, 0, 0, 50, .. "uuid"u8, 1, 2];
+        Assert.Equal(90, cut.Length);
+        Assert.Equal(90, ConvertedCopy.CompleteLength(Write("a.mp4", cut), "a.mp4", 90));
+        Assert.True(ConvertedCopy.IsIncomplete(Write("a.mp4", cut)));
+
+        // Not a multiple of 2: not converted.
+        Assert.False(ConvertedCopy.IsIncomplete(Write("a.mp4", [.. cut, 3])));
+        Assert.False(ConvertedCopy.IsIncomplete(Write("a.mp4", [.. Video, 7, 7, .. "SEFT"u8])));
+        Assert.False(ConvertedCopy.IsIncomplete(Write("a.mp4", [.. Video, .. new byte[4]])));
+        Assert.False(ConvertedCopy.IsIncomplete(Write("a.mp4", Video)));
     }
 
     [Fact]

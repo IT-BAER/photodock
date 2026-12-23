@@ -22,19 +22,19 @@ public static class ConvertedCopy
         if ((ulong)length > listedSize || (!isPicture && !IsVideo(name))) return (ulong)length == listedSize ? length : null;
         var hasListedSize = (ulong)length == listedSize;
         if (length == 0) return hasListedSize ? 0 : null;
-        if (hasListedSize && listedSize % (isPicture ? PictureFactor : VideoFactor) != 0) return length;
 
         using var file = ImportVerifier.OpenRead(path, attempts);
         var end = isPicture ? PictureEnd(file) : VideoEnd(file);
         if (end is not { } used) return null;
         if (used == Unusual) return hasListedSize ? length : null;
+        if (hasListedSize && listedSize % (isPicture ? PictureFactor : VideoFactor) != 0) return length;
         if (used == length || HasOnlyZeros(file, used)) return used;
         return hasListedSize || (isPicture && IsWholeAfter(file, used)) ? length : null;
     }
 
     /// <summary>
-    /// True for a picture or video without its end, or a picture whose further data may be cut. It can be like that on the phone too,
-    /// so the copy counts, but the phone may have cut it: the original must stay.
+    /// True for a picture or video without its end, or one whose further data may be cut. The copy can count,
+    /// because the file may be like that on the phone too, but the original must stay.
     /// </summary>
     public static bool IsIncomplete(string path, int attempts = 10)
     {
@@ -42,8 +42,8 @@ public static class ConvertedCopy
         if (!isPicture && !IsVideo(path)) return false;
         using var file = ImportVerifier.OpenRead(path, attempts);
         if (file.Length == 0) return false;
-        if (!isPicture) return VideoEnd(file) is null;
-        return PictureEnd(file) is not { } end || (end != Unusual && file.Length % PictureFactor == 0 && !IsWholeAfter(file, end));
+        if ((isPicture ? PictureEnd(file) : VideoEnd(file)) is not { } end) return true;
+        return end != Unusual && end < file.Length && file.Length % (isPicture ? PictureFactor : VideoFactor) == 0 && !IsWholeAfter(file, end);
     }
 
     /// <summary>HDR and motion photos have a second picture or a video after the first picture. Samsung ends its own data with SEFT.</summary>

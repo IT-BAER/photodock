@@ -187,7 +187,7 @@ internal sealed class FolderScan : PhoneScan
                 }
             }
         }
-        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note) { Copies = [.. copied.SelectMany(c => c.Copies).Select(c => c.Path)], Cut = cut };
+        return new ImportOutcome(selected.Count, copied.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, note is { } open ? [open] : []) { Copies = [.. copied.SelectMany(c => c.Copies).Select(c => c.Path)], Cut = cut };
     });
 
     private static bool MayBeIncomplete(string path)

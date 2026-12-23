@@ -132,18 +132,18 @@ internal static class PhotoActions
     }
 
     /// <summary>After an interrupted import: names the copies that Windows left incomplete and offers to remove them.</summary>
-    public static async Task OfferUnfinishedAsync(XamlRoot root, long? id = null)
+    public static async Task OfferUnfinishedAsync(XamlRoot root, IReadOnlyList<long>? ids = null)
     {
         IReadOnlyList<(long Id, IReadOnlyList<string> Files)> imports;
         try
         {
-            imports = await Task.Run(() => App.ImportedRecord.FindUnfinished(id));
+            imports = await Task.Run(() => ids?.SelectMany(id => App.ImportedRecord.FindUnfinished(id)).ToList() ?? App.ImportedRecord.FindUnfinished());
         }
         catch (Exception)
         {
             return; // Asked again at the next start.
         }
-        var files = imports.SelectMany(i => i.Files).ToList();
+        var files = imports.SelectMany(i => i.Files).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         var remove = false;
         if (files.Count > 0)
         {

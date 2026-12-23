@@ -42,8 +42,8 @@ public enum DateFolders { None, Year, YearMonth, YearMonthDay }
 /// <param name="DeleteSkipped">Delete was requested but not every copy could be verified, so nothing was deleted.</param>
 /// <param name="DeleteFailed">The phone did not delete every imported item.</param>
 /// <param name="Error">Why the import ended early; null when it ran to the end. <see cref="DriveNotFoundException"/>: the target was not reachable.</param>
-/// <param name="OpenNote">Number of the import in the record when it may have left incomplete copies that can be removed now.</param>
-public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error, long? OpenNote)
+/// <param name="OpenNotes">Numbers of the import in the record when it may have left incomplete copies that can be removed now.</param>
+public sealed record ImportOutcome(int Selected, int Imported, int Deleted, bool DeleteSkipped, bool DeleteFailed, string DestinationFolder, Exception? Error, IReadOnlyList<long> OpenNotes)
 {
     /// <summary>Paths of the complete copies.</summary>
     public IReadOnlyList<string> Copies { get; init; } = [];
@@ -188,7 +188,7 @@ internal sealed class WindowsScan : PhoneScan
             Selected = first.Selected,
             Imported = first.Imported + rest.Imported,
             DeleteSkipped = rest.DeleteSkipped || (deleteFromPhone && !delete),
-            OpenNote = first.OpenNote ?? rest.OpenNote,
+            OpenNotes = [.. first.OpenNotes, .. rest.OpenNotes],
             Copies = [.. first.Copies, .. rest.Copies],
         };
     }
@@ -479,7 +479,7 @@ internal sealed class WindowsScan : PhoneScan
         }
 
         // Windows may still have an incomplete copy open after an abandoned import; the next start offers to remove it.
-        var outcome = new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null ? note : null)
+        var outcome = new ImportOutcome(selected.Count, importedKeys.Count, deleted, deleteSkipped, deleteFailed, destinationFolder, error, _abandoned is null && note is { } open ? [open] : [])
         {
             Copies = targetLost ? [] : await Task.Run(() => CopiesOf(imported, importedKeys.SelectMany(k => parts[k]).SelectMany(p => p).Select(f => (f.SizeInBytes, f.Date.UtcTicks)).ToHashSet())),
             Cut = targetLost ? [] : [.. cut.Except(importedKeys)],

@@ -132,7 +132,8 @@ public sealed partial class ImportPage : Page
         Gallery.ItemsSource = Groups.View;
         SetBusy(false);
         SelectNew();
-        if (_tiles.Any(t => t.Item.IsNew && MediaFiles.IsHeif(t.Item.Key.Name))) ShowFormatHint();
+        // The Galaxy A56 keeps the names .heif and .hif also when it converts; the import shows if it did.
+        if (_tiles.Any(t => t.Item.IsNew && t.Item.Key.Name.EndsWith(".heic", StringComparison.OrdinalIgnoreCase))) ShowFormatHint();
         if (_scan.Unreadable == 0) return;
         Status.Severity = InfoBarSeverity.Warning;
         Status.Title = Strings.Format("ScanUnreadable", _scan.Unreadable);
@@ -287,7 +288,7 @@ public sealed partial class ImportPage : Page
         try
         {
             outcome = await scan.ImportAsync(selected, destination, App.DateFolders, deleteFromPhone, App.ImportedRecord, progress, _import.Token, acceptCut);
-            isUnusualFormat = await Task.Run(() => outcome.Copies.Any(c => MediaFiles.IsHeif(c) || VideoFormat.IsHevc(c)));
+            isUnusualFormat = await Task.Run(() => outcome.Copies.Any(c => IsHeif(c) || VideoFormat.IsHevc(c)));
         }
         catch (Exception ex)
         {
@@ -305,13 +306,27 @@ public sealed partial class ImportPage : Page
         }
 
         // Before the scan, so that no other import can start meanwhile.
-        if (!_cts.IsCancellationRequested && outcome.OpenNote is { } note) await PhotoActions.OfferUnfinishedAsync(XamlRoot, note);
+        if (!_cts.IsCancellationRequested && outcome.OpenNotes.Count > 0) await PhotoActions.OfferUnfinishedAsync(XamlRoot, outcome.OpenNotes);
         await ScanAsync();
         if (_cts.IsCancellationRequested) return;
         ShowOutcome(outcome);
         // The message about cut files asks for the opposite.
         if (outcome.Cut.Count > 0) FormatHint.IsOpen = false;
         else if (isUnusualFormat) ShowFormatHint();
+    }
+
+    /// <summary>False for a JPEG picture with the name of a HEIF picture, which only a phone that converts sends.</summary>
+    private static bool IsHeif(string path)
+    {
+        try
+        {
+            return MediaFiles.IsHeif(ConvertedCopy.FileName(path, path));
+        }
+        catch (Exception)
+        {
+            // Without the file there is nothing to explain.
+            return false;
+        }
     }
 
     /// <summary>Explains how the phone sends JPEG photos and H.264 videos, until the user closes it.</summary>
